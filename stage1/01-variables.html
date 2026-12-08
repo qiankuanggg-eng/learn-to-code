@@ -287,7 +287,7 @@ function makeEditor(host,key,cfg,ex){
   ta.addEventListener('input',()=>{saved[key]=ta.value;store.set('code',saved);if(key==='project')checkProject()});
   ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end')}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();host.querySelector('.run').click()}});
   host.querySelector('.run').addEventListener('click',()=>{render(out,run(ta.value,ex&&ex.want),ta.value);if(key==='project')checkProject(true)});
-  host.querySelector('.rst').addEventListener('click',()=>{ta.value=cfg.c;delete saved[key];store.set('code',saved);out.innerHTML='<span class="m">已恢复，点“运行”看结果</span>'});
+  host.querySelector('.rst').addEventListener('click',()=>{ta.value=cfg.c;delete saved[key];store.set('code',saved);out.innerHTML='<span class="m">已恢复，点“运行”看结果</span>';const rs=host.querySelector('.res');if(rs){rs.className='res';rs.textContent=''}});
   const gi=host.querySelector('[data-gk]');if(gi)gi.addEventListener('input',()=>store.set('g-'+key,gi.value));
   if(ex){const res=host.querySelector('.res');host.querySelector('.chk').addEventListener('click',()=>{const r=run(ta.value,ex.want);render(out,r,ta.value);const v=ex.chk(r,ta.value);if(v===true){res.className='res ok';res.textContent='✓ 通过！';passed.add(key)}else{res.className='res no';res.textContent='还没对：'+v;passed.delete(key)}store.set('passed',[...passed]);drawEx()})}
 }
