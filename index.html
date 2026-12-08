@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程</title>
+<meta name="claude:search" content="从零基础学编程到能做 AI Agent 的课程目录。四个阶段、每课一天，每课都有可运行的代码编辑器、自动判分练习、测验和小作品，可离线打开。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE everyday learning, calm and orderly
+   IDEA the contents page of a workbook series
+   PICTURE the route: four stages as a track, each lesson a stop you tick off
+   COLOUR course green field, white paper, green ticks for done
+   TYPE Noto Sans SC 900/700/400
+   LAYOUT green band with title and the route; stage lists below in one column */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111513);--ink:light-dark(#151a18,#e9eeeb);--soft:light-dark(#5b6661,#9aa7a1);--line:light-dark(#dfe5e2,#2a332f);--panel:light-dark(#f4f7f5,#19201d);--felt:light-dark(#0e5a44,#0b3f31);--ok:light-dark(#127a4c,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto}
+.top{background:var(--felt);color:#f3f7f4;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.top h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 10px;font-weight:900;letter-spacing:-.02em}
+.top p{margin:0 0 20px;max-width:620px;opacity:.95}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.route div{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;line-height:1.45}
+.route b{display:block;font-size:18px}
+.route span{font-size:14px;opacity:.85}
+.band{padding:clamp(28px,4vw,48px) max(5vw,16px);border-bottom:1px solid var(--line)}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px;font-weight:900}
+.lead{color:var(--soft);margin:0 0 14px}
+ol.ls{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ls li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel)}
+.ls .n{font-weight:900;color:var(--soft)}
+.ls a{color:var(--ink);font-weight:700;text-decoration:none}
+.ls a:hover{text-decoration:underline}
+.ls .d{font-size:14px;color:var(--soft);line-height:1.5}
+.tag{font-size:13px;white-space:nowrap;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--soft)}
+.tag.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.tag.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.how div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 .3em;font-size:.9em}
+@media(max-width:640px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>从零学编程，到能做 AI Agent</h1>
+  <p>每课一天，约 6 小时。每一课都能在网页里直接写代码、运行、自动判分，不需要先安装任何东西，断网也能学。</p>
+  <div class="route">
+    <div><b>阶段 1</b><span>编程基础 · 7 课</span></div>
+    <div><b>阶段 2</b><span>和外部打交道 · 约 4 课</span></div>
+    <div><b>阶段 3</b><span>AI Agent · 约 6 课</span></div>
+    <div><b>阶段 4</b><span>读别人的代码 · 约 3 课</span></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>阶段 1 · 编程基础（JavaScript）</h2>
+  <p class="lead">一切的地基。学完能写出几十行、有逻辑的小程序，看得懂报错。</p>
+  <ol class="ls" id="s1"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>阶段 2 · 和外部打交道</h2>
+  <p class="lead">程序怎么从网上拿数据、怎么调用大模型。</p>
+  <ol class="ls" id="s2"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>阶段 3 · AI Agent</h2>
+  <p class="lead">让大模型调用你写的工具，并且知道它什么时候做对了、什么时候做错了。</p>
+  <ol class="ls" id="s3"></ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>阶段 4 · 读别人的代码</h2>
+  <p class="lead">用学过的方法去读真实项目，这是工作里每天在做的事。</p>
+  <ol class="ls" id="s4"></ol>
+</div></section>
+
+<section class="band" style="border:0"><div class="wrap">
+  <h2>怎么用这套课</h2>
+  <div class="how">
+    <div><b>在线学</b><br>打开本仓库的 GitHub Pages 网址。国内有时会慢，多刷新一次通常就好。</div>
+    <div><b>离线学</b><br>在仓库页面点 Code → Download ZIP，解压后双击 <code>index.html</code>。每一课都是一个独立文件，不需要联网。</div>
+    <div><b>进度</b><br>你写的代码、勾选和答题记录自动保存在当前浏览器里。换电脑或换浏览器会从头开始。</div>
+    <div><b>一天 6 小时</b><br>看课 1.5 小时，练习 2.5 小时，小作品 1.5 小时，复述 0.5 小时。每周休息一天。</div>
+  </div>
+</div></section>
+
+<script>
+{
+const C={
+ s1:[['01-variables','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['','条件判断','if / else、比较、且或非'],['','循环','for、while、遍历'],['','函数','输入、输出、复用代码'],['','数组和对象','一组数据、一条记录'],['','调试','定位 bug 的方法'],['','异步','等待、Promise、async / await']],
+ s2:[['','网络请求是什么','浏览器和服务器怎么对话'],['','JSON','程序之间交换数据的格式'],['','调用 API','fetch 拿数据'],['','调用大模型','用 DeepSeek / 通义千问 API 对话']],
+ s3:[['','工具调用','让模型调用你写的函数'],['','结构化输出','让模型按固定格式回答'],['','失败处理','超时、出错、重试'],['','做一个 Agent','把前面的东西组合起来'],['','评测','怎么知道 Agent 做得好不好'],['','回归测试','改好一处没改坏另一处']],
+ s4:[['','读代码五步法','任何项目都能用的方法'],['','读一个开源项目','从入口跟着数据走'],['','读 Game Designer Studio','用自己的项目做期末考']]
+};
+const done=k=>{try{const d=JSON.parse(localStorage.getItem('zero-'+k+'-done')||'{}');return Object.values(d).filter(Boolean).length>=5}catch(e){return false}};
+let n=0;
+for(const [id,ls] of Object.entries(C)){
+  document.getElementById(id).innerHTML=ls.map(([f,t,d])=>{n++;const on=!!f;const ds=on&&done('l'+n);return `<li><span class="n">${n}</span><div>${on?`<a href="${id.replace('s','stage')}/${f}.html">${t}</a>`:`<span style="font-weight:700;color:var(--soft)">${t}</span>`}<div class="d">${d}</div></div><span class="tag ${ds?'done':on?'on':''}">${ds?'已完成':on?'可以学了':'制作中'}</span></li>`}).join('');
+}
+}
+</script>
+</body>
+</html>
