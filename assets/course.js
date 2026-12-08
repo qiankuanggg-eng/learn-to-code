@@ -179,18 +179,23 @@ let projOk = store.get('projOk', false);
 if (P && $('#proj')) {
   $('#proj').innerHTML = `<div class="psteps">${P.steps.map((s, i) => `<details><summary>第 ${i + 1} 步：${esc(s[0])}</summary><div class="pb">${esc(s[1])}</div></details>`).join('')}</div><ul class="req" id="req">${P.req.map((r, i) => `<li data-r="${i}">${esc(r[0])}</li>`).join('')}</ul><div class="box" data-pe="1"></div><div class="acts" style="border:0;padding:0"><button class="run" id="pchk">检查作品</button></div><div class="res" id="pres"></div>`;
   const ta = makeEditor($('[data-pe]'), 'project', { t: P.t || '小作品（从空白开始）', c: P.c || '// 在这里写你的程序\n' });
-  const check = async () => {
+  let seq = 0;
+  const check = async (silent) => {
+    const my = ++seq;
+    if (!silent) { $('#pres').className = 'res'; $('#pres').textContent = '检查中…'; }
     const code = ta.value, r = await run(code);
     const st = [];
     for (const [, fn] of P.req) { let ok = false; try { ok = !!(await fn({ code, r, run: (ov, want) => run(code, { overrides: ov, want }) })); } catch (e) {} st.push(ok); }
+    if (my !== seq) return;
     document.querySelectorAll('#req li').forEach((li, i) => li.classList.toggle('ok', st[i]));
     projOk = st.every(Boolean); store.set('projOk', projOk);
+    if (silent) { drawAll(); return; }
     $('#pres').className = 'res ' + (projOk ? 'ok' : 'no');
     $('#pres').textContent = projOk ? '✓ 小作品完成！' : `还差 ${st.filter(x => !x).length} 条要求。没打勾的那几条再看看，卡住就展开上面的分步引导。`;
     drawAll();
   };
-  $('#pchk').addEventListener('click', check);
-  check().then(() => { $('#pres').textContent = ''; $('#pres').className = 'res'; });
+  $('#pchk').addEventListener('click', () => check(false));
+  check(true);
 }
 
 /* ---------- 进度 ---------- */

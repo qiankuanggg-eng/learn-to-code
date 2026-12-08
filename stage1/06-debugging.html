@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 调试</title>
+<meta name="claude:search" content="零基础 JavaScript 第 6 课：调试。读懂三种报错、用 console.log 看中间值、缩小范围、正确地问 AI、常见 bug 清单。练习全部是修 bug，自动判分、分层提示、测验和小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 6 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>调试：程序出错时，一步步找到问题</h1>
+  <p>写代码的人，一半时间在找 bug。会不会调试，是“能写出东西”和“能把东西写对”的区别。下面这段程序想算平均分，结果不对。先别急着改，学完这一课你会知道怎么找。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天的练习全部是修 bug</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，学会四种找 bug 的方法</div>
+    <div><b>2.5 小时</b>第六节修 5 个 bug + 1 个挑战</div>
+    <div><b>1.5 小时</b>小作品：修好一个有 4 个 bug 的程序</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>前五课的全部内容。今天不学新语法，学的是一种做事的方法。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="两种 bug"><div class="wrap">
+  <div class="step">一 · bug 有两种</div>
+  <h2>会报错的 bug 好找，不报错的 bug 难找</h2>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>会报错的</th><th>不报错、但结果不对的</th></tr></thead><tbody>
+    <tr><td>样子</td><td>出现红字，程序停了</td><td>程序正常跑完，但答案错了</td></tr>
+    <tr><td>例子</td><td>名字打错、少了括号</td><td>&lt; 写成 &lt;=、if 里写了一个等号、忘了 Number()</td></tr>
+    <tr><td>难度</td><td>容易：报错会告诉你在哪</td><td>难：电脑觉得一切正常，要你自己发现</td></tr>
+  </tbody></table></div>
+  <p>所以，看到红字不要慌，它其实是在帮你。真正难的是没有红字但结果不对的情况，这一课主要教你怎么对付它。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道两种 bug 的区别</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="读报错"><div class="wrap">
+  <div class="step">二 · 读报错</div>
+  <h2>三种最常见的报错</h2>
+  <p>报错的第一个词告诉你是哪一类问题：</p>
+  <div class="tw"><table class="t"><thead><tr><th>报错类型</th><th>意思</th><th>常见原因</th></tr></thead><tbody>
+    <tr><td><b>SyntaxError</b><br>语法错误</td><td>代码写得不合规矩，电脑根本看不懂，<b>一行都不会执行</b></td><td>括号或引号没配对、中文标点、关键字大小写错</td></tr>
+    <tr><td><b>ReferenceError</b><br>引用错误</td><td>用了一个不存在的名字</td><td>名字拼错、大小写不一致、没创建就用了、在函数外用函数里的变量</td></tr>
+    <tr><td><b>TypeError</b><br>类型错误</td><td>对一个东西做了它不支持的操作</td><td>在 undefined 上取属性、把不是函数的东西当函数调用、修改 const</td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="three"></div>
+  <p>一次只会看到第一个错误。把第一个修好再运行，才会看到下一个。所以修 bug 要<b>一个一个来</b>。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我能说出三种报错各是什么意思</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="打印中间值"><div class="wrap">
+  <div class="step">三 · 最好用的方法：把中间值打印出来</div>
+  <h2>别猜，看</h2>
+  <p>结果不对时，新手常常盯着代码“想”哪里错了。更快的方法是：<b>在中间多加几个 console.log，把每一步的值打印出来</b>，看看是从哪一步开始和你想的不一样。</p>
+  <div class="box" data-ed="probe"></div>
+  <p>运行后看打印：第一圈 sum 就不对劲。每圈打印出来的 i，和你以为的一样吗？发现问题后，把那些调试用的 console.log 删掉，程序就干净了。</p>
+  <div class="note y"><b>一个好习惯：</b>打印时带上名字，比如 <code>console.log("i =", i, "sum =", sum)</code>，而不是只写 <code>console.log(i, sum)</code>。打印多了以后，你才分得清哪个数是哪个。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会用 console.log 看中间值来找 bug</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="缩小范围"><div class="wrap">
+  <div class="step">四 · 缩小范围，然后问对问题</div>
+  <h2>程序很长时，先找到是哪一段坏了</h2>
+  <p><b>缩小范围</b>：程序有好几步的话，从第一步开始，一步一步确认结果对不对。前面都对、到某一步不对，bug 就在这一步。也可以用 <code>//</code> 把一半代码注释掉，看问题还在不在。</p>
+  <p><b>小黄鸭调试法</b>：对着一只橡皮鸭（或者任何东西），一行一行把代码讲给它听：“这一行把 18 放进 price，下一行……”。很多时候讲到一半，你自己就发现问题了。这是程序员真的在用的方法。</p>
+  <h3>问 AI 的正确方式</h3>
+  <p>卡住了问 AI 完全没问题，工作里大家都这么做。但要问对，AI 才能帮到你：</p>
+  <div class="tw"><table class="t"><thead><tr><th>不好的问法</th><th>好的问法</th></tr></thead><tbody>
+    <tr><td>“我的代码不对，帮我看看”</td><td>“这段代码想算平均分。我期望输出 82，实际输出 66。我已经打印了 sum，发现第一圈就是 0。代码是：……”</td></tr>
+  </tbody></table></div>
+  <p>好的问题包含四样东西：<b>想做什么、期望的结果、实际的结果、你已经试过什么</b>。而且你会发现，把这四样写清楚的过程中，经常就自己找到答案了。</p>
+  <div class="note y"><b>最重要的一条：</b>AI 给了修改方案后，<b>先弄懂它为什么这样改，再用</b>。只复制不理解，下次同样的 bug 你还是不会修，面试时也讲不出来。</div>
+  <label class="got"><input type="checkbox" data-done="s4">我会缩小范围，知道怎么向 AI 问一个好问题</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="bug 清单"><div class="wrap">
+  <div class="step">五 · 常见 bug 清单</div>
+  <h2>结果不对时，按这张清单一条条查</h2>
+  <p>前五课你踩过的坑，几乎就是新手 90% 的 bug。把这张表存下来：</p>
+  <div class="tw"><table class="t"><thead><tr><th>现象</th><th>先查这里</th><th>学过的地方</th></tr></thead><tbody>
+    <tr><td>数字变成了“拼起来”，比如 53</td><td>是不是字符串？要不要 Number()</td><td>第 1 课</td></tr>
+    <tr><td>if 总是成立</td><td>是不是写了一个等号 =</td><td>第 2 课</td></tr>
+    <tr><td>else if 走错了路</td><td>条件的先后顺序</td><td>第 2 课</td></tr>
+    <tr><td>多一圈或少一圈</td><td>&lt; 和 &lt;=，下标从 0 开始</td><td>第 3、5 课</td></tr>
+    <tr><td>程序卡住不动</td><td>死循环：循环里有没有改变条件</td><td>第 3 课</td></tr>
+    <tr><td>累加的结果只有最后一个数</td><td>结果盒子是不是放在循环里面了</td><td>第 3 课</td></tr>
+    <tr><td>拿到 undefined</td><td>函数忘了 return、属性名打错、下标越界</td><td>第 4、5 课</td></tr>
+    <tr><td>循环只跑了一圈就结束</td><td>return 是不是放在循环里面了</td><td>第 4 课</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s5">我把这张清单存下来了</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习：修 bug</div>
+  <h2>5 个 bug + 1 个挑战</h2>
+  <p>每段代码都有 bug。先运行看看现象，再用今天学的方法找原因。<b>只改出问题的地方</b>，不要整段重写。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>修好一个有 4 个 bug 的程序</h2>
+  <p>这次不是从空白开始写，而是接手“别人”写的代码，这正是工作里每天发生的事。下面是一个奶茶店的结账程序，里面藏了 <b>4 个 bug</b>，有的会报错，有的不报错但结果不对。</p>
+  <p>它应该做的事：遍历购物车打印每一行，算出总价，满 40 减 5，会员 9 折，打印并返回实付。2 杯杨枝甘露 + 1 杯珍珠奶茶的会员实付应该是 41.4。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="05-arrays-objects.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="07-async.html">下一课：异步 →</a></div>
+</div></section>
+
+<script>
+const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
+window.LESSON = {
+  id: 'l6', passQuiz: 6,
+  doneMsg: '修 bug 的能力会陪你一辈子。下一课是阶段 1 的最后一课：异步，学会“等待”。',
+  ED: {
+    hello: { t: '算平均分（有 bug）', c: 'const scores = [80, 90, 76];\n\nlet sum = 0;\nfor (let i = 1; i < scores.length; i++) {\n  sum = sum + scores[i];\n}\n\nconsole.log(sum / scores.length);   // 期望 82' },
+    three: { t: '三种报错', c: '// 一次只放开一行：删掉某一行前面的 // 再运行\n\n// console.log("少了右括号";\n// console.log(prise);\n// const n = 5; n();\nconsole.log("把上面某一行的 // 删掉试试");' },
+    probe: { t: '加 console.log 找 bug', c: 'const scores = [80, 90, 76];\n\nlet sum = 0;\nfor (let i = 1; i < scores.length; i++) {\n  console.log("i =", i, "scores[i] =", scores[i]);\n  sum = sum + scores[i];\n  console.log("sum =", sum);\n}\n\nconsole.log(sum / scores.length);' }
+  },
+  EX: [
+    { t: '平均分不对', d: '这就是开头那个程序。应该打印 82，现在打印 55.33……。找出原因，只改一个地方。', c: 'const scores = [80, 90, 76];\n\nlet sum = 0;\nfor (let i = 1; i < scores.length; i++) {\n  sum = sum + scores[i];\n}\n\nconsole.log(sum / scores.length);',
+      hints: ['用第三节的方法，在循环里打印 i。第一圈的 i 是几？数组的第一个元素下标是几？', '下标从 0 开始，循环起点应该是 let i = 0。'],
+      ans: 'const scores = [80, 90, 76];\n\nlet sum = 0;\nfor (let i = 0; i < scores.length; i++) {\n  sum = sum + scores[i];\n}\n\nconsole.log(sum / scores.length);',
+      check: async ({ r, run }) => { if (r.err) return '运行出错：' + r.err.message; if (r.logs.at(-1) !== '82') return `最后应该打印 82，现在打印 ${r.logs.at(-1)}`; const r2 = await run({ scores: [10, 20] }); return r2.logs.at(-1) === '15' || '换成 [10, 20] 时应该是 15，再检查一下循环'; } },
+    { t: '报错了', d: '运行看看报什么错，修好它。应该打印“杨枝甘露 18 元”。', c: 'const drink = { name: "杨枝甘露", price: 18 };\n\nconsole.log(`${drink.name} ${Drink.price} 元`);',
+      hints: ['报错类型是 ReferenceError，说的是哪个名字不存在？', 'Drink 的 D 是大写，但创建时写的是 drink。'],
+      ans: 'const drink = { name: "杨枝甘露", price: 18 };\n\nconsole.log(`${drink.name} ${drink.price} 元`);',
+      check: ({ r }) => r.err ? '还在报错：' + r.err.message : r.logs[0] === '杨枝甘露 18 元' || `应该打印“杨枝甘露 18 元”，现在是“${r.logs[0]}”` },
+    { t: '人人都是 VIP', d: '只有 points 大于等于 100 的才是 VIP。但现在不管 points 是多少，都打印“VIP”。', c: 'let points = 30;\n\nif (points = 100) {\n  console.log("VIP");\n} else {\n  console.log("普通会员");\n}',
+      hints: ['查一下清单第二行：if 总是成立，先查什么？', 'if 里写了一个等号，变成了“把 100 放进 points”。应该是 points >= 100。'],
+      ans: 'let points = 30;\n\nif (points >= 100) {\n  console.log("VIP");\n} else {\n  console.log("普通会员");\n}',
+      check: async ({ run }) => { for (const [v, w] of [[30, '普通会员'], [100, 'VIP'], [250, 'VIP'], [99, '普通会员']]) { const r = await run({ points: v }); if (r.err) return '运行出错：' + r.err.message; if (r.logs[0] !== w) return `points 是 ${v} 时应该打印“${w}”，现在打印“${r.logs[0]}”`; } return true; } },
+    { t: '总价变成一长串', d: '数量和加料费都是从输入框拿到的（所以是字符串）。最后一行应该打印 59（54 元加 5 元加料），现在却打印 545。', c: 'const price = 18;\nconst countFromInput = "3";\n\nlet total = 0;\nfor (let i = 0; i < countFromInput; i++) {\n  total = total + price;\n}\nconsole.log(`总价：${price * countFromInput}`);\n\nconst extra = "5";\nconsole.log(total + extra);',
+      hints: ['先运行，看看两行分别打印什么。第一行其实是对的（乘法会自动转换），问题在第二行。', '"5" 是字符串，total + "5" 变成了拼接。用 Number(extra) 转成数字。最后一行应该打印 59。'],
+      ans: 'const price = 18;\nconst countFromInput = "3";\n\nlet total = 0;\nfor (let i = 0; i < countFromInput; i++) {\n  total = total + price;\n}\nconsole.log(`总价：${price * countFromInput}`);\n\nconst extra = "5";\nconsole.log(total + Number(extra));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '59' || `最后一行应该打印 59（54 + 5），现在是 ${r.logs.at(-1)}` },
+    { t: '只算了第一样', d: 'cartTotal 应该返回整个购物车的总价，但它只算了第一样东西。', c: 'function cartTotal(cart) {\n  let total = 0;\n  for (const item of cart) {\n    total = total + item.price * item.count;\n    return total;\n  }\n}\n\nconsole.log(cartTotal([{ price: 18, count: 2 }, { price: 15, count: 1 }]));   // 期望 51', want: ['cartTotal([{ price: 18, count: 2 }, { price: 15, count: 1 }])', 'cartTotal([{ price: 12, count: 3 }, { price: 10, count: 1 }, { price: 5, count: 2 }])', 'cartTotal([])'],
+      hints: ['查清单最后一行：循环只跑了一圈就结束，先查什么？', 'return 在循环里面，第一圈就把函数结束了。把 return total; 挪到循环的大括号外面。'],
+      ans: 'function cartTotal(cart) {\n  let total = 0;\n  for (const item of cart) {\n    total = total + item.price * item.count;\n  }\n  return total;\n}\n\nconsole.log(cartTotal([{ price: 18, count: 2 }, { price: 15, count: 1 }]));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); return (v[0] === 51 && v[1] === 56 && v[2] === 0) || `总价应该是 51，你的函数返回了 ${v[0]}${v[2] === undefined ? '；空购物车应该返回 0，你的返回了 undefined' : ''}`; } },
+    { t: '藏了三个 bug', ch: true, d: '这个函数要找出数组里所有及格（>= 60）的分数，返回它们的个数。里面有 3 个 bug，一个一个修。', c: 'function countPass(scores) {\n  let count = 0;\n  for (let i = 0; i <= scores.length; i++) {\n    let count = 0;\n    if (scores[i] > 60) {\n      count++;\n    }\n  }\n  return count;\n}\n\nconsole.log(countPass([59, 60, 75, 90, 30]));   // 期望 3', want: ['countPass([59, 60, 75, 90, 30])', 'countPass([100, 100])', 'countPass([10])'],
+      hints: ['先运行，用 console.log 打印每一圈的 i 和 scores[i]。看看最后一圈发生了什么。然后对照清单：差一、结果盒子的位置、比较符号。', '三个 bug：i <= scores.length 应该是 <；循环里又写了一次 let count = 0，每圈都清零了，要删掉；> 60 漏掉了 60 分，应该是 >= 60。'],
+      ans: 'function countPass(scores) {\n  let count = 0;\n  for (let i = 0; i < scores.length; i++) {\n    if (scores[i] >= 60) {\n      count++;\n    }\n  }\n  return count;\n}\n\nconsole.log(countPass([59, 60, 75, 90, 30]));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); return (v[0] === 3 && v[1] === 2 && v[2] === 0) || `[59, 60, 75, 90, 30] 应该返回 3，你的返回了 ${v[0]}；[100, 100] 应该返回 2，你的返回了 ${v[1]}`; } }
+  ],
+  Q: [
+    ['SyntaxError 意味着什么？', ['某个名字不存在', '代码写得不合规矩，电脑看不懂，一行都不会执行', '在 undefined 上取了属性', '程序太慢'], 1, '语法错误时整段代码都不会运行。'],
+    ['ReferenceError: totl is not defined，最可能是？', ['totl 拼错了', '电脑坏了', '少了分号', '数字太大'], 0, '用了一个不存在的名字，多半是拼写错误。'],
+    ['程序正常跑完没报错，但结果不对。第一步最好做什么？', ['重写一遍', '在中间加 console.log，看每一步的值', '直接问 AI 要答案', '换一台电脑'], 1, '别猜，看。找到第一个和预期不一样的地方。'],
+    ['for (let i = 0; i <= arr.length; i++) 有什么问题？', ['没问题', '会多跑一圈，最后一圈 arr[i] 是 undefined', '会少跑一圈', '会死循环'], 1, '最后一个下标是 length - 1，用 <= 会多一圈。'],
+    ['函数返回了 undefined，最先检查什么？', ['有没有写 return', '有没有写分号', '变量名够不够长', '有没有注释'], 0, '没有 return，函数就交回 undefined。'],
+    ['向 AI 求助时，下面哪项最不需要提供？', ['期望的结果', '实际的结果', '你用的电脑是什么颜色', '你已经试过什么'], 2, '好问题包含：想做什么、期望结果、实际结果、已经试过什么。'],
+    ['AI 给了修改方案，你应该？', ['直接复制，能跑就行', '先弄懂为什么这样改，再用', '不用 AI 的方案', '多问几个 AI 选最长的'], 1, '不理解就用，下次还是不会，面试也讲不出来。'],
+    ['代码里有 3 个 bug，运行后报错只显示了 1 个。为什么？', ['其他两个不算 bug', '程序遇到第一个错误就停了，修好它才能看到下一个', '浏览器只能显示一个', '另外两个被自动修好了'], 1, '修 bug 要一个一个来。']
+  ],
+  P: {
+    t: '结账程序（有 4 个 bug）',
+    c: 'function checkout(cart, isMember) {\n  let total = 0;\n  for (let i = 1; i < cart.length; i++) {\n    const item = cart[i];\n    const sub = item.price * item.count;\n    console.log(`${item.name} x${item.count}  ${sub} 元`);\n    total = total + sub;\n  }\n\n  let pay = total;\n  if (total > 40) {\n    pay = pay - 5;\n  }\n  if (isMember = true) {\n    pay = pay * 0.9;\n  }\n  console.log(`实付 ${pay} 元`);\n  return payy;\n}\n\nconst cart = [\n  { name: "杨枝甘露", price: 18, count: 2 },\n  { name: "珍珠奶茶", price: 15, count: 1 }\n];\ncheckout(cart, true);\n',
+    steps: [
+      ['先运行，处理会报错的那个', '运行后有红字。读报错，它说哪个名字不存在？修好它再往下。'],
+      ['对照期望，看打印', '修好报错后再运行：打印了几行饮料？应该是 2 行。少了哪一行？想想循环从几开始。'],
+      ['检查满减规则', '规则是“满 40 减 5”，也就是正好 40 元也要减。代码里写的是什么符号？'],
+      ['检查会员判断', '把最后一行改成 checkout(cart, false); 运行一下。不是会员，结果却还是打了 9 折？查清单：if 总是成立。'],
+      ['全部检查一遍', '会员应该是 41.4，不是会员应该是 46。两种都对，就修好了。修完记得把 checkout(cart, false) 改回 true，或者两行都留着。']
+    ],
+    req: [
+      ['不再报错', ({ r }) => !r.err],
+      ['会员：返回 41.4', async ({ run }) => near(Object.values((await run({}, ['checkout([{ name: "杨枝甘露", price: 18, count: 2 }, { name: "珍珠奶茶", price: 15, count: 1 }], true)'])).vals)[0], 41.4)],
+      ['不是会员：返回 46（不打 9 折）', async ({ run }) => near(Object.values((await run({}, ['checkout([{ name: "杨枝甘露", price: 18, count: 2 }, { name: "珍珠奶茶", price: 15, count: 1 }], false)'])).vals)[0], 46)],
+      ['正好 40 元也减 5：返回 35', async ({ run }) => near(Object.values((await run({}, ['checkout([{ name: "四杯十元茶", price: 10, count: 4 }], false)'])).vals)[0], 35)],
+      ['每样东西都打印了（第一样也在）', async ({ run }) => { const r = await run({}, ['checkout([{ name: "第一样", price: 1, count: 1 }, { name: "第二样", price: 1, count: 1 }], false)']); return r.logs.some(l => l.includes('第一样')) && r.logs.some(l => l.includes('第二样')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

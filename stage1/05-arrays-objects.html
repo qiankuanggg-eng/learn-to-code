@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 数组和对象</title>
+<meta name="claude:search" content="零基础 JavaScript 第 5 课：数组和对象。下标、length、push、遍历数组、对象属性、对象数组、map / filter / find。可运行的代码编辑器、自动判分练习、分层提示、测验和小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 5 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>数组和对象：一次处理一堆数据</h1>
+  <p>一个变量只能装一样东西。但真实世界的数据是一堆一堆的：菜单上有十几种饮料，每种都有名字、价格、甜度。今天学两种“装很多东西的盒子”。以后和大模型打交道，收发的数据几乎全是这两种。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天的内容最多，第五节可以留到明天</h2>
+  <div class="day">
+    <div><b>2 小时</b>读第一到第四节，每个编辑器先猜再运行</div>
+    <div><b>2 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：购物车小票</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>for 循环、累加套路、函数和 return、箭头函数。第五节的 map / filter 会大量用到箭头函数，不熟的话先回第 4 课看一下。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="数组"><div class="wrap">
+  <div class="step">一 · 数组</div>
+  <h2>数组：排成一排、有编号的格子</h2>
+  <p>数组用中括号 <code>[ ]</code> 写，里面的东西用逗号隔开。每个格子有一个编号，叫<b>下标</b>（index）。</p>
+  <div class="note y"><b>最重要的一点：下标从 0 开始，不是 1。</b>第一个是 <code>[0]</code>，第二个是 <code>[1]</code>。几乎所有编程语言都这样，一开始会别扭，用几天就习惯了。</div>
+  <div class="box" data-ed="arr"></div>
+  <p><code>.length</code> 是数组的长度（有几个格子）。所以最后一个的下标永远是 <code>length - 1</code>。</p>
+  <h3>修改和添加</h3>
+  <div class="box" data-ed="push"></div>
+  <ul>
+    <li><code>drinks[1] = "芝士葡萄"</code>：把 1 号格子里的东西换掉</li>
+    <li><code>drinks.push("咖啡")</code>：在最后面加一个新格子</li>
+    <li>数组用 const 创建也能改里面的东西：const 封住的是“这个盒子是哪个数组”，不是数组里的内容</li>
+  </ul>
+  <label class="got"><input type="checkbox" data-done="s1">我知道下标从 0 开始，会用 length 和 push</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="遍历"><div class="wrap">
+  <div class="step">二 · 遍历数组</div>
+  <h2>用循环把每个格子走一遍</h2>
+  <p>“遍历”就是从头到尾每个都处理一次。有两种写法：</p>
+  <div class="box" data-ed="loop"></div>
+  <p>第一种用下标，从 0 走到 <code>length - 1</code>（注意条件是 <code>&lt;</code> 不是 <code>&lt;=</code>，想想为什么）。第二种 <code>for...of</code> 直接把每个东西拿出来，不需要下标的时候更简洁。</p>
+  <h3>遍历 + 累加</h3>
+  <div class="box" data-ed="avg"></div>
+  <label class="got"><input type="checkbox" data-done="s2">我会用两种方法遍历数组，会求总和和平均</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="对象"><div class="wrap">
+  <div class="step">三 · 对象</div>
+  <h2>对象：贴了标签的格子</h2>
+  <p>数组用编号找东西。但一杯饮料有名字、价格、甜度，用编号 0、1、2 很难记哪个是哪个。<b>对象</b>给每个格子贴上名字，叫<b>属性</b>（property）。</p>
+  <div class="box" data-ed="obj"></div>
+  <ul>
+    <li>用大括号 <code>{ }</code> 写，每一项是 <code>属性名: 值</code>，用逗号隔开</li>
+    <li>用<b>点</b>取值：<code>drink.price</code> 读作“drink 的 price”</li>
+    <li>可以修改，也可以加新属性：<code>drink.size = "大杯"</code></li>
+    <li>取一个不存在的属性，得到 <code>undefined</code>，不会报错，所以属性名打错很难发现</li>
+  </ul>
+  <div class="note">编辑器里打印对象和数组，显示的是 <code>{"name":"…"}</code> 这种格式（叫 JSON，阶段 2 会专门学）。浏览器自己的控制台显示得会稍微好看一点，意思一样。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会创建对象，会用点取值和修改</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="对象数组"><div class="wrap">
+  <div class="step">四 · 对象数组</div>
+  <h2>最常见的数据形状：一排对象</h2>
+  <p>菜单、订单列表、聊天记录、搜索结果……真实程序里最常见的就是<b>数组里装着对象</b>。每个对象是一条记录，数组是整张表。</p>
+  <div class="box" data-ed="menu"></div>
+  <p>读 <code>item.price * item.count</code>：item 是当前这一圈的对象，取出它的 price 和 count 相乘。</p>
+  <div class="note y"><b>为什么这一节很重要：</b>阶段 3 让大模型调用工具时，工具收到的参数、返回的结果，几乎都长这个样子。今天弄熟它，到时候会轻松很多。</div>
+  <label class="got"><input type="checkbox" data-done="s4">我能遍历对象数组，取出每个对象的属性</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="map filter find"><div class="wrap">
+  <div class="step">五 · 数组的三个好帮手</div>
+  <h2>map、filter、find：不用自己写循环</h2>
+  <p>有些事太常见了，JavaScript 直接提供了现成的函数。你把“对每一个要做什么”写成一个箭头函数交给它，它帮你循环。</p>
+  <div class="tw"><table class="t"><thead><tr><th>函数</th><th>做什么</th><th>得到什么</th></tr></thead><tbody>
+    <tr><td><code>map</code></td><td>把每一个都变成另一个样子</td><td>一个新数组，长度不变</td></tr>
+    <tr><td><code>filter</code></td><td>只留下符合条件的</td><td>一个新数组，可能变短</td></tr>
+    <tr><td><code>find</code></td><td>找第一个符合条件的</td><td>那一个东西；找不到是 undefined</td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="mff"></div>
+  <p>读 <code>menu.filter(item =&gt; item.price &gt; 16)</code>：“把 menu 里 price 大于 16 的 item 留下来”。箭头函数返回 true 就留下，false 就去掉。</p>
+  <p>不习惯的话，先用 for 循环写，也完全没问题。但你读别人的代码一定会大量看到这三个，所以至少要看得懂。</p>
+  <h3>常见错误</h3>
+  <div class="box" data-ed="errs"></div>
+  <label class="got"><input type="checkbox" data-done="s5">我看得懂 map、filter、find 在做什么</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>判分会换不同的数组测试你的程序，所以不能写死数字。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>购物车小票：不管买几样都能算</h2>
+  <p>之前的小票只能算两种饮料，多一种就要改代码。现在用对象数组存购物车，不管里面有几样，程序都能算。写一个函数 <code>checkout(cart, isMember)</code>：</p>
+  <ul>
+    <li>为购物车里每一样打印一行：名字、数量、小计</li>
+    <li>满 40 减 5，会员再打 9 折（和第 2 课的规则一样）</li>
+    <li>打印实付，并且 <b>return 实付金额</b></li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="04-functions.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="06-debugging.html">下一课：调试 →</a></div>
+</div></section>
+
+<script>
+const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
+window.LESSON = {
+  id: 'l5', passQuiz: 6,
+  doneMsg: '数组和对象是所有程序的数据基础。下一课学调试：程序出错时，怎么一步步找到问题。',
+  ED: {
+    hello: { t: '一张菜单', c: 'const menu = [\n  { name: "珍珠奶茶", price: 15 },\n  { name: "杨枝甘露", price: 18 },\n  { name: "柠檬茶", price: 12 }\n];\n\nfor (const item of menu) {\n  console.log(`${item.name}：${item.price} 元`);\n}' },
+    arr: { t: '数组和下标', g: '先猜：四行分别打印什么？', c: 'const drinks = ["珍珠奶茶", "杨枝甘露", "柠檬茶"];\n\nconsole.log(drinks[0]);\nconsole.log(drinks[2]);\nconsole.log(drinks.length);\nconsole.log(drinks[3]);' },
+    push: { t: '修改和添加', c: 'const drinks = ["珍珠奶茶", "杨枝甘露", "柠檬茶"];\n\ndrinks[1] = "柠檬茶";\ndrinks.push("咖啡");\n\nconsole.log(drinks);\nconsole.log(drinks.length);' },
+    loop: { t: '两种遍历', c: 'const drinks = ["珍珠奶茶", "杨枝甘露", "柠檬茶"];\n\n// 写法一：用下标\nfor (let i = 0; i < drinks.length; i++) {\n  console.log(`${i}号：${drinks[i]}`);\n}\n\n// 写法二：for...of\nfor (const d of drinks) {\n  console.log(d);\n}' },
+    avg: { t: '求平均分', g: '先猜：平均分是多少？', c: 'const scores = [80, 92, 75, 68, 95];\n\nlet sum = 0;\nfor (const s of scores) {\n  sum = sum + s;\n}\n\nconsole.log(sum);\nconsole.log(sum / scores.length);' },
+    obj: { t: '对象', g: '先猜：最后一行打印什么？', c: 'const drink = {\n  name: "杨枝甘露",\n  price: 18,\n  sweet: "少糖"\n};\n\nconsole.log(drink.name);\nconsole.log(`${drink.name} ${drink.price} 元`);\n\ndrink.price = 20;\ndrink.size = "大杯";\nconsole.log(drink);\nconsole.log(drink.color);' },
+    menu: { t: '算一张订单', g: '先猜：总价是多少？', c: 'const cart = [\n  { name: "杨枝甘露", price: 18, count: 2 },\n  { name: "珍珠奶茶", price: 15, count: 1 },\n  { name: "柠檬茶", price: 12, count: 3 }\n];\n\nlet total = 0;\nfor (const item of cart) {\n  const sub = item.price * item.count;\n  console.log(`${item.name} x${item.count}：${sub} 元`);\n  total = total + sub;\n}\nconsole.log(`合计 ${total} 元`);' },
+    mff: { t: 'map / filter / find', c: 'const menu = [\n  { name: "珍珠奶茶", price: 15 },\n  { name: "杨枝甘露", price: 18 },\n  { name: "柠檬茶", price: 12 },\n  { name: "芝士葡萄", price: 22 }\n];\n\nconst names = menu.map(item => item.name);\nconsole.log(names);\n\nconst pricey = menu.filter(item => item.price > 16);\nconsole.log(pricey);\n\nconst lemon = menu.find(item => item.name === "柠檬茶");\nconsole.log(lemon.price);' },
+    errs: { t: '常见错误', g: '先猜：哪一行会报错？', c: 'const drinks = ["奶茶", "果茶"];\nconsole.log(drinks[2]);          // 下标越界：undefined\n\nconst cart = [{ name: "奶茶" }];\nconsole.log(cart[0].Name);       // 属性名大小写错：undefined\nconsole.log(cart[1].name);       // 越界后再取属性：报错！' }
+  },
+  EX: [
+    { t: '第一个和最后一个', d: 'fruits 是一个数组。打印它的第一个元素、最后一个元素、长度，一共三行。数组长度不固定，不能写死下标 2。', c: 'let fruits = ["苹果", "香蕉", "橙子"];\n\n// 在下面写\n',
+      hints: ['第一个是 fruits[0]，长度是 fruits.length。', '最后一个的下标是 length - 1：fruits[fruits.length - 1]'],
+      ans: 'let fruits = ["苹果", "香蕉", "橙子"];\n\nconsole.log(fruits[0]);\nconsole.log(fruits[fruits.length - 1]);\nconsole.log(fruits.length);',
+      check: async ({ run }) => { for (const v of [['苹果', '香蕉', '橙子'], ['西瓜', '葡萄', '梨', '桃', '李']]) { const r = await run({ fruits: v }); if (r.err) return '运行出错：' + r.err.message; const w = [v[0], v[v.length - 1], String(v.length)]; if (r.logs.join('|') !== w.join('|')) return `数组是 ${JSON.stringify(v)} 时应该打印 ${w.join(' / ')}，你打印了 ${r.logs.join(' / ')}`; } return true; } },
+    { t: '平均分', d: '写函数 average(scores)，返回数组里所有数的平均值。', c: '// 在下面写\n', want: ['average([80, 90, 100])', 'average([60])', 'average([1, 2, 3, 4])', 'typeof average'],
+      hints: ['函数里用第二节的套路：遍历求和。', '最后 return sum / scores.length;'],
+      ans: 'function average(scores) {\n  let sum = 0;\n  for (const s of scores) {\n    sum = sum + s;\n  }\n  return sum / scores.length;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof average'] !== 'function') return '没找到叫 average 的函数'; for (const [k, w] of [['average([80, 90, 100])', 90], ['average([60])', 60], ['average([1, 2, 3, 4])', 2.5]]) if (!near(r.vals[k], w)) return `${k} 应该返回 ${w}，你的返回了 ${r.vals[k]}`; return true; } },
+    { t: '自我介绍', d: '写函数 intro(person)，person 是一个有 name 和 age 的对象，返回字符串：“我叫小明，今年 20 岁”。', c: '// 在下面写\n', want: ['intro({ name: "小明", age: 20 })', 'intro({ name: "小红", age: 7 })', 'typeof intro'],
+      hints: ['用点取属性：person.name、person.age。', 'return `我叫${person.name}，今年 ${person.age} 岁`;'],
+      ans: 'function intro(person) {\n  return `我叫${person.name}，今年 ${person.age} 岁`;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof intro'] !== 'function') return '没找到叫 intro 的函数'; for (const [k, w] of [['intro({ name: "小明", age: 20 })', '我叫小明，今年20岁'], ['intro({ name: "小红", age: 7 })', '我叫小红，今年7岁']]) { const v = r.vals[k]; if (typeof v !== 'string') return `${k} 应该返回一个字符串，你的返回了 ${v}（是不是用 console.log 而不是 return？）`; if (v.replace(/\s/g, '') !== w) return `应该返回“${w.replace('今年', '今年 ').replace('岁', ' 岁')}”，你的返回了“${v}”`; } return true; } },
+    { t: '购物车总价', d: '写函数 cartTotal(cart)：cart 是对象数组，每个对象有 price 和 count，返回总价。', c: '// 在下面写\n', want: ['cartTotal([{ price: 18, count: 2 }, { price: 15, count: 1 }])', 'cartTotal([])', 'cartTotal([{ price: 12, count: 3 }])', 'typeof cartTotal'],
+      hints: ['和第四节的例子一样：遍历 cart，每一项算 price * count，加到 total 里。', 'for (const item of cart) { total = total + item.price * item.count; } 最后 return total。'],
+      ans: 'function cartTotal(cart) {\n  let total = 0;\n  for (const item of cart) {\n    total = total + item.price * item.count;\n  }\n  return total;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof cartTotal'] !== 'function') return '没找到叫 cartTotal 的函数'; for (const [k, w] of [['cartTotal([{ price: 18, count: 2 }, { price: 15, count: 1 }])', 51], ['cartTotal([])', 0], ['cartTotal([{ price: 12, count: 3 }])', 36]]) if (r.vals[k] !== w) return `${k.replace('cartTotal(', '购物车 ').slice(0, -1)} 的总价应该是 ${w}，你的返回了 ${r.vals[k]}`; return true; } },
+    { t: '找出贵的', d: '写函数 pricey(menu, limit)：返回一个新数组，只包含价格大于 limit 的饮料名字。用 for 循环或 filter 都可以。', c: '// 在下面写\n', want: ['pricey([{ name: "奶茶", price: 15 }, { name: "芝士葡萄", price: 22 }, { name: "杨枝甘露", price: 18 }], 16)', 'pricey([{ name: "奶茶", price: 15 }], 20)', 'typeof pricey'],
+      hints: ['用循环的话：先 const result = []，遍历 menu，价格大于 limit 就 result.push(item.name)，最后 return result。', '用 filter + map 的话：return menu.filter(item => item.price > limit).map(item => item.name);'],
+      ans: 'function pricey(menu, limit) {\n  const result = [];\n  for (const item of menu) {\n    if (item.price > limit) {\n      result.push(item.name);\n    }\n  }\n  return result;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof pricey'] !== 'function') return '没找到叫 pricey 的函数'; const a = r.vals['pricey([{ name: "奶茶", price: 15 }, { name: "芝士葡萄", price: 22 }, { name: "杨枝甘露", price: 18 }], 16)'], b = r.vals['pricey([{ name: "奶茶", price: 15 }], 20)']; if (JSON.stringify(a) !== JSON.stringify(['芝士葡萄', '杨枝甘露'])) return `价格线 16 时应该返回 ["芝士葡萄","杨枝甘露"]（只要名字），你的返回了 ${JSON.stringify(a)}`; if (JSON.stringify(b) !== '[]') return `没有符合的时候应该返回空数组 []，你的返回了 ${JSON.stringify(b)}`; return true; } },
+    { t: '最贵的是哪个', ch: true, d: '写函数 mostExpensive(menu)：返回价格最高的那个饮料的名字。这题要你自己设计“边走边记住目前最大的”。', c: '// 在下面写\n', want: ['mostExpensive([{ name: "奶茶", price: 15 }, { name: "芝士葡萄", price: 22 }, { name: "杨枝甘露", price: 18 }])', 'mostExpensive([{ name: "柠檬茶", price: 12 }])', 'mostExpensive([{ name: "A", price: 30 }, { name: "B", price: 5 }])', 'typeof mostExpensive'],
+      hints: ['先假设第一个最贵：let best = menu[0];', '遍历 menu，遇到比 best.price 更贵的，就把 best 换成它。最后 return best.name。'],
+      ans: 'function mostExpensive(menu) {\n  let best = menu[0];\n  for (const item of menu) {\n    if (item.price > best.price) {\n      best = item;\n    }\n  }\n  return best.name;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof mostExpensive'] !== 'function') return '没找到叫 mostExpensive 的函数'; const ks = Object.keys(r.vals); const w = ['芝士葡萄', '柠檬茶', 'A']; for (let i = 0; i < 3; i++) if (r.vals[ks[i]] !== w[i]) return `第 ${i + 1} 组应该返回“${w[i]}”，你的返回了 ${JSON.stringify(r.vals[ks[i]])}`; return true; } }
+  ],
+  Q: [
+    ['const a = ["x", "y", "z"]; a[1] 是？', ['x', 'y', 'z', 'undefined'], 1, '下标从 0 开始，1 是第二个。'],
+    ['const a = [5, 6, 7, 8]; a.length 是？', ['3', '4', '8', '5'], 1, '有 4 个元素。'],
+    ['数组 a 的最后一个元素怎么写？', ['a[a.length]', 'a[a.length - 1]', 'a[-1]', 'a.last'], 1, '最后一个的下标是 length - 1。a[a.length] 已经越界了。'],
+    ['const d = { name: "奶茶", price: 15 }; 怎么取价格？', ['d[price]', 'd.price', 'd.15', 'price.d'], 1, '用点取属性：d.price。'],
+    ['const d = { name: "奶茶" }; console.log(d.price) 打印什么？', ['0', 'undefined', '报错', '"price"'], 1, '取不存在的属性得到 undefined，不报错。'],
+    ['[1, 2, 3].map(n => n * 10) 的结果是？', ['[10, 20, 30]', '60', '[1, 2, 3]', '10'], 0, 'map 把每一个都变成另一个样子，长度不变。'],
+    ['[5, 12, 8, 20].filter(n => n > 10) 的结果是？', ['[12, 20]', '[5, 8]', '12', '2'], 0, 'filter 只留下让箭头函数返回 true 的。'],
+    ['看到报错 Cannot read properties of undefined (reading \'name\')，最可能的原因是？', ['name 拼错了', '你在一个 undefined 上取 .name，比如数组下标越界了', 'name 是关键字不能用', '浏览器坏了'], 1, '报错说的是“在 undefined 上读 name”，问题出在 .name 前面的那个东西。']
+  ],
+  P: {
+    t: '购物车小票（从空白开始）',
+    c: '// 写 checkout(cart, isMember)，然后用下面的购物车调用它\n// const cart = [\n//   { name: "杨枝甘露", price: 18, count: 2 },\n//   { name: "珍珠奶茶", price: 15, count: 1 }\n// ];\n',
+    steps: [
+      ['函数的骨架', 'function checkout(cart, isMember) {\n  // 1. 遍历，打印每一行，算 total\n  // 2. 满减和会员折扣\n  // 3. 打印实付，return 实付\n}'],
+      ['遍历购物车', '就是练习 4 再加一行打印：\nlet total = 0;\nfor (const item of cart) {\n  const sub = item.price * item.count;\n  console.log(`${item.name} x${item.count}  ${sub} 元`);\n  total = total + sub;\n}'],
+      ['优惠', '和第 2 课的小票一样：\nlet pay = total;\nif (total >= 40) { pay = pay - 5; }\nif (isMember) { pay = pay * 0.9; }'],
+      ['打印和返回', 'console.log(`实付 ${pay} 元`);\nreturn pay;\n两件事都要做：打印给人看，return 给程序用。'],
+      ['调用它', '在函数外面写好 cart，然后：\ncheckout(cart, true);\n可以再试一个三样东西的购物车，确认不用改函数也能算。']
+    ],
+    req: [
+      ['有 checkout 函数', async ({ run }) => (await run({}, ['typeof checkout'])).vals['typeof checkout'] === 'function'],
+      ['2 杯杨枝甘露 + 1 杯珍珠奶茶，会员：返回 41.4', async ({ run }) => near((await run({}, ['checkout([{ name: "杨枝甘露", price: 18, count: 2 }, { name: "珍珠奶茶", price: 15, count: 1 }], true)'])).vals['checkout([{ name: "杨枝甘露", price: 18, count: 2 }, { name: "珍珠奶茶", price: 15, count: 1 }], true)'], 41.4)],
+      ['三样东西（2 杯杨枝甘露 + 1 杯珍珠奶茶 + 3 杯 12 元柠檬茶，共 87 元），不是会员：返回 82', async ({ run }) => { const v = (await run({}, ['checkout([{ name: "杨枝甘露", price: 18, count: 2 }, { name: "珍珠奶茶", price: 15, count: 1 }, { name: "柠檬茶", price: 12, count: 3 }], false)'])).vals; return near(Object.values(v)[0], 82); }],
+      ['只买 1 杯 12 元柠檬茶，不是会员：返回 12（不满 40 不减）', async ({ run }) => near(Object.values((await run({}, ['checkout([{ name: "柠檬茶", price: 12, count: 1 }], false)'])).vals)[0], 12)],
+      ['每样东西都打印了一行（三样东西时，名字都出现在打印里）', async ({ run }) => { const r = await run({}, ['checkout([{ name: "甲饮料", price: 18, count: 2 }, { name: "乙饮料", price: 15, count: 1 }, { name: "丙饮料", price: 12, count: 3 }], false)']); return ['甲饮料', '乙饮料', '丙饮料'].every(n => r.logs.some(l => l.includes(n))); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

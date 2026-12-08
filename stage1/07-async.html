@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 异步</title>
+<meta name="claude:search" content="零基础 JavaScript 第 7 课：异步。为什么要等待、setTimeout、Promise、async / await、try / catch 处理失败、Promise.all 同时等多个。可运行的代码编辑器、自动判分练习、分层提示、测验和小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 7 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>异步：学会“等待”</h1>
+  <p>调用大模型要等几秒，从网上拿数据要等，Agent 调用工具也要等。程序怎么等？等的时候能不能做别的事？等到一半出错了怎么办？这是阶段 1 的最后一课，也是通往 AI Agent 的那座桥。先运行下面的代码，注意<b>打印的顺序</b>。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>概念比前几课抽象，慢慢来</h2>
+  <div class="day">
+    <div><b>2 小时</b>读第一到第五节，每段代码都注意打印的顺序和时间</div>
+    <div><b>2 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：同时点三杯奶茶</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>函数和 return、箭头函数、数组的 map。这一课的编辑器里准备好了几个“会花时间”的模拟函数，比如 <code>wait(毫秒)</code>、<code>orderTea(名字)</code>，用来模拟真实世界里要等待的事。1000 毫秒 = 1 秒。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="为什么要等"><div class="wrap">
+  <div class="step">一 · 为什么要异步</div>
+  <h2>慢的事放到后台，程序不会傻站着</h2>
+  <p>想象你在奶茶店点单：店员不会站在你面前一直等奶茶做好，而是给你一个号码，先去招呼下一位客人，奶茶好了再叫号。</p>
+  <p>程序也一样。有些事要等：从网上拿数据、读文件、等大模型回复。如果程序傻等，整个页面就会卡住。所以 JavaScript 会<b>把慢的事放到后台</b>，先往下执行别的代码，慢的事做完了再回来处理。这就叫<b>异步</b>。</p>
+  <div class="box" data-ed="timeout"></div>
+  <p><code>setTimeout(函数, 毫秒)</code> 的意思是：“过这么多毫秒后，再执行这个函数”。它<b>不会让程序停下来等</b>，所以下面的代码先跑了。这就是开头那段代码顺序“乱”的原因。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能解释为什么 setTimeout 后面的代码会先执行</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="Promise"><div class="wrap">
+  <div class="step">二 · Promise</div>
+  <h2>Promise：一张“取餐号”</h2>
+  <p>一个要花时间的函数，不能马上给你结果，就先给你一张<b>取餐号</b>，叫 <b>Promise</b>（承诺）：“我保证以后给你结果”。它有三种状态：</p>
+  <div class="tw"><table class="t"><thead><tr><th>状态</th><th>意思</th><th>奶茶店</th></tr></thead><tbody>
+    <tr><td>pending（等待中）</td><td>还在做</td><td>你拿着号在等</td></tr>
+    <tr><td>fulfilled（成功）</td><td>做好了，有结果</td><td>叫号了，奶茶拿到手</td></tr>
+    <tr><td>rejected（失败）</td><td>出错了</td><td>店员说：这款卖完了</td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="promise"></div>
+  <p>直接打印 <code>orderTea(...)</code>，你拿到的不是奶茶，而是那张号码：<code>Promise { 还没等到结果 }</code>。怎么才能等到真正的结果？下一节。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我知道 Promise 是“以后会有结果”的取餐号</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="async / await"><div class="wrap">
+  <div class="step">三 · async 和 await（今天最重要）</div>
+  <h2>await：在这里等一下，拿到结果再往下走</h2>
+  <p>在 Promise 前面加 <code>await</code>（等待），程序就会在这一行<b>等它有结果</b>，然后把结果交给你，再往下执行。写出来和普通代码一样从上往下读，非常直观。</p>
+  <div class="box" data-ed="await1"></div>
+  <p>规则只有一条：<b>await 只能写在 async 函数里面</b>。在函数前面加上 <code>async</code>，就是在说“这个函数里面会等待”。</p>
+  <div class="box" data-ed="asyncfn"></div>
+  <div class="note y"><b>async 函数自己也会返回 Promise。</b>所以调用 <code>makeTwoTeas()</code> 的地方，也要用 await 等它。可以这样想：只要里面有等待，外面的人也得等。（这个编辑器的最外层可以直接写 await，是为了方便学习。）</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会用 async 和 await，知道 await 要写在 async 函数里</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="处理失败"><div class="wrap">
+  <div class="step">四 · try / catch</div>
+  <h2>等待可能会失败：用 try / catch 接住</h2>
+  <p>网络会断，大模型会超时，奶茶会卖完。等待的事<b>失败</b>时，await 那一行会报错，程序就停了。用 <code>try / catch</code> 把它接住：</p>
+  <pre class="show">try {
+  // 试着做，可能会出错的代码
+} catch (error) {
+  // 出错了就跳到这里，error 里装着出错信息
+}</pre>
+  <div class="box" data-ed="trycatch"></div>
+  <p>没有 try / catch，第一杯卖完整个程序就崩了；有了它，程序打印出错原因，然后继续做下一杯。</p>
+  <div class="note y"><b>这就是 Agent 的日常。</b>阶段 3 里，Agent 调用的工具随时可能失败：搜索没结果、接口超时、数据缺失。一个好的 Agent 不会因为一个工具失败就崩溃，而是接住错误，告诉用户发生了什么，或者换个办法。今天学的 try / catch 就是这件事的基础。</div>
+  <label class="got"><input type="checkbox" data-done="s4">我会用 try / catch 处理等待失败的情况</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="同时等多个"><div class="wrap">
+  <div class="step">五 · Promise.all</div>
+  <h2>三杯奶茶，一杯一杯做还是同时做？</h2>
+  <p>用 await 一杯一杯地等，总时间是三杯加起来。但三杯奶茶互不相关，可以<b>同时</b>开始做，总时间只取决于最慢的那杯。<code>Promise.all</code> 就是“同时开始，等全部做完”。</p>
+  <div class="box" data-ed="all"></div>
+  <p>运行后对比两种方式用的时间。<code>Promise.all</code> 接收一个 Promise 数组，返回一个结果数组，顺序和传进去的一样。</p>
+  <h3>常见错误</h3>
+  <div class="box" data-ed="errs"></div>
+  <ul>
+    <li><b>忘了 await</b>：拿到的是 Promise（取餐号），不是结果。看到打印出 <code>Promise</code>，就检查是不是漏了 await。</li>
+    <li><b>在普通函数里用 await</b>：会报错，给函数加上 async。</li>
+  </ul>
+  <label class="got"><input type="checkbox" data-done="s5">我知道 Promise.all 为什么更快，认得“忘了 await”的样子</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>这些练习可以直接用 <code>wait(毫秒)</code>、<code>orderTea(名字)</code>、<code>riskyOrder(名字)</code> 这几个准备好的函数。有的题会检查用了多少时间。</p>
+  <div class="tw"><table class="t"><thead><tr><th>准备好的函数</th><th>做什么</th></tr></thead><tbody>
+    <tr><td><code>wait(毫秒)</code></td><td>等这么久，什么都不返回</td></tr>
+    <tr><td><code>orderTea(名字)</code></td><td>等 1 秒，返回“名字做好了”</td></tr>
+    <tr><td><code>riskyOrder(名字)</code></td><td>等 0.5 秒；芝士葡萄会失败（卖完了），其他的返回“名字做好了”</td></tr>
+  </tbody></table></div>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>同时点三杯奶茶，卖完了也不崩</h2>
+  <p>写一个 <code>async function orderAll(drinks)</code>：drinks 是饮料名字的数组。它要做到：</p>
+  <ul>
+    <li><b>同时</b>开始做所有饮料，不是一杯一杯地等</li>
+    <li>有一杯卖完了，其他的照样做好；卖完的那一杯，结果写成“名字卖完了”</li>
+    <li>打印每一杯的结果，并 <b>return 结果数组</b></li>
+  </ul>
+  <p>做饮料用准备好的 <code>makeDrink(名字)</code>：每杯要等 0.5 到 0.9 秒；芝士葡萄会失败，错误信息是“芝士葡萄卖完了”。</p>
+  <p>这个小作品就是一个迷你版的 Agent：同时调用好几个“工具”，有的成功有的失败，最后把所有结果整理好交回去。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="06-debugging.html">← 上一课</a><a class="go" href="../index.html">回到课程目录</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l7', passQuiz: 6,
+  doneMsg: '阶段 1 全部完成！你已经掌握了编程的基础，也提前碰到了 Agent 最核心的东西：等待、失败处理、同时做好几件事。下一个阶段：让程序连上网络，和大模型对话。',
+  prelude: 'const wait = (ms) => new Promise(r => setTimeout(r, ms));\nconst orderTea = async (name) => { await wait(1000); return `${name}做好了`; };\nconst riskyOrder = async (name) => { await wait(500); if (name === "芝士葡萄") { throw new Error(`${name}卖完了`); } return `${name}做好了`; };\nconst makeDrink = async (name) => { await wait(Math.min(900, 400 + 100 * String(name).length)); if (name === "芝士葡萄") { throw new Error(`${name}卖完了`); } return `${name}做好了`; };\n',
+  ED: {
+    hello: { t: '顺序是怎样的', g: '先猜：三行的打印顺序？', c: 'console.log("1. 点单");\n\nsetTimeout(() => {\n  console.log("2. 奶茶做好了");\n}, 1000);\n\nconsole.log("3. 去找座位");' },
+    timeout: { t: 'setTimeout', g: '先猜：打印顺序是什么？', c: 'console.log("A");\nsetTimeout(() => console.log("B（2 秒后）"), 2000);\nsetTimeout(() => console.log("C（1 秒后）"), 1000);\nconsole.log("D");' },
+    promise: { t: '直接打印 Promise', c: 'const ticket = orderTea("珍珠奶茶");\nconsole.log(ticket);' },
+    await1: { t: 'await', g: '先猜：打印顺序？中间会停多久？', c: 'console.log("点了一杯珍珠奶茶");\n\nconst tea = await orderTea("珍珠奶茶");\nconsole.log(tea);\n\nconsole.log("拿到了，去找座位");' },
+    asyncfn: { t: 'async 函数', c: 'async function makeTwoTeas() {\n  const a = await orderTea("珍珠奶茶");\n  console.log(a);\n  const b = await orderTea("杨枝甘露");\n  console.log(b);\n  return "两杯都好了";\n}\n\nconst result = await makeTwoTeas();\nconsole.log(result);' },
+    trycatch: { t: 'try / catch', g: '先猜：会打印几行？程序会崩吗？', c: 'for (const name of ["芝士葡萄", "柠檬茶"]) {\n  try {\n    const tea = await riskyOrder(name);\n    console.log(tea);\n  } catch (error) {\n    console.log(`出错了：${error.message}`);\n  }\n}\nconsole.log("点单结束");' },
+    all: { t: '一杯一杯 vs 同时', c: 'let start = Date.now();\nawait orderTea("珍珠奶茶");\nawait orderTea("杨枝甘露");\nawait orderTea("柠檬茶");\nconsole.log(`一杯一杯：${(Date.now() - start) / 1000} 秒`);\n\nstart = Date.now();\nconst results = await Promise.all([\n  orderTea("珍珠奶茶"),\n  orderTea("杨枝甘露"),\n  orderTea("柠檬茶")\n]);\nconsole.log(results);\nconsole.log(`同时做：${(Date.now() - start) / 1000} 秒`);' },
+    errs: { t: '常见错误', g: '先猜：两行各打印什么？', c: 'const a = orderTea("奶茶");          // 忘了 await\nconsole.log(a);\n\nconst b = await orderTea("奶茶");\nconsole.log(b);' }
+  },
+  EX: [
+    { t: '烧水', d: '打印“开始烧水”，等 1 秒（用 wait），再打印“水开了”。', c: '// 在下面写\n',
+      hints: ['等待用 await wait(1000);', 'console.log("开始烧水"); await wait(1000); console.log("水开了");'],
+      ans: 'console.log("开始烧水");\nawait wait(1000);\nconsole.log("水开了");',
+      check: async ({ run }) => { const t0 = Date.now(); const r = await run(); const dt = Date.now() - t0; if (r.err) return '运行出错：' + r.err.message; if (r.logs.join('|') !== '开始烧水|水开了') return `应该依次打印“开始烧水”“水开了”，你打印了：${r.logs.join(' / ')}`; return dt >= 900 || '中间没有等 1 秒，是不是忘了 await？'; } },
+    { t: '慢慢倒数', d: '用循环从 3 倒数到 1，每个数之间等 0.5 秒，最后打印“发射！”。', c: '// 在下面写\n',
+      hints: ['第 3 课的倒数循环，在循环里加一行 await wait(500);', 'for (let i = 3; i >= 1; i--) { console.log(i); await wait(500); } 然后 console.log("发射！");'],
+      ans: 'for (let i = 3; i >= 1; i--) {\n  console.log(i);\n  await wait(500);\n}\nconsole.log("发射！");',
+      check: async ({ run }) => { const t0 = Date.now(); const r = await run(); const dt = Date.now() - t0; if (r.err) return '运行出错：' + r.err.message; if (r.logs.join('|') !== '3|2|1|发射！') return `应该打印 3、2、1、发射！，你打印了：${r.logs.join(' / ')}`; return dt >= 1000 || '数字之间没有等待，是不是忘了 await？'; } },
+    { t: '写一个 async 函数', d: '写 async function makeTea(name)：等 0.5 秒，然后返回“名字做好了”，比如 makeTea("奶茶") 返回“奶茶做好了”。', c: '// 在下面写\n', want: ['await makeTea("奶茶")', 'await makeTea("柠檬茶")', 'typeof makeTea'],
+      hints: ['async function makeTea(name) { … }，里面先 await wait(500);', '然后 return `${name}做好了`;'],
+      ans: 'async function makeTea(name) {\n  await wait(500);\n  return `${name}做好了`;\n}',
+      check: ({ r, code }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof makeTea'] !== 'function') return '没找到叫 makeTea 的函数'; if (!/await\s+wait\s*\(/.test(code)) return '函数里要用 await wait(500) 等一下'; return (r.vals['await makeTea("奶茶")'] === '奶茶做好了' && r.vals['await makeTea("柠檬茶")'] === '柠檬茶做好了') || `makeTea("奶茶") 应该返回“奶茶做好了”，你的返回了 ${JSON.stringify(r.vals['await makeTea("奶茶")'])}`; } },
+    { t: '接住失败', d: '用 riskyOrder 点一杯芝士葡萄（它会失败）。用 try / catch 接住，打印“出错了：芝士葡萄卖完了”，然后打印“换一杯吧”。程序不能报错崩掉。', c: 'const tea = await riskyOrder("芝士葡萄");\nconsole.log(tea);\nconsole.log("换一杯吧");',
+      hints: ['先运行，看看不加 try / catch 会怎样。然后把会出错的两行包进 try { } 里。', 'catch (error) { console.log(`出错了：${error.message}`); }，“换一杯吧”放在 try / catch 的外面。'],
+      ans: 'try {\n  const tea = await riskyOrder("芝士葡萄");\n  console.log(tea);\n} catch (error) {\n  console.log(`出错了：${error.message}`);\n}\nconsole.log("换一杯吧");',
+      check: ({ r, code }) => r.err ? '程序还是崩了：' + r.err.message + '。用 try / catch 接住它' : !/\btry\s*\{/.test(code) ? '要用 try / catch' : r.logs.join('|') === '出错了：芝士葡萄卖完了|换一杯吧' || `应该打印“出错了：芝士葡萄卖完了”和“换一杯吧”，你打印了：${r.logs.join(' / ')}` },
+    { t: '同时做三杯', d: '用 Promise.all 同时点珍珠奶茶、杨枝甘露、柠檬茶三杯（用 orderTea），打印结果数组。总时间要在 1.5 秒以内（一杯一杯做要 3 秒）。', c: '// 在下面写\n',
+      hints: ['Promise.all 接收一个数组，数组里是三个 orderTea(...)。前面加 await。', 'const results = await Promise.all([orderTea("珍珠奶茶"), orderTea("杨枝甘露"), orderTea("柠檬茶")]); console.log(results);'],
+      ans: 'const results = await Promise.all([\n  orderTea("珍珠奶茶"),\n  orderTea("杨枝甘露"),\n  orderTea("柠檬茶")\n]);\nconsole.log(results);',
+      check: async ({ run, code }) => { const t0 = Date.now(); const r = await run(); const dt = Date.now() - t0; if (r.err) return '运行出错：' + r.err.message; if (!/Promise\.all/.test(code)) return '这题要用 Promise.all'; if (!r.logs.some(l => l.includes('珍珠奶茶做好了') && l.includes('杨枝甘露做好了') && l.includes('柠檬茶做好了'))) return `应该打印包含三杯结果的数组，你打印了：${r.logs.join(' / ')}${r.logs.some(l => l.includes('Promise')) ? '（打印出了 Promise，是不是忘了 await？）' : ''}`; return dt < 1500 || `用了 ${(dt / 1000).toFixed(1)} 秒，没有同时做。检查是不是在数组里每个 orderTea 前面都写了 await`; } },
+    { t: '超时', ch: true, d: '写 async function withTimeout(promise, ms)：如果 promise 在 ms 毫秒内有结果，就返回结果；超过时间就抛出错误 new Error("超时")。提示：Promise.race 会返回“最先完成的那一个”。这正是 Agent 调用工具时防止一直卡住的办法。', c: '// 在下面写\n', want: ['await (async () => { try { return await withTimeout(wait(100).then(() => "按时到了"), 500); } catch (e) { return "错误：" + e.message; } })()', 'await (async () => { try { return await withTimeout(wait(800).then(() => "太慢了"), 300); } catch (e) { return "错误：" + e.message; } })()', 'typeof withTimeout'],
+      hints: ['做一个“定时炸弹” Promise：过 ms 毫秒后失败。写法：new Promise((resolve, reject) => setTimeout(() => reject(new Error("超时")), ms))', '让它和真正的 promise 赛跑：return Promise.race([promise, 定时炸弹]); 谁先完成就用谁的结果。'],
+      ans: 'async function withTimeout(promise, ms) {\n  const timer = new Promise((resolve, reject) => {\n    setTimeout(() => reject(new Error("超时")), ms);\n  });\n  return Promise.race([promise, timer]);\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof withTimeout'] !== 'function') return '没找到叫 withTimeout 的函数'; const v = Object.values(r.vals); if (v[0] !== '按时到了') return `100 毫秒就完成、限时 500 毫秒的情况，应该返回“按时到了”，你的得到 ${JSON.stringify(v[0])}`; return v[1] === '错误：超时' || `800 毫秒才完成、限时 300 毫秒的情况，应该抛出“超时”错误，你的得到 ${JSON.stringify(v[1])}`; } }
+  ],
+  Q: [
+    ['console.log("A"); setTimeout(() => console.log("B"), 0); console.log("C");\n打印顺序是？', ['A B C', 'A C B', 'B A C', 'C B A'], 1, '就算是 0 毫秒，setTimeout 也是“以后再做”，所以先打印完 A 和 C。'],
+    ['Promise 最像下面哪个东西？', ['一杯奶茶', '一张取餐号', '一个菜单', '一个店员'], 1, 'Promise 代表“以后会有结果”。'],
+    ['const x = orderTea("奶茶"); console.log(x); 打印什么？', ['奶茶做好了', 'Promise（还没等到结果）', 'undefined', '报错'], 1, '没有 await，拿到的是 Promise 本身。'],
+    ['await 可以写在哪里？', ['任何地方', 'async 函数里面', '只能写在 if 里', '只能写在循环里'], 1, 'await 只能写在 async 函数里（这个编辑器的最外层是为了学习方便的例外）。'],
+    ['async 函数返回的是？', ['直接是 return 的值', '一个 Promise', 'undefined', '一个数组'], 1, 'async 函数总是返回 Promise，调用的地方也要 await。'],
+    ['await 等待的事情失败了，没有 try / catch，会怎样？', ['自动重试', '报错，程序停在那里', '返回 undefined 继续跑', '什么都不发生'], 1, '失败会变成报错。用 try / catch 接住。'],
+    ['三件互不相关、各要 1 秒的事，用 Promise.all 同时做，大约要多久？', ['1 秒', '2 秒', '3 秒', '0 秒'], 0, '同时开始，总时间取决于最慢的那一件。'],
+    ['为什么说异步对 AI Agent 很重要？', ['因为 Agent 必须用 setTimeout', '因为调用大模型和工具都要等待，而且可能失败或超时', '因为异步代码跑得更快', '没有关系'], 1, '等待、失败处理、同时调用多个工具，都是 Agent 每天在做的事。']
+  ],
+  P: {
+    t: '同时点单（从空白开始）',
+    c: '// 写 async function orderAll(drinks)\n// 写完用这一行试试：\n// await orderAll(["奶茶", "柠檬茶", "芝士葡萄"]);\n',
+    steps: [
+      ['先写最简单的版本：一杯一杯做', 'async function orderAll(drinks) {\n  const results = [];\n  for (const name of drinks) {\n    results.push(await makeDrink(name));\n  }\n  return results;\n}\n先跑通这个版本。它能用，但很慢，而且遇到芝士葡萄会崩。下面一步步改进。'],
+      ['处理卖完：写一个不会崩的 safeMake', 'async function safeMake(name) {\n  try {\n    return await makeDrink(name);\n  } catch (error) {\n    return error.message;\n  }\n}\n成功就返回“名字做好了”，失败就返回错误信息“名字卖完了”。它永远不会崩。'],
+      ['改成同时做', '在 orderAll 里，不要再一杯一杯 await。先用 map 把每个名字变成一个“取餐号”：\nconst tasks = drinks.map(name => safeMake(name));\n再一起等：\nconst results = await Promise.all(tasks);'],
+      ['打印并返回', '遍历 results，每个打印一行；最后 return results;'],
+      ['试一试', '最外层写：await orderAll(["奶茶", "柠檬茶", "芝士葡萄"]);\n应该很快（不到 1.5 秒）打印出三行，其中一行是“芝士葡萄卖完了”。']
+    ],
+    req: [
+      ['有 async 函数 orderAll', async ({ run }) => (await run({}, ['typeof orderAll'])).vals['typeof orderAll'] === 'function'],
+      ['orderAll(["奶茶", "柠檬茶"]) 返回 ["奶茶做好了", "柠檬茶做好了"]', async ({ run }) => JSON.stringify((await run({}, ['await orderAll(["奶茶", "柠檬茶"])'])).vals['await orderAll(["奶茶", "柠檬茶"])']) === JSON.stringify(['奶茶做好了', '柠檬茶做好了'])],
+      ['有一杯卖完也不崩：orderAll(["奶茶", "芝士葡萄"]) 返回 ["奶茶做好了", "芝士葡萄卖完了"]', async ({ run }) => JSON.stringify(Object.values((await run({}, ['await (async () => { try { return await orderAll(["奶茶", "芝士葡萄"]); } catch (e) { return "崩了"; } })()'])).vals)[0]) === JSON.stringify(['奶茶做好了', '芝士葡萄卖完了'])],
+      ['同时做：三杯一共不到 1.5 秒', async ({ run }) => { const v = (await run({}, ['await (async () => { const t = Date.now(); await orderAll(["珍珠奶茶", "杨枝甘露", "柠檬茶"]); return Date.now() - t; })()'])).vals; const ms = Object.values(v)[0]; return typeof ms === 'number' && ms < 1500; }],
+      ['打印了每一杯的结果', async ({ run }) => { const r = await run({}, ['await (async () => { try { await orderAll(["甲茶", "乙茶"]); } catch (e) {} return 1; })()']); return r.logs.some(l => l.includes('甲茶做好了')) && r.logs.some(l => l.includes('乙茶做好了')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>
