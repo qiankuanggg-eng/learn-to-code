@@ -85,7 +85,7 @@ textarea.ed:focus-visible{outline:3px solid #e2b23a;outline-offset:-3px}
   <h2>6 小时，看课只占四分之一</h2>
   <div class="day">
     <div><b>1.5 小时</b>读第一到第五节，每个编辑器都运行一遍、改一改</div>
-    <div><b>2.5 小时</b>做第六节 6 道练习，做不出来就回头看，别急着看答案</div>
+    <div><b>2.5 小时</b>做第六节 5 道练习和 1 道挑战题，做不出来就回头看，别急着看答案</div>
     <div><b>1.5 小时</b>第八节小作品：自己从空白开始写</div>
     <div><b>0.5 小时</b>测验，然后用自己的话把今天讲给自己听</div>
   </div>
@@ -108,6 +108,10 @@ textarea.ed:focus-visible{outline:3px solid #e2b23a;outline-offset:-3px}
   <p>程序需要记住东西：分数、价格、名字。<b>变量</b>就是用来装这些东西的盒子，盒子外面贴着名字，以后用名字就能取出里面的东西。</p>
   <div class="box" data-ed="box"></div>
   <p>读法：<code>let score = 0</code> 的意思是“拿一个盒子，贴上名字 score，往里放 0”。这里的 <code>=</code> 不是数学里的“等于”，而是<b>“把右边的东西放进左边的盒子”</b>。所以 <code>score = score + 10</code> 完全合理：先算右边（现在的 score 加 10），再把结果放回 score。</p>
+  <h3>覆盖：放进新的，旧的就没了</h3>
+  <p>一个盒子一次只能装<b>一样</b>东西。往里放新东西，原来的会被直接替换掉，找不回来，这叫<b>覆盖</b>。</p>
+  <div class="box" data-ed="overwrite"></div>
+  <p>所以，如果旧的东西以后还要用，就得在放新东西之前，先把它存进另一个盒子。练习 6 的挑战题会用到这个想法。</p>
   <h3>let 和 const：能不能换东西</h3>
   <p><code>let</code> 做的盒子，里面的东西以后可以换。<code>const</code>（constant，常量）做的盒子，放进去就封死了，不能再换。</p>
   <div class="box" data-ed="constbad"></div>
@@ -174,7 +178,7 @@ details.hint summary{cursor:pointer;color:var(--soft);min-height:32px}
 </style>
 <section class="band" id="s6"><div class="wrap">
   <div class="step">六 · 练习（最重要的一节）</div>
-  <h2>6 道题，点“检查答案”自动判分</h2>
+  <h2>5 道练习 + 1 道挑战题，点“检查答案”自动判分</h2>
   <p>每道题都在编辑器里写代码。“运行”只显示输出，“检查答案”会判断对不对。实在卡住超过 15 分钟再看提示。</p>
   <div id="exs"></div>
   <div id="exsum" class="note"></div>
@@ -259,6 +263,7 @@ const ED={
  hello:{t:'你的第一个程序',c:'console.log("你好，我是小明");'},
  order:{t:'从上往下',g:'先猜：控制台会依次显示哪几行？顺序是什么？',c:'console.log("第一步：烧水");\n// 这一行是注释，不会执行\nconsole.log("第二步：放茶叶");\nconsole.log("第三步：倒水");'},
  box:{t:'变量',g:'先猜：最后一行会打印出什么？',c:'let score = 0;\nconsole.log(score);\n\nscore = score + 10;\nscore = score + 5;\nconsole.log(score);'},
+ overwrite:{t:'覆盖',g:'先猜：第二次打印什么？可乐还在不在？',c:'let drink = "可乐";\nconsole.log(drink);\n\ndrink = "果汁";\nconsole.log(drink);\n// 现在想拿回可乐，还拿得到吗？'},
  constbad:{t:'const 不能换',g:'先猜：这段会正常运行吗？',c:'const price = 18;\nconsole.log(price);\n\nprice = 20;\nconsole.log(price);'},
  types:{t:'typeof',c:'console.log(typeof 18);\nconsole.log(typeof "18");\nconsole.log(typeof true);\n\nconst isMember = false;\nconsole.log(isMember);'},
  trap:{t:'数字 + 字符串',g:'先猜：这三行分别打印什么？',c:'console.log(5 + 3);\nconsole.log("5" + 3);\nconsole.log(Number("5") + 3);'},
@@ -274,7 +279,7 @@ const EX=[
  {t:'修 bug：分数加不上去',d:'这段代码会报错。改一个词，让它正常打印出 15。',c:'const score = 10;\nscore = score + 5;\nconsole.log(score);',chk:r=>r.err?'还是报错：'+r.err.message:r.logs.includes('15')||'没报错了，但没有打印出 15',hint:'const 盒子不能换东西。把 const 换成 let。'},
  {t:'修 bug：53 不对',d:'input 是从输入框拿到的字符串 "5"。不改第一行，让程序打印 8。',c:'const input = "5";\nconsole.log(input + 3);',chk:r=>r.err?'报错了：'+r.err.message:r.logs.includes('8')||(r.logs.includes('53')?'还是 53：字符串加数字会变成拼接':'没有打印出 8'),hint:'console.log(Number(input) + 3);'},
  {t:'用模板字符串',d:'已经有 name 和 age 两个变量。用模板字符串（反引号和 ${}）打印出：小明今年 20 岁。名字和年龄都要从变量里拿，空格有没有都行。',c:'const name = "小明";\nconst age = 20;\n',chk:(r,code)=>!code.includes('`')?'这题要求用反引号 ` 写模板字符串':!/\$\{\s*name\s*\}/.test(code)?'“小明”也要从 name 这个变量里拿，用 ${name}。不然把 name 改成“小红”，句子还是“小明”':!/\$\{\s*age\s*\}/.test(code)?'年龄要用 ${age} 从变量里拿':r.logs.some(l=>l.replace(/\s/g,'')==='小明今年20岁')||'输出应该是：小明今年 20 岁（有没有空格都可以）',hint:'console.log(`${name}今年 ${age} 岁`);'},
- {t:'交换两个盒子里的东西',d:'a 装着 "苹果"，b 装着 "香蕉"。写几行代码，让 a 变成 "香蕉"、b 变成 "苹果"。不许直接写 a = "香蕉"。',c:'let a = "苹果";\nlet b = "香蕉";\n\n// 在这里写\n\nconsole.log(a, b);',want:['a','b'],chk:(r,code)=>/a\s*=\s*["']香蕉|b\s*=\s*["']苹果/.test(code.split('// 在这里写')[1]||code)?'不能直接写名字，要靠变量本身完成交换':r.vals.a==='香蕉'&&r.vals.b==='苹果'||'a 和 b 还没换过来',hint:'需要第三个盒子临时放一下：\nconst temp = a;\na = b;\nb = temp;'}
+ {t:'交换两个盒子里的东西',ch:true,d:'a 装着 "苹果"，b 装着 "香蕉"。写几行代码，让 a 变成 "香蕉"、b 变成 "苹果"。不许直接写 a = "香蕉"，要靠变量本身完成交换（真实程序里你往往不知道盒子里装的是什么）。这题要多想一步：回想第二节的“覆盖”。',c:'let a = "苹果";\nlet b = "香蕉";\n\n// 在这里写\n\nconsole.log(a, b);',want:['a','b'],chk:(r,code)=>/a\s*=\s*["']香蕉|b\s*=\s*["']苹果/.test(code.split('// 在这里写')[1]||code)?'不能直接写名字，要靠变量本身完成交换':r.vals.a==='香蕉'&&r.vals.b==='苹果'||'a 和 b 还没换过来',hint:'先试试 a = b; b = a; 会发现两个都变成香蕉，因为苹果被覆盖了。\n就像交换两杯饮料要第三个空杯子，这里需要一个临时盒子：\nconst temp = a;\na = b;\nb = temp;'}
 ];
 
 const saved=store.get('code',{});
@@ -293,9 +298,9 @@ function makeEditor(host,key,cfg,ex){
 }
 document.querySelectorAll('[data-ed]').forEach(h=>makeEditor(h,h.dataset.ed,ED[h.dataset.ed]));
 
-$('#exs').innerHTML=EX.map((e,i)=>`<div class="ex" id="ex${i}"><div class="q"><b>练习 ${i+1}：${esc(e.t)}</b><br>${esc(e.d)}</div><div class="box" id="exb${i}"></div><details class="hint"><summary>卡住超过 15 分钟？看提示</summary><pre class="out">${esc(e.hint)}</pre></details></div>`).join('');
-EX.forEach((e,i)=>makeEditor($('#exb'+i),'ex'+i,{t:'练习 '+(i+1),c:e.c},e));
-function drawEx(){EX.forEach((e,i)=>$('#ex'+i).classList.toggle('pass',passed.has('ex'+i)));const n=EX.filter((e,i)=>passed.has('ex'+i)).length;$('#exsum').innerHTML=`已通过 <b>${n} / 6</b>${n===6?'。全部完成，很棒。':'。全部通过再进入测验。'}`;drawNav()}
+$('#exs').innerHTML=EX.map((e,i)=>`<div class="ex" id="ex${i}"><div class="q"><b>${e.ch?'挑战题（选做）':'练习 '+(i+1)}：${esc(e.t)}</b><br>${esc(e.d)}</div><div class="box" id="exb${i}"></div><details class="hint"><summary>卡住超过 15 分钟？看提示</summary><pre class="out">${esc(e.hint)}</pre></details></div>`).join('');
+EX.forEach((e,i)=>makeEditor($('#exb'+i),'ex'+i,{t:e.ch?'挑战题':'练习 '+(i+1),c:e.c},e));
+function drawEx(){EX.forEach((e,i)=>$('#ex'+i).classList.toggle('pass',passed.has('ex'+i)));const n=EX.slice(0,5).filter((e,i)=>passed.has('ex'+i)).length,ch=passed.has('ex5');$('#exsum').innerHTML=`练习已通过 <b>${n} / 5</b>${n===5?'，可以进入测验了。':'，5 道都通过再进入测验。'}挑战题：${ch?'<b>已完成</b>':'选做，做不出来不影响进度'}`;drawNav()}
 
 function checkProject(ran){
   const code=$('[data-ed=project] textarea').value;const r=run(code);
@@ -329,7 +334,7 @@ let done=store.get('done',{});
 document.querySelectorAll('[data-done]').forEach(c=>{c.checked=!!done[c.dataset.done];c.addEventListener('change',()=>{done[c.dataset.done]=c.checked;store.set('done',done);drawNav()})});
 function drawNav(){
   const c=Object.entries(answers).filter(([i,a])=>Q[i][2]===a).length;
-  const st={plan:true,s6:EX.every((e,i)=>passed.has('ex'+i)),s7:c>=6,...done};
+  const st={plan:true,s6:EX.slice(0,5).every((e,i)=>passed.has('ex'+i)),s7:c>=6,...done};
   const n=SECS.filter(([k])=>st[k]).length;
   $('#nav').innerHTML=SECS.map(([k,t])=>`<a href="#${k}" class="${st[k]?'done':''}">${t}</a>`).join('')+`<span class="prog">完成 ${n} / ${SECS.length}</span>`;
 }
