@@ -235,7 +235,7 @@ const fmt=v=>typeof v==='string'?v:typeof v==='undefined'?'undefined':(()=>{try{
 const HELP=[
  [/is not defined/,'用了一个不存在的变量。检查名字有没有打错（大小写也算），或者是不是忘了先用 let / const 创建。'],
  [/Assignment to constant/,'你想修改一个 const 变量。要么改用 let，要么别去改它。'],
- [/has already been declared/,'同一个名字被创建了两次。第二次不用再写 let / const，直接赋值就行。'],
+ [/has already been declared/,'同一个名字被创建了两次。let / const 只在第一次拿盒子时写，之后换东西直接写 score = …，不要再写 let。'],
  [/Unexpected token|Invalid or unexpected token|missing \) after|Unexpected end of input|Unterminated/,'语法错误：通常是少了引号、括号没配对，或者用了中文标点（中文的引号、括号、分号都不行）。'],
  [/Unexpected identifier|Unexpected string/,'语法错误：两个东西挨在一起电脑看不懂。常见原因是少了 + 号、逗号，或者引号没闭合。']
 ];
@@ -248,10 +248,10 @@ function run(code,want){
   }catch(e){err=e}
   return{logs,err,vals};
 }
-function render(out,r){
+function render(out,r,code){
   let h=r.logs.map(l=>esc(l)).join('\n');
   if(!r.logs.length&&!r.err)h='<span class="m">（没有输出。想看到东西，要用 console.log）</span>';
-  if(r.err){const hp=HELP.find(([re])=>re.test(r.err.message));h+=(h?'\n':'')+`<span class="e">${esc(r.err.name+': '+r.err.message)}</span>`+(hp?`\n<span class="h">怎么看：${esc(hp[1])}</span>`:'')}
+  if(r.err){const cap=(code||'').match(/\b(Let|Const|Console|Typeof)\b/);const hp=cap?[null,`你写了大写的 ${cap[1]}。编程区分大小写，要写成小写的 ${cap[1].toLowerCase()}。报错指向的位置有时在真正出错的地方后面，要往前看一点。`]:HELP.find(([re])=>re.test(r.err.message));h+=(h?'\n':'')+`<span class="e">${esc(r.err.name+': '+r.err.message)}</span>`+(hp?`\n<span class="h">怎么看：${esc(hp[1])}</span>`:'')}
   out.innerHTML=h;
 }
 
@@ -286,10 +286,10 @@ function makeEditor(host,key,cfg,ex){
   ta.value=code;ta.rows=Math.max(4,code.split('\n').length+1);
   ta.addEventListener('input',()=>{saved[key]=ta.value;store.set('code',saved);if(key==='project')checkProject()});
   ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end')}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();host.querySelector('.run').click()}});
-  host.querySelector('.run').addEventListener('click',()=>{render(out,run(ta.value,ex&&ex.want));if(key==='project')checkProject(true)});
+  host.querySelector('.run').addEventListener('click',()=>{render(out,run(ta.value,ex&&ex.want),ta.value);if(key==='project')checkProject(true)});
   host.querySelector('.rst').addEventListener('click',()=>{ta.value=cfg.c;delete saved[key];store.set('code',saved);out.innerHTML='<span class="m">已恢复，点“运行”看结果</span>'});
   const gi=host.querySelector('[data-gk]');if(gi)gi.addEventListener('input',()=>store.set('g-'+key,gi.value));
-  if(ex){const res=host.querySelector('.res');host.querySelector('.chk').addEventListener('click',()=>{const r=run(ta.value,ex.want);render(out,r);const v=ex.chk(r,ta.value);if(v===true){res.className='res ok';res.textContent='✓ 通过！';passed.add(key)}else{res.className='res no';res.textContent='还没对：'+v;passed.delete(key)}store.set('passed',[...passed]);drawEx()})}
+  if(ex){const res=host.querySelector('.res');host.querySelector('.chk').addEventListener('click',()=>{const r=run(ta.value,ex.want);render(out,r,ta.value);const v=ex.chk(r,ta.value);if(v===true){res.className='res ok';res.textContent='✓ 通过！';passed.add(key)}else{res.className='res no';res.textContent='还没对：'+v;passed.delete(key)}store.set('passed',[...passed]);drawEx()})}
 }
 document.querySelectorAll('[data-ed]').forEach(h=>makeEditor(h,h.dataset.ed,ED[h.dataset.ed]));
 
