@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 条件判断</title>
+<meta name="claude:search" content="零基础 JavaScript 第 2 课：条件判断。比较运算、if / else、else if、且或非。可运行的代码编辑器、自动判分练习、分层提示、测验和带分步引导的小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 2 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>条件判断：让程序学会“如果……就……”</h1>
+  <p>上一课的程序只会从上往下一行一行做。今天学完，它能根据情况走不同的路：满 40 才能用券、分数够了才算及格、会员才打折。先改一下下面的 <code>total</code> 再运行，看看结果有什么不同。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>先复习，再往下</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，每个编辑器先猜再运行</div>
+    <div><b>2.5 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：小票 2.0</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的上一课内容：</b>变量（let / const）、数字和字符串、<code>%</code> 取余数、模板字符串。哪个忘了，回第 1 课翻一下再来。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="比较"><div class="wrap">
+  <div class="step">一 · 比较</div>
+  <h2>比较的结果只有两种：true 或 false</h2>
+  <p>上一课你见过布尔值 <code>true</code>（是）和 <code>false</code>（否）。比较两个东西，得到的就是布尔值。</p>
+  <div class="tw"><table class="t"><thead><tr><th>写法</th><th>意思</th><th>例子</th><th>结果</th></tr></thead><tbody>
+    <tr><td><code>&gt;</code></td><td>大于</td><td><code>51 &gt; 40</code></td><td>true</td></tr>
+    <tr><td><code>&lt;</code></td><td>小于</td><td><code>3 &lt; 1</code></td><td>false</td></tr>
+    <tr><td><code>&gt;=</code></td><td>大于或等于</td><td><code>60 &gt;= 60</code></td><td>true</td></tr>
+    <tr><td><code>&lt;=</code></td><td>小于或等于</td><td><code>59 &lt;= 60</code></td><td>true</td></tr>
+    <tr><td><code>===</code></td><td>等于（三个等号）</td><td><code>5 === 5</code></td><td>true</td></tr>
+    <tr><td><code>!==</code></td><td>不等于</td><td><code>"奶茶" !== "咖啡"</code></td><td>true</td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="compare"></div>
+  <h3>最重要的一点：一个等号和三个等号完全不同</h3>
+  <ul>
+    <li><code>=</code>（一个）：<b>放进盒子</b>。<code>score = 60</code> 是把 60 放进 score。</li>
+    <li><code>===</code>（三个）：<b>问是不是相等</b>。<code>score === 60</code> 是在问“score 是 60 吗？”，回答 true 或 false。</li>
+  </ul>
+  <div class="note y"><b>为什么是三个等号？</b>JavaScript 还有一个两个等号的 <code>==</code>，它会偷偷转换类型，比如 <code>"5" == 5</code> 竟然是 true。这经常造成 bug，所以现在大家都只用 <code>===</code>：类型和值都一样才算相等。你也只用三个等号就好。</div>
+  <div class="box" data-ed="eq3"></div>
+  <label class="got"><input type="checkbox" data-done="s1">我知道比较的结果是布尔值，分得清 = 和 ===</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="if"><div class="wrap">
+  <div class="step">二 · if</div>
+  <h2>if：条件成立，才执行大括号里的代码</h2>
+  <pre class="show">if (条件) {
+  // 条件是 true 时，执行这里
+}</pre>
+  <p>三个部分：<code>if</code> 这个词；小括号里放<b>条件</b>（一个会得到 true 或 false 的东西）；大括号 <code>{ }</code> 里放条件成立时要做的事。大括号里的代码习惯往右缩进两格，一眼就能看出它“属于”这个 if。</p>
+  <div class="box" data-ed="if1"></div>
+  <p>把第一行的 51 改成 30 再运行，“可以用券”那一行就不会出现了，但最后一行照样执行，因为它不在大括号里。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会写 if，知道大括号里和外面的代码区别</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="else"><div class="wrap">
+  <div class="step">三 · else 和 else if</div>
+  <h2>两条路选一条，多条路也只走一条</h2>
+  <p><code>else</code>（否则）：条件不成立时走这条路。if 和 else 一定会走其中一条，而且只走一条。</p>
+  <div class="box" data-ed="else1"></div>
+  <p>情况不止两种时，用 <code>else if</code>（否则如果）接着判断：</p>
+  <div class="box" data-ed="elseif"></div>
+  <div class="note y"><b>顺序很重要。</b>电脑从上往下一个一个问，<b>遇到第一个成立的就走那条路，后面的都不看了</b>。所以 85 分会得到“良好”而不是“及格”：虽然 85 &gt;= 60 也成立，但电脑在问到 85 &gt;= 80 时就已经停了。试着把 <code>score &gt;= 60</code> 那一段挪到最前面，看看会发生什么。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会用 else 和 else if，知道为什么顺序很重要</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="且或非"><div class="wrap">
+  <div class="step">四 · 且、或、非</div>
+  <h2>把几个条件组合起来</h2>
+  <div class="tw"><table class="t"><thead><tr><th>写法</th><th>名字</th><th>什么时候是 true</th><th>生活里的例子</th></tr></thead><tbody>
+    <tr><td><code>&amp;&amp;</code></td><td>且</td><td>两边<b>都</b>是 true</td><td>是会员<b>且</b>消费满 100，才送杯子</td></tr>
+    <tr><td><code>||</code></td><td>或</td><td>两边<b>有一个</b>是 true 就行</td><td>小于 12 岁<b>或</b>大于等于 65 岁，门票半价</td></tr>
+    <tr><td><code>!</code></td><td>非</td><td>把 true 变 false，false 变 true</td><td><b>不是</b>会员，就提示办卡</td></tr>
+  </tbody></table></div>
+  <p><code>||</code> 是两条竖线，在键盘回车键上面那个键，按住 Shift 打出来。</p>
+  <div class="box" data-ed="logic"></div>
+  <p>改改 <code>isMember</code> 和 <code>total</code>，把四种组合都试一遍：会员满 100、会员不满 100、不是会员满 100、都不是。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会用 && || !，能说出它们的区别</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="常见错误"><div class="wrap">
+  <div class="step">五 · 常见错误</div>
+  <h2>条件判断最容易踩的三个坑</h2>
+  <h3>坑 1：在 if 里写了一个等号</h3>
+  <div class="box" data-ed="trap1"></div>
+  <p>明明 score 是 50，却打印了“满分”？因为 <code>score = 100</code> 是<b>把 100 放进 score</b>，不是比较。放完之后 score 变成了 100，被当成“成立”。改成 <code>===</code> 再运行。这个 bug 不报错，所以特别难发现。</p>
+  <h3>坑 2：字符串和数字比较</h3>
+  <div class="box" data-ed="trap2"></div>
+  <p>输入框拿到的都是字符串（上一课讲过）。<code>"10" === 10</code> 是 false，因为一个是文字一个是数字。先用 <code>Number()</code> 转换。</p>
+  <h3>坑 3：大括号没配对</h3>
+  <p>每个 <code>{</code> 都要有一个 <code>}</code>。少了会报 <code>Unexpected end of input</code>（代码还没完就结束了）。坚持缩进，就很容易看出哪个大括号没关上。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道这三个坑，尤其是 if 里的一个等号</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>这一课的判分会<b>换几个不同的数字</b>测试你的程序，比如分数改成 59、60、100 都试一遍。只对一个数字有效是不够的。卡住时按顺序看提示，提示 1 不够再看提示 2，最后才看答案。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>小票 2.0：会算优惠的奶茶店</h2>
+  <p>上一课的小票只能算固定的账。现在让它聪明一点：</p>
+  <ul>
+    <li>满 40 元减 5 元，不满 40 不减</li>
+    <li>会员在减完之后再打 9 折</li>
+    <li>不是会员的，小票最后一行提示“办会员卡可享 9 折”</li>
+  </ul>
+  <p>检查时会换不同的数量和会员身份测试，所以要用变量写，不能写死结果。卡住就展开下面的分步引导，一步一步来。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="../index.html">课程目录</a><a class="go" href="03-loops.html">下一课：循环 →</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l2', passQuiz: 6,
+  doneMsg: '你的程序已经会做判断了。下一课学循环，让它学会重复做事。',
+  ED: {
+    hello: { t: '满 40 能用券吗', c: 'const total = 51;\n\nif (total >= 40) {\n  console.log("可以用券，减 5 元");\n} else {\n  console.log(`还差 ${40 - total} 元才能用券`);\n}' },
+    compare: { t: '比较', g: '先猜：这 5 行各打印 true 还是 false？', c: 'console.log(51 > 40);\nconsole.log(18 < 15);\nconsole.log(60 >= 60);\nconsole.log("奶茶" === "奶茶");\nconsole.log("奶茶" !== "咖啡");' },
+    eq3: { t: '= 和 ===', g: '先猜：两行分别打印什么？', c: 'let score = 60;          // 一个等号：放进去\nconsole.log(score === 60); // 三个等号：是不是 60？\nconsole.log(score === 59);' },
+    if1: { t: 'if', g: '先猜：会打印几行？', c: 'const total = 51;\n\nif (total >= 40) {\n  console.log("满 40 了");\n  console.log("可以用券");\n}\n\nconsole.log("谢谢光临");' },
+    else1: { t: 'if / else', c: 'const score = 59;\n\nif (score >= 60) {\n  console.log("及格");\n} else {\n  console.log("不及格，下次加油");\n}' },
+    elseif: { t: 'else if', g: '先猜：85 分会打印什么？', c: 'const score = 85;\n\nif (score >= 90) {\n  console.log("优秀");\n} else if (score >= 80) {\n  console.log("良好");\n} else if (score >= 60) {\n  console.log("及格");\n} else {\n  console.log("不及格");\n}' },
+    logic: { t: '且、或、非', c: 'const isMember = true;\nconst total = 120;\n\nif (isMember && total >= 100) {\n  console.log("送一个杯子");\n}\n\nif (isMember || total >= 100) {\n  console.log("可以参加抽奖");\n}\n\nif (!isMember) {\n  console.log("办会员卡可享 9 折");\n}' },
+    trap1: { t: '坑 1', g: '先猜：score 是 50，会打印“满分”吗？', c: 'let score = 50;\n\nif (score = 100) {\n  console.log("满分！");\n}\nconsole.log(score);' },
+    trap2: { t: '坑 2', c: 'const input = "10";   // 从输入框拿到的\n\nconsole.log(input === 10);\nconsole.log(Number(input) === 10);' }
+  },
+  EX: [
+    { t: '及格了吗', d: 'score 是分数。大于等于 60 打印“及格”，否则打印“不及格”。', c: 'let score = 75;\n\n// 在下面写\n',
+      hints: ['用 if (条件) { … } else { … }。条件是“score 大于等于 60”。', '大于等于写成 >=。完整的条件是 score >= 60，两个大括号里各放一个 console.log。'],
+      ans: 'let score = 75;\n\nif (score >= 60) {\n  console.log("及格");\n} else {\n  console.log("不及格");\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[75, '及格'], [60, '及格'], [59, '不及格'], [0, '不及格']]) {
+          const r = await run({ score: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (!r.logs.includes(w) || r.logs.length !== 1) return `分数是 ${v} 时，应该只打印“${w}”，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: '能用券吗', d: 'total 是总价。满 40（大于等于 40）就打印实付金额（减 5），否则打印原价。只打印一个数字。', c: 'let total = 51;\n\n// 在下面写\n',
+      hints: ['和练习 1 一样是 if / else，条件换成 total >= 40。', '成立时打印 total - 5，不成立时打印 total。'],
+      ans: 'let total = 51;\n\nif (total >= 40) {\n  console.log(total - 5);\n} else {\n  console.log(total);\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[51, '46'], [40, '35'], [39, '39'], [10, '10']]) {
+          const r = await run({ total: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `总价 ${v} 时应该打印 ${w}，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: '打分等级', d: '90 分及以上打印 A，80 到 89 打印 B，60 到 79 打印 C，60 以下打印 D。', c: 'let score = 85;\n\n// 在下面写\n',
+      hints: ['用 if / else if / else if / else，一共四条路。', '从高往低判断：先问 >= 90，再问 >= 80，再问 >= 60，剩下的都是 D。还记得“遇到第一个成立的就停”吗？'],
+      ans: 'let score = 85;\n\nif (score >= 90) {\n  console.log("A");\n} else if (score >= 80) {\n  console.log("B");\n} else if (score >= 60) {\n  console.log("C");\n} else {\n  console.log("D");\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[100, 'A'], [90, 'A'], [89, 'B'], [80, 'B'], [79, 'C'], [60, 'C'], [59, 'D'], [0, 'D']]) {
+          const r = await run({ score: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `分数 ${v} 应该只打印 ${w}，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: '单数还是双数', d: 'n 是一个整数。双数打印“双数”，单数打印“单数”。（提示：上一课学的 % 取余数）', c: 'let n = 7;\n\n// 在下面写\n',
+      hints: ['双数除以 2 没有余数。“n 除以 2 的余数”怎么写？', '条件是 n % 2 === 0。注意是三个等号，因为你在“问”余数是不是 0。'],
+      ans: 'let n = 7;\n\nif (n % 2 === 0) {\n  console.log("双数");\n} else {\n  console.log("单数");\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[7, '单数'], [8, '双数'], [0, '双数'], [1, '单数'], [100, '双数']]) {
+          const r = await run({ n: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `n 是 ${v} 时应该打印“${w}”，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: '门票价格', d: '门票 100 元。小于 12 岁或者大于等于 65 岁半价（50 元）。打印票价数字。', c: 'let age = 30;\n\n// 在下面写\n',
+      hints: ['“或者”用 ||。两个条件：age < 12，age >= 65。', '把两个条件用 || 连起来放进 if 的小括号：if (age < 12 || age >= 65)。'],
+      ans: 'let age = 30;\n\nif (age < 12 || age >= 65) {\n  console.log(50);\n} else {\n  console.log(100);\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[30, '100'], [11, '50'], [12, '100'], [64, '100'], [65, '50'], [80, '50'], [5, '50']]) {
+          const r = await run({ age: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `${v} 岁应该打印 ${w}，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: '闰年', ch: true, d: '判断 year 是不是闰年，是就打印“闰年”，否则打印“平年”。规则：能被 4 整除但不能被 100 整除；或者能被 400 整除。这题要把 && 和 || 组合起来。',
+      c: 'let year = 2024;\n\n// 在下面写\n',
+      hints: ['“能被 4 整除”就是 year % 4 === 0；“不能被 100 整除”就是 year % 100 !== 0。', '先用 && 写出前半句：(year % 4 === 0 && year % 100 !== 0)。再用 || 接上“能被 400 整除”。小括号能让组合更清楚。'],
+      ans: 'let year = 2024;\n\nif ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) {\n  console.log("闰年");\n} else {\n  console.log("平年");\n}',
+      check: async ({ run }) => {
+        for (const [v, w] of [[2024, '闰年'], [2023, '平年'], [1900, '平年'], [2000, '闰年'], [2100, '平年']]) {
+          const r = await run({ year: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `${v} 年应该是“${w}”，你的程序打印了：${r.logs.join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } }
+  ],
+  Q: [
+    ['console.log(10 >= 10) 打印什么？', ['true', 'false', '10', '报错'], 0, '>= 是“大于或等于”，10 等于 10，所以是 true。'],
+    ['下面哪个是在“问 score 是不是 60”？', ['score = 60', 'score == 60', 'score === 60', 'score => 60'], 2, '一个等号是放进盒子；我们统一用三个等号来比较。'],
+    ['score 是 75，打印什么？\nif (score >= 60) {\n  console.log("A");\n} else if (score >= 70) {\n  console.log("B");\n} else {\n  console.log("C");\n}', ['A', 'B', 'A 和 B', 'C'], 0, '从上往下问，第一个 score >= 60 就成立了，打印 A 后停止，后面的不再判断。这也说明条件的顺序写反了。'],
+    ['true && false 的结果是？', ['true', 'false', '报错', 'undefined'], 1, '&& 要两边都是 true 才是 true。'],
+    ['false || true 的结果是？', ['true', 'false', '报错', 'undefined'], 0, '|| 只要有一边是 true 就是 true。'],
+    ['!true 的结果是？', ['true', 'false', '1', '报错'], 1, '! 把 true 变成 false。'],
+    ['"10" === 10 的结果是？', ['true', 'false', '报错', '10'], 1, '一个是字符串一个是数字，类型不同，=== 判定不相等。'],
+    ['let a = 5; if (a = 3) { console.log(a) } 打印什么？', ['5', '3', '什么都不打印', '报错'], 1, 'if 里写了一个等号，变成了“把 3 放进 a”。a 变成 3，被当成成立，所以打印 3。这是最难发现的 bug 之一。']
+  ],
+  P: {
+    t: '小票 2.0（从空白开始）',
+    c: '// 在这里写。先把上一课的 5 个变量写出来，再加一个 isMember\n',
+    steps: [
+      ['先写变量', '和上一课一样：mangoPrice、mangoCount、milkPrice、milkCount 四个变量。\n再加一个 isMember，值是 true 或 false（不要加引号，它是布尔值）。\n数量和会员身份要用 let，因为检查时会换不同的值。'],
+      ['算原价', '和上一课一样：\nconst total = mangoPrice * mangoCount + milkPrice * milkCount;'],
+      ['满 40 减 5', '新建一个 let pay = total;（pay 是要付的钱，先等于原价）\n然后：if (total >= 40) { pay = pay - 5; }\n这里用 let，因为 pay 后面可能会变。'],
+      ['会员 9 折', '再来一个 if：如果是会员，pay = pay * 0.9;\n注意顺序：先减 5，再打折。'],
+      ['打印小票', '用模板字符串打印：每杯饮料一行、原价一行、实付一行。\n最后：if (!isMember) { console.log("办会员卡可享 9 折"); }\n实付那一行请写成：console.log(`实付 ${pay} 元`);，检查时会找“实付”后面的数字。']
+    ],
+    req: [
+      ['有 isMember 变量，值是 true 或 false', ({ code }) => /\b(let|const)\s+isMember\s*=\s*(true|false)/.test(code)],
+      ['至少用了一个 if', ({ code }) => /\bif\s*\(/.test(code)],
+      ['2 杯杨枝甘露 + 1 杯珍珠奶茶，不是会员：实付 46', async ({ run }) => { const r = await run({ mangoCount: 2, milkCount: 1, isMember: false }); return !r.err && r.logs.some(l => /实付\D*46(\.0+)?\b/.test(l)); }],
+      ['同样的饮料，是会员：实付 41.4', async ({ run }) => { const r = await run({ mangoCount: 2, milkCount: 1, isMember: true }); return !r.err && r.logs.some(l => /实付\D*41\.4\b/.test(l)); }],
+      ['只买 1 杯杨枝甘露（不满 40），不是会员：实付 18，不减 5', async ({ run }) => { const r = await run({ mangoCount: 1, milkCount: 0, isMember: false }); return !r.err && r.logs.some(l => /实付\D*18(\.0+)?\b/.test(l)); }],
+      ['不是会员时，打印“办会员卡可享 9 折”；是会员时不打印', async ({ run }) => { const a = await run({ isMember: false }), b = await run({ isMember: true }); return a.logs.some(l => l.includes('办会员卡')) && !b.logs.some(l => l.includes('办会员卡')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

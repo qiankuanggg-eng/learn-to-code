@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 函数</title>
+<meta name="claude:search" content="零基础 JavaScript 第 4 课：函数。定义和调用、参数、return 返回值、return 和 console.log 的区别、箭头函数、作用域。可运行的代码编辑器、自动判分练习、分层提示、测验和小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 4 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>函数：把代码打包，随时拿来用</h1>
+  <p>函数是编程里最重要的概念之一，以后学 AI Agent，Agent 调用的“工具”其实就是函数。下面这个函数算奶茶的价格，改一下最后一行的数字再运行。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天的重点是第三节：return</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，第三节多花时间</div>
+    <div><b>2.5 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：把小票拆成函数</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>变量、if / else、模板字符串。其实你从第一课就在用函数了：<code>console.log()</code> 和 <code>Number()</code> 都是别人写好的函数。今天学怎么自己写。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="定义和调用"><div class="wrap">
+  <div class="step">一 · 定义和调用</div>
+  <h2>先写好“菜谱”，需要时再“照着做”</h2>
+  <p>函数就像一张菜谱。<b>定义</b>函数是写菜谱，写完什么都不会发生；<b>调用</b>函数是照着菜谱做一次，想做几次就调用几次。</p>
+  <pre class="show">function 函数名() {
+  // 要做的事
+}
+
+函数名();   // 调用：名字后面加一对小括号</pre>
+  <div class="box" data-ed="def"></div>
+  <p>注意：把最后两行删掉再运行，什么都不会打印。只写菜谱不做菜，就不会有菜。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道“定义”和“调用”的区别，调用要加小括号</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="参数"><div class="wrap">
+  <div class="step">二 · 参数</div>
+  <h2>参数：每次调用时塞进去的材料</h2>
+  <p>同一张菜谱，今天做珍珠奶茶，明天做杨枝甘露。会变的部分写成<b>参数</b>，放在小括号里：</p>
+  <div class="box" data-ed="param"></div>
+  <p>读法：定义时的 <code>name</code> 像一个空盒子；调用 <code>greet("小明")</code> 时，"小明" 被放进 name，然后执行大括号里的代码。</p>
+  <p>参数可以有好几个，用逗号隔开。<b>调用时按顺序一一对应</b>：</p>
+  <div class="box" data-ed="params2"></div>
+  <label class="got"><input type="checkbox" data-done="s2">我会写带参数的函数，知道调用时参数按顺序对应</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="return"><div class="wrap">
+  <div class="step">三 · return（今天最重要）</div>
+  <h2>return：把结果交回给调用的地方</h2>
+  <p>到目前为止，函数只会自己打印。但大多数时候，我们要的是<b>把算出来的结果拿回来</b>，继续用。这就是 <code>return</code>（返回）：</p>
+  <div class="box" data-ed="ret"></div>
+  <p>读法：<code>lineTotal(18, 2)</code> 这一整块，在算完之后会<b>变成 return 后面的那个值</b>，也就是 36。所以 <code>const a = lineTotal(18, 2)</code> 就等于 <code>const a = 36</code>。</p>
+  <h3>新手最容易混的：return 和 console.log</h3>
+  <div class="box" data-ed="retvslog"></div>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>console.log</th><th>return</th></tr></thead><tbody>
+    <tr><td>做什么</td><td>把东西<b>显示给人看</b></td><td>把结果<b>交回给程序</b>继续用</td></tr>
+    <tr><td>比喻</td><td>厨师把菜拍照发朋友圈</td><td>厨师把菜端给你</td></tr>
+    <tr><td>函数外面能拿到结果吗</td><td>拿不到，只会得到 undefined</td><td>能</td></tr>
+  </tbody></table></div>
+  <p>还有一点：<b>函数执行到 return 就结束了</b>，return 后面的代码不会执行。可以用这个特点在 if 里提前返回。</p>
+  <div class="box" data-ed="early"></div>
+  <label class="got"><input type="checkbox" data-done="s3">我能说清楚 return 和 console.log 的区别</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="箭头函数"><div class="wrap">
+  <div class="step">四 · 另一种写法：箭头函数</div>
+  <h2>箭头函数：同样的东西，更短的写法</h2>
+  <p>现代 JavaScript 代码里到处都是这种写法，你读别人的代码一定会遇到：</p>
+  <div class="box" data-ed="arrow"></div>
+  <p>三种写法做的是同一件事：</p>
+  <ul>
+    <li><code>function double(n) { return n * 2; }</code>：传统写法</li>
+    <li><code>const double = (n) =&gt; { return n * 2; };</code>：箭头函数，<code>=&gt;</code> 读作“变成”</li>
+    <li><code>const double = (n) =&gt; n * 2;</code>：只有一句 return 时，大括号和 return 都可以省掉</li>
+  </ul>
+  <p>初学时用哪种都行，但三种都要能看懂。</p>
+  <label class="got"><input type="checkbox" data-done="s4">三种写法我都看得懂</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="作用域和错误"><div class="wrap">
+  <div class="step">五 · 作用域和常见错误</div>
+  <h2>函数里面的盒子，外面看不见</h2>
+  <p>在函数大括号里创建的变量，只在函数里面有效。函数执行完，它就消失了。这叫<b>作用域</b>（变量能被看到的范围）。</p>
+  <div class="box" data-ed="scope"></div>
+  <p>这是好事：每个函数管好自己的东西，不会和别的函数的变量打架。想把结果带出去，就用 return。</p>
+  <h3>常见错误</h3>
+  <div class="box" data-ed="errs"></div>
+  <ul>
+    <li><b>忘了 return</b>：函数算完了却没交回结果，外面拿到 <code>undefined</code>。看到 undefined，第一反应就是检查 return。</li>
+    <li><b>调用忘了加括号</b>：<code>double</code> 是函数本身，<code>double(3)</code> 才是调用。</li>
+    <li><b>参数顺序搞反</b>：<code>lineTotal(2, 18)</code> 和 <code>lineTotal(18, 2)</code> 在乘法里碰巧一样，换成减法就错了。</li>
+  </ul>
+  <label class="got"><input type="checkbox" data-done="s5">我知道作用域是什么，看到 undefined 会先检查 return</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>这一课的判分会<b>直接调用你写的函数</b>，传进不同的参数，检查 return 回来的值。所以要用 return，不能只用 console.log 打印。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>把小票拆成三个函数</h2>
+  <p>上一课的小票全写在一起。真正的程序会把它拆成几个小函数，每个只管一件事，好读、好改、好测试。写出这三个函数：</p>
+  <ul>
+    <li><code>lineTotal(price, count)</code>：返回一种饮料的小计</li>
+    <li><code>applyCoupon(total)</code>：满 40 减 5，返回优惠后的价钱</li>
+    <li><code>applyMember(pay, isMember)</code>：会员返回 9 折后的价钱，不是会员原样返回</li>
+  </ul>
+  <p>最后用这三个函数算出 2 杯杨枝甘露（18 元）加 1 杯珍珠奶茶（15 元）的会员实付价，打印出来。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="03-loops.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="05-arrays-objects.html">下一课：数组和对象 →</a></div>
+</div></section>
+
+<script>
+const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
+window.LESSON = {
+  id: 'l4', passQuiz: 6,
+  doneMsg: '你已经会把代码打包成函数了。下一课学数组和对象，让程序一次处理一堆数据。',
+  ED: {
+    hello: { t: '算价钱的函数', c: 'function price(cups) {\n  return cups * 15;\n}\n\nconsole.log(price(2));\nconsole.log(price(5));' },
+    def: { t: '定义和调用', g: '先猜：会打印几行？', c: 'function sayHello() {\n  console.log("你好！");\n  console.log("欢迎光临");\n}\n\nsayHello();\nsayHello();' },
+    param: { t: '一个参数', c: 'function greet(name) {\n  console.log(`你好，${name}！`);\n}\n\ngreet("小明");\ngreet("小红");' },
+    params2: { t: '两个参数', g: '先猜：两行各打印什么？', c: 'function order(drink, cups) {\n  console.log(`${drink} ${cups} 杯`);\n}\n\norder("珍珠奶茶", 2);\norder(3, "杨枝甘露");   // 顺序反了会怎样？' },
+    ret: { t: 'return', g: '先猜：最后打印的 total 是多少？', c: 'function lineTotal(price, count) {\n  return price * count;\n}\n\nconst a = lineTotal(18, 2);\nconst b = lineTotal(15, 1);\nconst total = a + b;\nconsole.log(a, b, total);' },
+    retvslog: { t: 'return 和 console.log', g: '先猜：两个 x 分别是什么？', c: 'function useLog(n) {\n  console.log(n * 2);   // 只是显示出来\n}\n\nfunction useReturn(n) {\n  return n * 2;        // 交回结果\n}\n\nconst x1 = useLog(5);\nconst x2 = useReturn(5);\nconsole.log("x1 =", x1);\nconsole.log("x2 =", x2);' },
+    early: { t: '提前 return', c: 'function canUseCoupon(total) {\n  if (total < 40) {\n    return "不能用券";\n  }\n  return "可以用券";\n}\n\nconsole.log(canUseCoupon(30));\nconsole.log(canUseCoupon(51));' },
+    arrow: { t: '箭头函数', c: 'function double1(n) {\n  return n * 2;\n}\n\nconst double2 = (n) => {\n  return n * 2;\n};\n\nconst double3 = (n) => n * 2;\n\nconsole.log(double1(4), double2(4), double3(4));' },
+    scope: { t: '作用域', g: '先猜：最后一行会怎样？', c: 'function makeTea() {\n  const secret = "多放糖";\n  console.log(`里面能看到：${secret}`);\n}\n\nmakeTea();\nconsole.log(secret);' },
+    errs: { t: '常见错误', g: '先猜：三行各打印什么？', c: 'function double(n) {\n  n * 2;            // 忘了 return\n}\n\nconst triple = (n) => n * 3;\n\nconsole.log(double(3));\nconsole.log(triple);       // 忘了括号\nconsole.log(triple(3));' }
+  },
+  EX: [
+    { t: 'double', d: '写一个函数 double(n)，返回 n 的两倍。', c: '// 在下面写\n', want: ['double(3)', 'double(0)', 'double(-4)', 'typeof double'],
+      hints: ['格式：function 名字(参数) { return …; }', 'function double(n) { return n * 2; }  记得是 return，不是 console.log。'],
+      ans: 'function double(n) {\n  return n * 2;\n}',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.vals['typeof double'] !== 'function' ? '没找到叫 double 的函数，名字要一模一样' : r.vals['double(3)'] === undefined ? 'double(3) 返回了 undefined，是不是用了 console.log 而不是 return？' : (r.vals['double(3)'] === 6 && r.vals['double(0)'] === 0 && r.vals['double(-4)'] === -8) || `double(3) 应该返回 6，你的返回了 ${r.vals['double(3)']}` },
+    { t: '是成年人吗', d: '写 isAdult(age)：18 岁及以上返回 true，否则返回 false。', c: '// 在下面写\n', want: ['isAdult(18)', 'isAdult(30)', 'isAdult(17)', 'isAdult(0)', 'typeof isAdult'],
+      hints: ['返回的是布尔值 true / false，不是字符串，不要加引号。', '可以用 if / else 分别 return true 和 return false。更短的写法：return age >= 18;（比较的结果本身就是 true 或 false）'],
+      ans: 'function isAdult(age) {\n  return age >= 18;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof isAdult'] !== 'function') return '没找到叫 isAdult 的函数（注意 A 大写）'; for (const [k, w] of [['isAdult(18)', true], ['isAdult(30)', true], ['isAdult(17)', false], ['isAdult(0)', false]]) if (r.vals[k] !== w) return `${k} 应该返回 ${w}，你的返回了 ${JSON.stringify(r.vals[k])}${typeof r.vals[k] === 'string' ? '（返回的是字符串，去掉引号）' : ''}`; return true; } },
+    { t: '用券', d: '写 applyCoupon(total)：满 40 返回 total - 5，否则原样返回 total。', c: '// 在下面写\n', want: ['applyCoupon(51)', 'applyCoupon(40)', 'applyCoupon(39)', 'typeof applyCoupon'],
+      hints: ['函数里放一个 if。两条路都要 return。', 'if (total >= 40) { return total - 5; } return total;'],
+      ans: 'function applyCoupon(total) {\n  if (total >= 40) {\n    return total - 5;\n  }\n  return total;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof applyCoupon'] !== 'function') return '没找到叫 applyCoupon 的函数'; for (const [k, w] of [['applyCoupon(51)', 46], ['applyCoupon(40)', 35], ['applyCoupon(39)', 39]]) if (r.vals[k] !== w) return `${k} 应该返回 ${w}，你的返回了 ${r.vals[k]}`; return true; } },
+    { t: '哪个大', d: '写 bigger(a, b)：返回两个数里比较大的那个。一样大就返回其中任意一个。', c: '// 在下面写\n', want: ['bigger(3, 8)', 'bigger(10, 2)', 'bigger(5, 5)', 'bigger(-1, -7)', 'typeof bigger'],
+      hints: ['两个参数 a 和 b，比较一下谁大。', 'if (a > b) { return a; } return b;'],
+      ans: 'function bigger(a, b) {\n  if (a > b) {\n    return a;\n  }\n  return b;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof bigger'] !== 'function') return '没找到叫 bigger 的函数'; for (const [k, w] of [['bigger(3, 8)', 8], ['bigger(10, 2)', 10], ['bigger(5, 5)', 5], ['bigger(-1, -7)', -1]]) if (r.vals[k] !== w) return `${k} 应该返回 ${w}，你的返回了 ${r.vals[k]}`; return true; } },
+    { t: '箭头函数', d: '用箭头函数的写法写 square，返回 n 的平方（n 乘 n）。', c: '// 在下面写\n', want: ['square(4)', 'square(0)', 'square(-3)', 'typeof square'],
+      hints: ['箭头函数的样子：const 名字 = (参数) => 结果;', 'const square = (n) => n * n;'],
+      ans: 'const square = (n) => n * n;',
+      check: ({ r, code }) => { if (r.err) return '运行出错：' + r.err.message; if (!/=>/.test(code)) return '这题要用箭头函数 => 来写'; if (r.vals['typeof square'] !== 'function') return '没找到叫 square 的函数'; for (const [k, w] of [['square(4)', 16], ['square(0)', 0], ['square(-3)', 9]]) if (r.vals[k] !== w) return `${k} 应该返回 ${w}，你的返回了 ${r.vals[k]}`; return true; } },
+    { t: '函数里用循环', ch: true, d: '写 sumTo(n)：返回 1 + 2 + … + n。要把上一课的循环放进函数里，最后用 return 交回结果。', c: '// 在下面写\n', want: ['sumTo(100)', 'sumTo(10)', 'sumTo(1)', 'typeof sumTo'],
+      hints: ['函数里面写上一课的累加套路：let sum = 0; 然后 for 循环。', '循环结束后 return sum;。注意 return 要放在循环外面，放在里面的话第一圈就结束了。'],
+      ans: 'function sumTo(n) {\n  let sum = 0;\n  for (let i = 1; i <= n; i++) {\n    sum = sum + i;\n  }\n  return sum;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof sumTo'] !== 'function') return '没找到叫 sumTo 的函数'; for (const [k, w] of [['sumTo(100)', 5050], ['sumTo(10)', 55], ['sumTo(1)', 1]]) if (r.vals[k] !== w) return `${k} 应该返回 ${w}，你的返回了 ${r.vals[k]}${r.vals[k] === 1 ? '（return 是不是放在循环里面了？）' : ''}`; return true; } }
+  ],
+  Q: [
+    ['定义了 function hi() { console.log("hi"); } 但没有写 hi();，运行后会？', ['打印 hi', '什么都不打印', '报错', '打印 undefined'], 1, '只定义不调用，函数不会执行。'],
+    ['function add(a, b) { return a + b; }\nadd(2, 3) 的值是？', ['23', '5', 'undefined', 'a + b'], 1, '2 放进 a，3 放进 b，返回 5。'],
+    ['function f(n) { console.log(n * 2); }\nconst x = f(5);\nx 是什么？', ['10', 'undefined', '5', '报错'], 1, 'f 只打印了，没有 return，所以交回的是 undefined。'],
+    ['function f(n) {\n  return 1;\n  return 2;\n}\nf() 的值是？', ['1', '2', '1 和 2', 'undefined'], 0, '执行到第一个 return 函数就结束了。'],
+    ['const f = (n) => n + 1; f(4) 的值是？', ['4', '5', 'n + 1', '报错'], 1, '箭头函数省略大括号时，=> 后面的值就是返回值。'],
+    ['在函数里用 const 创建的变量，函数外面能用吗？', ['能', '不能，它只在函数里面有效', '只有 let 的能', '看情况'], 1, '这叫作用域。想带出去就 return。'],
+    ['console.log(Math.max) 和 console.log(Math.max(1, 9)) 的区别是？', ['一样', '前者是函数本身，后者是调用结果 9', '前者报错', '后者报错'], 1, '不加括号是函数本身，加括号才是调用。'],
+    ['为什么要把代码拆成函数？', ['让程序跑得更快', '可以重复使用、更好读、出错时更好找', 'JavaScript 规定必须这样', '为了少打字'], 1, '每个函数只管一件事，复用、阅读、测试都更容易。']
+  ],
+  P: {
+    t: '小票函数（从空白开始）',
+    c: '// 写三个函数，再用它们算出实付\n',
+    steps: [
+      ['先写 lineTotal', 'function lineTotal(price, count) {\n  return price * count;\n}\n写完可以先测一下：console.log(lineTotal(18, 2)); 应该是 36'],
+      ['再写 applyCoupon', '就是练习 3，满 40 减 5，否则原样返回。'],
+      ['再写 applyMember', '两个参数：pay 和 isMember。\n如果 isMember 是 true，返回 pay * 0.9；否则返回 pay。'],
+      ['把三个函数串起来', 'const total = lineTotal(18, 2) + lineTotal(15, 1);\nconst afterCoupon = applyCoupon(total);\nconst pay = applyMember(afterCoupon, true);\n一个函数的结果，变成下一个函数的参数。这就是 return 的威力。'],
+      ['打印', 'console.log(`实付 ${pay} 元`);\n会员实付应该是 41.4。']
+    ],
+    req: [
+      ['lineTotal(18, 2) 返回 36', async ({ run }) => (await run({}, ['lineTotal(18, 2)'])).vals['lineTotal(18, 2)'] === 36],
+      ['applyCoupon(51) 返回 46，applyCoupon(39) 返回 39', async ({ run }) => { const v = (await run({}, ['applyCoupon(51)', 'applyCoupon(39)'])).vals; return v['applyCoupon(51)'] === 46 && v['applyCoupon(39)'] === 39; }],
+      ['applyMember(46, true) 返回 41.4，applyMember(46, false) 返回 46', async ({ run }) => { const v = (await run({}, ['applyMember(46, true)', 'applyMember(46, false)'])).vals; return near(v['applyMember(46, true)'], 41.4) && v['applyMember(46, false)'] === 46; }],
+      ['打印出了会员实付 41.4', ({ r }) => !r.err && r.logs.some(l => /41\.4\b/.test(l))],
+      ['三个函数都用 return 交回结果（不是只打印）', async ({ run }) => { const v = (await run({}, ['lineTotal(1, 1)', 'applyCoupon(1)', 'applyMember(1, false)'])).vals; return v['lineTotal(1, 1)'] === 1 && v['applyCoupon(1)'] === 1 && v['applyMember(1, false)'] === 1; }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

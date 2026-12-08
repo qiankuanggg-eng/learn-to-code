@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 循环</title>
+<meta name="claude:search" content="零基础 JavaScript 第 3 课：循环。for 循环、累加、while、break 和 continue、死循环和差一错误。可运行的代码编辑器、自动判分练习、分层提示、测验和带分步引导的小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 第 3 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>循环：让程序重复做事</h1>
+  <p>打印 1 到 100，你会写 100 行 console.log 吗？用循环，3 行就够了。把下面的 5 改成 100 再运行试试。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>循环是这一阶段最需要“慢下来想”的一课</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，每个编辑器先猜再运行</div>
+    <div><b>2.5 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：存钱计划</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>变量（尤其是 let，循环里的变量会一直变）、比较 &lt; &lt;= &gt;、if、<code>%</code> 取余数。另外会第一次见到 <code>i++</code>，下面会讲。</div>
+</div></section>
+
+<section class="band" id="s1" data-nav="for"><div class="wrap">
+  <div class="step">一 · for 循环</div>
+  <h2>for 循环的三个部分</h2>
+  <pre class="show">for (let i = 1; i &lt;= 5; i++) {
+  console.log(i);
+}</pre>
+  <p>小括号里用两个分号隔成三段，每段管一件事：</p>
+  <div class="tw"><table class="t"><thead><tr><th>部分</th><th>写法</th><th>意思</th><th>什么时候做</th></tr></thead><tbody>
+    <tr><td>起点</td><td><code>let i = 1</code></td><td>拿一个计数用的盒子 i，从 1 开始</td><td>最开始，只做一次</td></tr>
+    <tr><td>条件</td><td><code>i &lt;= 5</code></td><td>i 还小于等于 5 吗？</td><td>每一圈开始前问一次，false 就结束</td></tr>
+    <tr><td>每圈之后</td><td><code>i++</code></td><td>i 加 1</td><td>每做完一圈大括号</td></tr>
+  </tbody></table></div>
+  <p><b><code>i++</code> 是什么？</b>就是 <code>i = i + 1</code> 的简写，让 i 加 1。类似的还有 <code>i--</code>（减 1）和 <code>i += 2</code>（等于 <code>i = i + 2</code>）。</p>
+  <p>所以电脑的执行顺序是：i 放 1 → 问 1 &lt;= 5？是 → 打印 1 → i 变 2 → 问 2 &lt;= 5？是 → 打印 2 → …… → i 变 6 → 问 6 &lt;= 5？否 → 结束。</p>
+  <div class="box" data-ed="trace"></div>
+  <p>试着改：从 0 开始；只打印双数（把 <code>i++</code> 改成 <code>i += 2</code>）；倒着数（起点 5、条件 <code>i &gt;= 1</code>、<code>i--</code>）。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能说出 for 循环三个部分各自什么时候执行</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="累加"><div class="wrap">
+  <div class="step">二 · 在循环里累加</div>
+  <h2>循环外放一个盒子，每圈往里加一点</h2>
+  <p>循环最常见的用法：算总数。做法是在循环<b>外面</b>先准备一个从 0 开始的盒子，循环<b>里面</b>每圈往里加。</p>
+  <div class="box" data-ed="sum"></div>
+  <p>为什么 <code>sum</code> 必须放在循环外面？试着把 <code>let sum = 0;</code> 挪到大括号里面，看看会怎样。放在里面的话，每一圈都会重新拿一个空盒子，前面加的全丢了，而且循环结束后外面也找不到它。</p>
+  <div class="note y"><b>这个套路以后天天用：</b>“先准备一个空的结果 → 循环里一点点更新 → 循环结束后用结果。”算总价、数个数、找最大值都是这样。</div>
+  <label class="got"><input type="checkbox" data-done="s2">我会在循环里累加，知道结果盒子为什么要放在外面</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="while"><div class="wrap">
+  <div class="step">三 · while 循环</div>
+  <h2>不知道要转几圈时，用 while</h2>
+  <p>for 适合“我知道要做几次”。有时候你不知道几次，只知道“一直做，直到某件事发生”，这时用 <code>while</code>（当……的时候）：</p>
+  <pre class="show">while (条件) {
+  // 条件是 true 就一直做
+}</pre>
+  <div class="box" data-ed="while1"></div>
+  <p>每个月存 800，存到 3000 要几个月？你不知道答案，所以不知道要转几圈，while 正合适。</p>
+  <div class="note y"><b>while 一定要记得改变条件里的东西。</b>上面的例子里，每圈都改了 <code>saved</code>。如果忘了，条件永远是 true，就变成<b>死循环</b>，程序永远停不下来。这个编辑器会在转了 20 万圈后帮你强制停下，真实环境里浏览器会直接卡死。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我知道 for 和 while 分别什么时候用</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="循环 + if"><div class="wrap">
+  <div class="step">四 · 循环里放 if</div>
+  <h2>每一圈都可以做判断</h2>
+  <p>循环和 if 组合起来，就能“挑出符合条件的”：</p>
+  <div class="box" data-ed="filter"></div>
+  <h3>break 和 continue</h3>
+  <ul>
+    <li><code>break</code>：<b>马上结束整个循环</b>。找到想要的东西就不用再找了。</li>
+    <li><code>continue</code>：<b>跳过这一圈剩下的部分</b>，直接进入下一圈。</li>
+  </ul>
+  <div class="box" data-ed="brk"></div>
+  <label class="got"><input type="checkbox" data-done="s4">我会在循环里用 if，知道 break 和 continue 的区别</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="常见错误"><div class="wrap">
+  <div class="step">五 · 常见错误</div>
+  <h2>循环最容易踩的两个坑</h2>
+  <h3>坑 1：死循环</h3>
+  <div class="box" data-ed="inf"></div>
+  <p>i 永远是 1，<code>1 &lt;= 5</code> 永远成立。编辑器会在 20 万圈后强制停下并告诉你原因。加上 <code>i++</code> 就好了。</p>
+  <h3>坑 2：差一（多一圈或少一圈）</h3>
+  <div class="box" data-ed="off1"></div>
+  <p>想打印 1 到 5，结果只到 4？因为条件写的是 <code>&lt; 5</code>，到 5 时就不成立了。<code>&lt;</code> 和 <code>&lt;=</code> 差一圈。这个错误太常见，程序员专门给它起了名字叫“差一错误”（off-by-one）。<b>写完循环，检查一下第一圈和最后一圈</b>，是最好的习惯。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我会检查第一圈和最后一圈，知道死循环是怎么来的</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>有的题会换不同的数字测试。卡住时按顺序看提示。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>存钱计划：几个月能买到想要的东西</h2>
+  <p>你想买一台 6000 元的电脑。现在有 1000 元，每个月能存 800 元。写程序打印每个月的存款，并算出第几个月能买。</p>
+  <p>检查时会换不同的目标、起始金额和每月存款测试，所以三个数都要用变量。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="02-conditions.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="04-functions.html">下一课：函数 →</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l3', passQuiz: 6,
+  doneMsg: '你的程序已经会重复做事了。下一课学函数，把写好的代码打包，随时拿来用。',
+  ED: {
+    hello: { t: '打印 1 到 5', c: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}' },
+    trace: { t: '看清每一圈', g: '先猜：会打印几行？最后一行是什么？', c: 'for (let i = 1; i <= 3; i++) {\n  console.log(`第 ${i} 圈`);\n}\nconsole.log("循环结束");' },
+    sum: { t: '1 加到 5', g: '先猜：最后打印的 sum 是多少？', c: 'let sum = 0;\n\nfor (let i = 1; i <= 5; i++) {\n  sum = sum + i;\n  console.log(`加上 ${i}，现在是 ${sum}`);\n}\n\nconsole.log(sum);' },
+    while1: { t: 'while', g: '先猜：要几个月？', c: 'let saved = 0;\nlet month = 0;\n\nwhile (saved < 3000) {\n  month++;\n  saved = saved + 800;\n  console.log(`第 ${month} 个月：${saved} 元`);\n}\n\nconsole.log(`要 ${month} 个月`);' },
+    filter: { t: '挑出 3 的倍数', g: '先猜：会打印哪些数？', c: 'for (let i = 1; i <= 20; i++) {\n  if (i % 3 === 0) {\n    console.log(i);\n  }\n}' },
+    brk: { t: 'break 和 continue', g: '先猜：两段各打印什么？', c: '// break：找到第一个大于 10 的 7 的倍数就停\nfor (let i = 1; i <= 100; i++) {\n  if (i % 7 === 0 && i > 10) {\n    console.log(`找到了：${i}`);\n    break;\n  }\n}\n\n// continue：跳过 3\nfor (let i = 1; i <= 5; i++) {\n  if (i === 3) {\n    continue;\n  }\n  console.log(i);\n}' },
+    inf: { t: '死循环（编辑器会帮你停下）', c: 'let i = 1;\n\nwhile (i <= 5) {\n  console.log(i);\n  // 忘了写 i++\n}' },
+    off1: { t: '差一', g: '先猜：最后打印的是几？', c: 'for (let i = 1; i < 5; i++) {\n  console.log(i);\n}' }
+  },
+  EX: [
+    { t: '打印 1 到 10', d: '用 for 循环打印 1 到 10，每个数一行。', c: '// 在下面写\n',
+      hints: ['照着第一节的例子写，只需要改条件那一段。', 'for (let i = 1; i <= 10; i++) { … }，大括号里打印 i。'],
+      ans: 'for (let i = 1; i <= 10; i++) {\n  console.log(i);\n}',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/\bfor\s*\(/.test(code) ? '这题要用 for 循环' : r.logs.join(',') === '1,2,3,4,5,6,7,8,9,10' || `应该打印 1 到 10 共 10 行，你打印了 ${r.logs.length} 行：${r.logs.slice(0, 12).join(' ')}` },
+    { t: '1 加到 n', d: '算出 1 + 2 + … + n 的和，最后只打印这个和。（n 是 100 时答案是 5050）', c: 'let n = 100;\n\n// 在下面写\n',
+      hints: ['用第二节的套路：循环外放一个 let sum = 0，循环里每圈 sum = sum + i。', '循环条件要用 n，而不是写死 100：i <= n。打印要放在循环外面，否则会打印 n 次。'],
+      ans: 'let n = 100;\n\nlet sum = 0;\nfor (let i = 1; i <= n; i++) {\n  sum = sum + i;\n}\nconsole.log(sum);',
+      check: async ({ run }) => {
+        for (const [v, w] of [[100, '5050'], [10, '55'], [1, '1']]) {
+          const r = await run({ n: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `n 是 ${v} 时应该只打印 ${w}，你打印了 ${r.logs.length} 行：${r.logs.slice(0, 5).join(' / ')}${r.logs.length > 1 ? '……（打印是不是放在循环里面了？）' : ''}`;
+        }
+        return true;
+      } },
+    { t: '乘法表', d: '打印 num 的乘法表，从 ×1 到 ×9，每行格式是：7 x 3 = 21', c: 'let num = 7;\n\n// 在下面写\n',
+      hints: ['i 从 1 到 9。每一圈打印一行。', '用模板字符串：console.log(`${num} x ${i} = ${num * i}`);'],
+      ans: 'let num = 7;\n\nfor (let i = 1; i <= 9; i++) {\n  console.log(`${num} x ${i} = ${num * i}`);\n}',
+      check: async ({ run }) => {
+        for (const v of [7, 3]) {
+          const r = await run({ num: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          const w = Array.from({ length: 9 }, (_, k) => `${v} x ${k + 1} = ${v * (k + 1)}`);
+          if (r.logs.length !== 9) return `num 是 ${v} 时应该打印 9 行，你打印了 ${r.logs.length} 行`;
+          const bad = r.logs.findIndex((l, k) => l.replace(/\s+/g, '') !== w[k].replace(/\s+/g, ''));
+          if (bad >= 0) return `第 ${bad + 1} 行应该是“${w[bad]}”，你打印的是“${r.logs[bad]}”`;
+        }
+        return true;
+      } },
+    { t: '倒计时', d: '从 10 倒数到 1，每个数一行，最后打印“发射！”。', c: '// 在下面写\n',
+      hints: ['倒着数：起点 10，条件 i >= 1，每圈 i--。', '“发射！”只打印一次，所以要放在循环的大括号外面。'],
+      ans: 'for (let i = 10; i >= 1; i--) {\n  console.log(i);\n}\nconsole.log("发射！");',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.join(',') === '10,9,8,7,6,5,4,3,2,1,发射！' || `应该是 10 到 1 共 10 行，再加一行“发射！”。你打印的是：${r.logs.slice(0, 12).join(' ')}` },
+    { t: '数一数', d: '1 到 max 里，有多少个数是 3 的倍数？只打印个数。（max 是 50 时答案是 16）', c: 'let max = 50;\n\n// 在下面写\n',
+      hints: ['和累加的套路一样，只是每次加 1：循环外 let count = 0，遇到 3 的倍数就 count++。', '循环里放一个 if (i % 3 === 0) { count++; }，循环结束后打印 count。'],
+      ans: 'let max = 50;\n\nlet count = 0;\nfor (let i = 1; i <= max; i++) {\n  if (i % 3 === 0) {\n    count++;\n  }\n}\nconsole.log(count);',
+      check: async ({ run }) => {
+        for (const [v, w] of [[50, '16'], [9, '3'], [2, '0']]) {
+          const r = await run({ max: v });
+          if (r.err) return '运行出错：' + r.err.message;
+          if (r.logs.length !== 1 || r.logs[0] !== w) return `max 是 ${v} 时应该只打印 ${w}，你打印了：${r.logs.slice(0, 5).join(' / ') || '（什么都没有）'}`;
+        }
+        return true;
+      } },
+    { t: 'FizzBuzz', ch: true, d: '这是一道经典的程序员面试题。打印 1 到 15：遇到 3 的倍数打印 Fizz，5 的倍数打印 Buzz，既是 3 又是 5 的倍数打印 FizzBuzz，其他打印数字本身。',
+      c: '// 在下面写\n',
+      hints: ['循环 1 到 15，每圈用 if / else if / else 决定打印什么。', '顺序是关键：要先判断“既是 3 又是 5 的倍数”（i % 15 === 0，或者 i % 3 === 0 && i % 5 === 0），否则 15 会先被“3 的倍数”截走。'],
+      ans: 'for (let i = 1; i <= 15; i++) {\n  if (i % 15 === 0) {\n    console.log("FizzBuzz");\n  } else if (i % 3 === 0) {\n    console.log("Fizz");\n  } else if (i % 5 === 0) {\n    console.log("Buzz");\n  } else {\n    console.log(i);\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const w = Array.from({ length: 15 }, (_, k) => { const i = k + 1; return i % 15 === 0 ? 'FizzBuzz' : i % 3 === 0 ? 'Fizz' : i % 5 === 0 ? 'Buzz' : String(i); }); const b = w.findIndex((x, k) => r.logs[k] !== x); return (b < 0 && r.logs.length === 15) || (b < 0 ? `应该正好 15 行，你打印了 ${r.logs.length} 行` : `第 ${b + 1} 行应该是 ${w[b]}，你打印的是 ${r.logs[b] ?? '（没有）'}`); } }
+  ],
+  Q: [
+    ['for (let i = 0; i < 3; i++) 会转几圈？', ['2', '3', '4', '无限'], 1, 'i 是 0、1、2 时成立，到 3 时 3 < 3 不成立，一共 3 圈。'],
+    ['i++ 的意思是？', ['i 乘以 2', 'i 加 1', 'i 等于 1', '打印 i'], 1, 'i++ 是 i = i + 1 的简写。'],
+    ['下面代码最后打印什么？\nlet sum = 0;\nfor (let i = 1; i <= 4; i++) {\n  sum = sum + i;\n}\nconsole.log(sum);', ['4', '10', '0', '1234'], 1, '1 + 2 + 3 + 4 = 10。'],
+    ['什么情况下更适合用 while 而不是 for？', ['要打印 1 到 100', '不知道要做几次，只知道做到某件事发生为止', '要用到 if 的时候', 'while 总是比 for 好'], 1, '知道次数用 for；不知道次数、只知道停止条件，用 while。'],
+    ['break 的作用是？', ['跳过这一圈', '马上结束整个循环', '让循环重新开始', '暂停一秒'], 1, 'break 结束整个循环；跳过这一圈的是 continue。'],
+    ['下面代码会怎样？\nlet i = 0;\nwhile (i < 3) {\n  console.log(i);\n}', ['打印 0 1 2', '打印 0 1 2 3', '死循环', '报错'], 2, '循环里没有改变 i，i < 3 永远成立。'],
+    ['想打印 1 到 10，哪个条件对？（起点 let i = 1）', ['i < 10', 'i <= 10', 'i > 10', 'i === 10'], 1, '要包含 10，用 <=。用 < 会少最后一圈，这就是差一错误。'],
+    ['为什么累加用的 sum 要写在循环外面？', ['写在里面会报错', '写在里面每圈都会重新变成 0，而且循环外拿不到', '写在外面跑得更快', '没有区别'], 1, '大括号里创建的变量每圈都是新的，循环结束就消失了。']
+  ],
+  P: {
+    t: '存钱计划（从空白开始）',
+    c: '// 在这里写\n',
+    steps: [
+      ['写三个变量', 'let target = 6000;   // 目标\nlet saved = 1000;    // 现在有多少\nlet monthly = 800;   // 每月存多少\n再加一个 let month = 0; 用来数第几个月。'],
+      ['选循环', '不知道要几个月，只知道“存到够为止”，所以用 while。\n条件是什么？“还不够”就继续存：saved < target'],
+      ['循环里做两件事', '每一圈：month++; 然后 saved = saved + monthly;\n再打印这个月的情况，比如：console.log(`第 ${month} 个月：${saved} 元`);'],
+      ['循环结束后', '循环停下来，说明钱够了。打印结论：\nconsole.log(`第 ${month} 个月就能买了`);\n检查时会找“第 X 个月就能买”这一句。'],
+      ['想一想边界', '如果一开始的钱就已经够了（比如 saved 是 7000），你的程序会打印什么？\n用 while 的话循环一圈都不会转，month 还是 0。打印“第 0 个月就能买了”也算对，意思是现在就能买。']
+    ],
+    req: [
+      ['三个数都用了变量：target、saved、monthly', ({ code }) => ['target', 'saved', 'monthly'].every(k => new RegExp('\\b(let|const)\\s+' + k + '\\s*=').test(code))],
+      ['用了循环', ({ code }) => /\b(while|for)\s*\(/.test(code)],
+      ['目标 6000、现有 1000、每月 800：第 7 个月就能买', async ({ run }) => { const r = await run({ target: 6000, saved: 1000, monthly: 800 }); return !r.err && r.logs.some(l => /第\s*7\s*个月就能买/.test(l)); }],
+      ['每个月都打印了一行（6000/1000/800 时至少打印 7 行月度情况）', async ({ run }) => { const r = await run({ target: 6000, saved: 1000, monthly: 800 }); return !r.err && r.logs.length >= 8; }],
+      ['换成目标 3000、现有 0、每月 500：第 6 个月就能买', async ({ run }) => { const r = await run({ target: 3000, saved: 0, monthly: 500 }); return !r.err && r.logs.some(l => /第\s*6\s*个月就能买/.test(l)); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

@@ -92,12 +92,12 @@ code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padd
 <script>
 {
 const C={
- s1:[['01-variables','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['','条件判断','if / else、比较、且或非'],['','循环','for、while、遍历'],['','函数','输入、输出、复用代码'],['','数组和对象','一组数据、一条记录'],['','调试','定位 bug 的方法'],['','异步','等待、Promise、async / await']],
+ s1:[['01-variables','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['02-conditions','条件判断','比较、if / else、else if、且或非'],['03-loops','循环','for、累加、while、break 和 continue'],['04-functions','函数','参数、return、箭头函数、作用域'],['','数组和对象','一组数据、一条记录'],['','调试','定位 bug 的方法'],['','异步','等待、Promise、async / await']],
  s2:[['','网络请求是什么','浏览器和服务器怎么对话'],['','JSON','程序之间交换数据的格式'],['','调用 API','fetch 拿数据'],['','调用大模型','用 DeepSeek / 通义千问 API 对话']],
  s3:[['','工具调用','让模型调用你写的函数'],['','结构化输出','让模型按固定格式回答'],['','失败处理','超时、出错、重试'],['','做一个 Agent','把前面的东西组合起来'],['','评测','怎么知道 Agent 做得好不好'],['','回归测试','改好一处没改坏另一处']],
  s4:[['','读代码五步法','任何项目都能用的方法'],['','读一个开源项目','从入口跟着数据走'],['','读 Game Designer Studio','用自己的项目做期末考']]
 };
-const done=k=>{try{const d=JSON.parse(localStorage.getItem('zero-'+k+'-done')||'{}');return Object.values(d).filter(Boolean).length>=5}catch(e){return false}};
+const done=k=>{try{if(JSON.parse(localStorage.getItem('zero-'+k+'-complete')||'false'))return true;const d=JSON.parse(localStorage.getItem('zero-'+k+'-done')||'{}');return k==='l1'&&Object.values(d).filter(Boolean).length>=5}catch(e){return false}};
 let n=0;
 for(const [id,ls] of Object.entries(C)){
   document.getElementById(id).innerHTML=ls.map(([f,t,d])=>{n++;const on=!!f;const ds=on&&done('l'+n);return `<li><span class="n">${n}</span><div>${on?`<a href="${id.replace('s','stage')}/${f}.html">${t}</a>`:`<span style="font-weight:700;color:var(--soft)">${t}</span>`}<div class="d">${d}</div></div><span class="tag ${ds?'done':on?'on':''}">${ds?'已完成':on?'可以学了':'制作中'}</span></li>`}).join('');

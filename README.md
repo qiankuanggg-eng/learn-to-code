@@ -21,6 +21,9 @@
 ## 已完成
 
 - [x] 阶段 1 · 第 1 课：[变量和数据类型](stage1/01-variables.html)
+- [x] 阶段 1 · 第 2 课：[条件判断](stage1/02-conditions.html)
+- [x] 阶段 1 · 第 3 课：[循环](stage1/03-loops.html)
+- [x] 阶段 1 · 第 4 课：[函数](stage1/04-functions.html)
 
 ## 每天 6 小时怎么分
 
