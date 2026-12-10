@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 工具调用</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 15 课：工具调用（function calling）。为什么模型需要工具、用 JSON Schema 定义工具、读懂 tool_calls、执行函数并把结果用 role tool 发回、工具调用的安全边界。内置模拟大模型和奶茶店、天气服务器。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 15 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>工具调用：让模型使用你写的函数</h1>
+  <p>模型只会生成文字。它不知道今天芝士葡萄还剩几杯，也没法真的下单。<b>工具调用</b>让模型可以说：“请帮我调用 check_stock，参数是芝士葡萄”。你的代码去执行，再把结果告诉它。这是 Agent 最核心的能力。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>这一课是整个课程最重要的一课之一</h2>
+  <div class="day">
+    <div><b>2 小时</b>读第一到第五节，第四节的流程要反复看</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1 小时</b>小作品：奶茶店问答助手</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>函数（第 4 课）、对象和数组（第 5 课）、fetch（第 10 课）、messages 和角色（第 12 课）、callLLM（第 14 课）。另外多了一个模拟天气服务器：<code>https://api.weather.mock/now?city=北京</code>，返回 <code>{ city, weather, temp }</code>。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="整个流程"><div class="wrap">
+  <div class="step">一 · 整个流程</div>
+  <h2>模型只“提出请求”，真正做事的是你的代码</h2>
+  <pre class="show">① 你：发消息给模型，同时告诉它“你可以用这些工具”（tools）
+② 模型：不直接回答，而是回一个 tool_calls：“请调用 check_stock，参数 {drink: "芝士葡萄"}”
+③ 你：真的去执行 check_stock，得到 {drink: "芝士葡萄", stock: 0}
+④ 你：把结果作为一条 role: "tool" 的消息，连同之前的对话一起发回去
+⑤ 模型：看到结果，用人话回答：“芝士葡萄已经卖完了，要不要换一款？”</pre>
+  <p>注意第 ② 步：模型<b>并没有执行任何东西</b>，它只是说“我想调用这个”。要不要执行、怎么执行，完全由你的代码决定。这一点对安全非常重要，第五节会讲。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能说出工具调用的五个步骤</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="定义工具"><div class="wrap">
+  <div class="step">二 · 定义工具</div>
+  <h2>告诉模型：有什么工具、做什么、要什么参数</h2>
+  <pre class="show">const tools = [
+  {
+    type: "function",
+    function: {
+      name: "check_stock",                         // 工具名：英文、下划线
+      description: "查询某款饮料还剩几杯",            // 说明：模型靠它决定什么时候用
+      parameters: {                                 // 参数的格式（JSON Schema）
+        type: "object",
+        properties: {
+          drink: { type: "string", description: "饮料名字，比如“柠檬茶”" }
+        },
+        required: ["drink"]                         // 必填的参数
+      }
+    }
+  }
+];</pre>
+  <ul>
+    <li><b>name</b>：工具的名字，你的代码靠它找到对应的函数</li>
+    <li><b>description</b>：<b>最重要</b>。模型完全靠这句话判断“什么时候该用这个工具”。写清楚它能做什么、不能做什么</li>
+    <li><b>parameters</b>：参数长什么样，用一种叫 JSON Schema 的格式描述：有哪些属性、各是什么类型（string 文字、integer 整数、number 数字、boolean 布尔）、哪些必填</li>
+  </ul>
+  <p>请求时把 tools 放进 body：<code>callLLM(messages, { tools })</code>。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会定义工具，知道 description 为什么最重要</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="读懂 tool_calls"><div class="wrap">
+  <div class="step">三 · 读懂 tool_calls</div>
+  <h2>模型想用工具时，回复长这样</h2>
+  <div class="box" data-ed="calls"></div>
+  <ul>
+    <li><code>content</code> 是 null：它没说话，而是要用工具</li>
+    <li><code>tool_calls</code> 是一个数组（一次可能想调用好几个工具）</li>
+    <li>每个调用有一个 <code>id</code>（回传结果时要用）、<code>function.name</code> 和 <code>function.arguments</code></li>
+    <li><b>arguments 是一段 JSON 文字</b>，不是对象，要先 <code>JSON.parse</code></li>
+  </ul>
+  <label class="got"><input type="checkbox" data-done="s3">我能从回复里取出工具名和参数</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="执行并回传"><div class="wrap">
+  <div class="step">四 · 执行并回传（今天最重要）</div>
+  <h2>完整走一遍五个步骤</h2>
+  <div class="box" data-ed="full"></div>
+  <p>回传时有两个要点，漏了模型就会报错或者看不懂：</p>
+  <ol>
+    <li><b>先把模型那条带 tool_calls 的消息原样 push 进 messages</b>，再 push 工具结果。模型要看到“我刚才请求了什么”</li>
+    <li>工具结果的消息是 <code>{ role: "tool", tool_call_id: 那次调用的 id, content: 结果的 JSON 文字 }</code>。tool_call_id 告诉模型这是哪一次调用的结果</li>
+  </ol>
+  <h3>不需要工具时</h3>
+  <p>如果用户只是说“你好”，模型会直接回答（没有 tool_calls）。所以代码要两种情况都处理：</p>
+  <div class="box" data-ed="noTool"></div>
+  <label class="got"><input type="checkbox" data-done="s4">我会执行工具并把结果按正确格式发回去，两种情况都能处理</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="安全边界"><div class="wrap">
+  <div class="step">五 · 安全边界</div>
+  <h2>模型只能“请求”，决定权在你</h2>
+  <p>工具让模型能影响真实世界：花钱、发消息、改数据。所以你的代码是最后一道关：</p>
+  <ul>
+    <li><b>只执行你定义过的工具</b>：模型请求了一个不存在的工具名，不要执行，返回一个错误给它</li>
+    <li><b>参数要校验</b>：模型给的参数可能不对（上一课学的校验，这里一样用）</li>
+    <li><b>危险的操作要先问人</b>：下单、付款、删除，最好先让用户确认（第 17 课专门讲）</li>
+    <li><b>永远不要让模型直接执行它写的代码</b></li>
+  </ul>
+  <p>作为体验设计师，你还要想：用户能不能看到 Agent 调用了什么工具？出错时用户看到什么？这些决定了用户敢不敢信任它。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道工具调用的安全边界</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>模拟模型认得这些工具名：<code>get_menu</code>、<code>check_stock</code>、<code>get_price</code>、<code>place_order</code>、<code>get_weather</code>。名字要写对它才会用。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>奶茶店问答助手</h2>
+  <p>写 <code>async function ask(text)</code>：给模型三个工具 <code>get_menu</code>、<code>check_stock</code>、<code>get_price</code>，按第四节的流程走一轮，返回模型最后的回答（字符串）。</p>
+  <ul>
+    <li>“有什么推荐？” → 调用 get_menu，回答里列出菜单</li>
+    <li>“芝士葡萄还有吗？” → 调用 check_stock，回答说卖完了</li>
+    <li>“柠檬茶多少钱？” → 调用 get_price，回答说 12 元</li>
+    <li>“你好” → 不调用工具，直接回答</li>
+    <li>模型请求了不认识的工具名时，不执行，回传 <code>{"error":"没有这个工具"}</code></li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="14-structured.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="16-agent-loop.html">下一课：Agent 循环 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const STOCK_DEF = '{\n    type: "function",\n    function: {\n      name: "check_stock",\n      description: "查询某款饮料还剩几杯",\n      parameters: {\n        type: "object",\n        properties: { drink: { type: "string", description: "饮料名字" } },\n        required: ["drink"]\n      }\n    }\n  }';
+const STOCK_FN = 'async function check_stock(args) {\n  const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(args.drink)}`);\n  return await res.json();\n}\n';
+window.LESSON = {
+  id: 'l15', passQuiz: 6,
+  title: '第 15 课 · 工具调用',
+  doneMsg: '你的程序已经能让模型调用真实的函数了。下一课：让它一步接一步地调用，直到把事情办完。',
+  prelude: S3.base,
+  warm: [
+    ['JSON 输出模式下，提示词里必须出现？', ['json', '例子', '英文', '大写'], 0, '（第 14 课）'],
+    ['模型给出 {"drink":"可乐","count":2}，菜单上没有可乐，应该？', ['直接下单', '校验不通过，不要用', '自动换成奶茶', '忽略 drink'], 1, '永远不要直接相信模型的输出。（第 14 课）'],
+    ['messages 里 role 为 "assistant" 的消息是？', ['用户说的', '模型之前说的', '系统提示词', '工具结果'], 1, '（第 12 课）']
+  ],
+  ED: {
+    hello: { t: '模型想用工具', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\nconst msg = await callLLM(\n  [{ role: "user", content: "芝士葡萄还有吗？" }],\n  { tools }\n);\nconsole.log(JSON.stringify(msg, null, 2));' },
+    calls: { t: '取出工具名和参数', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\nconst msg = await callLLM([{ role: "user", content: "柠檬茶还有吗？" }], { tools });\n\nconsole.log(msg.content);\nconst call = msg.tool_calls[0];\nconsole.log(call.id);\nconsole.log(call.function.name);\nconsole.log(call.function.arguments, typeof call.function.arguments);\n\nconst args = JSON.parse(call.function.arguments);\nconsole.log(args.drink);' },
+    full: { t: '完整的五步', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n' + STOCK_FN + '\n// ① 发消息，附上工具\nconst messages = [{ role: "user", content: "杨枝甘露还有吗？" }];\nconst msg = await callLLM(messages, { tools });\n\n// ② 模型请求调用工具\nconst call = msg.tool_calls[0];\nconsole.log("模型想调用：", call.function.name, call.function.arguments);\n\n// ③ 执行\nconst result = await check_stock(JSON.parse(call.function.arguments));\nconsole.log("执行结果：", result);\n\n// ④ 把模型的请求和执行结果都放进对话\nmessages.push(msg);\nmessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n\n// ⑤ 再问一次，模型用结果回答\nconst final = await callLLM(messages, { tools });\nconsole.log("最后的回答：", final.content);' },
+    noTool: { t: '两种情况都处理', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\nconst msg = await callLLM([{ role: "user", content: "你好" }], { tools });\n\nif (msg.tool_calls) {\n  console.log("模型想用工具");\n} else {\n  console.log("直接回答：", msg.content);\n}' }
+  },
+  EX: [
+    { t: '定义 get_menu', d: '定义一个叫 get_menu 的工具（不需要参数：properties 是空对象 {}，required 是空数组 []），用户说“有什么推荐？”，打印模型想调用的工具名。', c: '// 在下面写\n',
+      hints: ['照着 check_stock 的定义写，name 改成 get_menu，description 写“查看奶茶店的菜单和价格”，parameters 里 properties: {}，required: []。', 'const msg = await callLLM([{ role: "user", content: "有什么推荐？" }], { tools }); console.log(msg.tool_calls[0].function.name);'],
+      ans: 'const tools = [\n  {\n    type: "function",\n    function: {\n      name: "get_menu",\n      description: "查看奶茶店的菜单和价格",\n      parameters: { type: "object", properties: {}, required: [] }\n    }\n  }\n];\n\nconst msg = await callLLM([{ role: "user", content: "有什么推荐？" }], { tools });\nconsole.log(msg.tool_calls[0].function.name);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === 'get_menu' || `应该打印 get_menu，你打印了 ${r.logs.at(-1)}` },
+    { t: '取出参数', d: '用 check_stock 工具（定义已经写好），用户问“椰椰拿铁还有吗？”。从模型的 tool_calls 里取出参数，打印 drink 的值。', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n// 在下面写\n',
+      hints: ['msg.tool_calls[0].function.arguments 是 JSON 文字。', 'const args = JSON.parse(msg.tool_calls[0].function.arguments); console.log(args.drink);'],
+      ans: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\nconst msg = await callLLM([{ role: "user", content: "椰椰拿铁还有吗？" }], { tools });\nconst args = JSON.parse(msg.tool_calls[0].function.arguments);\nconsole.log(args.drink);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '椰椰拿铁' || `应该打印“椰椰拿铁”，你打印了“${r.logs.at(-1)}”（arguments 要先 JSON.parse）` },
+    { t: '实现工具函数', d: '写 async function get_weather(args)：用 args.city 请求 https://api.weather.mock/now?city=城市，返回服务器给的对象。这就是一个工具的“真身”。', c: '// 在下面写\n', want: ['(await get_weather({ city: "北京" })).weather', '(await get_weather({ city: "吉隆坡" })).temp', 'typeof get_weather'],
+      hints: ['和第 10 课一样：fetch，再 res.json()。网址里的城市用 encodeURIComponent 包一下。', 'const res = await fetch(`https://api.weather.mock/now?city=${encodeURIComponent(args.city)}`); return await res.json();'],
+      ans: 'async function get_weather(args) {\n  const res = await fetch(`https://api.weather.mock/now?city=${encodeURIComponent(args.city)}`);\n  return await res.json();\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof get_weather'] !== 'function') return '没找到叫 get_weather 的函数'; const v = Object.values(r.vals); return (v[0] === '晴' && v[1] === 31) || `北京应该是晴、吉隆坡 31 度，你的得到 ${JSON.stringify(v.slice(0, 2))}`; } },
+    { t: '完整的一轮', d: '用 check_stock 工具，用户问“杨枝甘露还有吗？”。执行工具、回传结果、再问一次，打印模型最后的回答。', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n' + STOCK_FN + '\n// 在下面写\n',
+      hints: ['照着第四节的“完整的五步”写。关键是第 ④ 步：先 push 模型的 msg，再 push role: "tool" 的结果。', 'messages.push(msg); messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) }); const final = await callLLM(messages, { tools }); console.log(final.content);'],
+      ans: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n' + STOCK_FN + '\nconst messages = [{ role: "user", content: "杨枝甘露还有吗？" }];\nconst msg = await callLLM(messages, { tools });\nconst call = msg.tool_calls[0];\nconst result = await check_stock(JSON.parse(call.function.arguments));\nmessages.push(msg);\nmessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\nconst final = await callLLM(messages, { tools });\nconsole.log(final.content);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : /杨枝甘露还有\s*5\s*杯/.test(r.logs.at(-1) || '') || `最后的回答应该说“杨枝甘露还有 5 杯”，你打印了：${r.logs.at(-1)}` },
+    { t: '两种情况都处理', d: '写 async function reply(text)：带上 check_stock 工具问模型。如果模型要用工具，就执行、回传、再问一次，返回最后的回答；如果不用工具，直接返回它的回答。', c: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n' + STOCK_FN + '\n// 在下面写\n', want: ['await reply("你好")', 'await reply("柠檬茶还有吗？")', 'typeof reply'],
+      hints: ['const msg = await callLLM(messages, { tools }); if (!msg.tool_calls) return msg.content;', '否则就走练习 4 的流程，最后 return final.content。'],
+      ans: 'const tools = [\n  ' + STOCK_DEF + '\n];\n\n' + STOCK_FN + '\nasync function reply(text) {\n  const messages = [{ role: "user", content: text }];\n  const msg = await callLLM(messages, { tools });\n  if (!msg.tool_calls) return msg.content;\n  const call = msg.tool_calls[0];\n  const result = await check_stock(JSON.parse(call.function.arguments));\n  messages.push(msg);\n  messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n  const final = await callLLM(messages, { tools });\n  return final.content;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof reply'] !== 'function') return '没找到叫 reply 的函数'; const v = Object.values(r.vals); if (!String(v[0]).includes('你好')) return `“你好”应该直接得到回答，你的得到 ${JSON.stringify(v[0])}`; return /柠檬茶还有\s*30\s*杯/.test(String(v[1])) || `“柠檬茶还有吗？”应该回答还有 30 杯，你的得到 ${JSON.stringify(v[1])}`; } },
+    { t: '一次调用两个工具', ch: true, d: '给模型 get_weather 工具，用户问“北京和上海天气怎么样？”。模型会一次请求两个 tool_calls，把它们都执行、都回传，再问一次，打印最后的回答（要同时说到北京和上海）。', c: '// 在下面写（get_weather 可以从练习 3 复制）\n',
+      hints: ['先 messages.push(msg)，然后 for (const call of msg.tool_calls) { … } 每个都执行，每个都 push 一条 role: "tool" 的消息，tool_call_id 用各自的 call.id。', '全部 push 完以后，只需要再调用一次 callLLM。工具定义：name "get_weather"，参数 city（string，必填）。'],
+      ans: 'const tools = [\n  {\n    type: "function",\n    function: {\n      name: "get_weather",\n      description: "查询某个城市现在的天气",\n      parameters: { type: "object", properties: { city: { type: "string" } }, required: ["city"] }\n    }\n  }\n];\n\nasync function get_weather(args) {\n  const res = await fetch(`https://api.weather.mock/now?city=${encodeURIComponent(args.city)}`);\n  return await res.json();\n}\n\nconst messages = [{ role: "user", content: "北京和上海天气怎么样？" }];\nconst msg = await callLLM(messages, { tools });\nmessages.push(msg);\nfor (const call of msg.tool_calls) {\n  const result = await get_weather(JSON.parse(call.function.arguments));\n  messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n}\nconst final = await callLLM(messages, { tools });\nconsole.log(final.content);',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const l = r.logs.at(-1) || ''; return (l.includes('北京') && l.includes('上海')) || `最后的回答应该同时说到北京和上海，你打印了：${l}`; } }
+  ],
+  Q: [
+    ['工具调用时，是谁真正执行了函数？', ['模型', '你的代码', 'DeepSeek 的服务器', '浏览器自动执行'], 1, '模型只提出请求，执行的是你的代码。'],
+    ['工具定义里，模型主要靠哪一项决定什么时候用这个工具？', ['name', 'description', 'type', 'required'], 1, 'description 要写清楚能做什么。'],
+    ['tool_calls[0].function.arguments 是什么类型？', ['对象', 'JSON 文字，要先 JSON.parse', '数组', '数字'], 1, '要先解析。'],
+    ['回传工具结果时，消息的 role 是？', ['user', 'assistant', 'tool', 'system'], 2, '{ role: "tool", tool_call_id, content }'],
+    ['回传结果前，要先把什么放进 messages？', ['什么都不用', '模型那条带 tool_calls 的消息', '系统提示词', '用户的问题再发一次'], 1, '模型要看到“我刚才请求了什么”。'],
+    ['tool_call_id 的作用是？', ['加密', '告诉模型这条结果对应哪一次调用', '工具的名字', '没用'], 1, '一次可能有好几个调用，要对得上。'],
+    ['用户说“你好”，带着工具问模型，通常会？', ['一定调用工具', '直接回答，没有 tool_calls', '报错', '返回空'], 1, '代码要两种情况都处理。'],
+    ['模型请求调用一个你没定义过的工具，应该？', ['照样执行', '不执行，回传一个错误告诉它', '随便执行一个', '让程序崩溃'], 1, '只执行你定义过的工具，这是安全边界。']
+  ],
+  P: {
+    t: '奶茶店问答助手（从空白开始）',
+    c: '// 写 async function ask(text)\n',
+    steps: [
+      ['定义三个工具', 'get_menu（无参数）、check_stock（drink）、get_price（drink）。照着第二节的格式写三个，放进 tools 数组。'],
+      ['写三个工具函数，放进一个对象里', 'const IMPL = {\n  get_menu: async () => { …fetch /menu… },\n  check_stock: async (args) => { …fetch /stock… },\n  get_price: async (args) => {\n    // 拿菜单，找到 name === args.drink 的那款，返回 { drink: …, price: … }\n  }\n};\n用对象存工具，下一步就能用名字找到函数：IMPL[name]。这是新写法（复习课挑战题见过）：对象[变量] 用变量里的名字取属性。'],
+      ['问模型', 'async function ask(text) {\n  const messages = [{ role: "user", content: text }];\n  const msg = await callLLM(messages, { tools });\n  if (!msg.tool_calls) return msg.content;\n  messages.push(msg);\n  …\n}'],
+      ['执行每个调用', 'for (const call of msg.tool_calls) {\n  const fn = IMPL[call.function.name];\n  const result = fn ? await fn(JSON.parse(call.function.arguments)) : { error: "没有这个工具" };\n  messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n}'],
+      ['再问一次', 'const final = await callLLM(messages, { tools });\nreturn final.content;']
+    ],
+    req: [
+      ['有 ask 函数', async ({ run }) => (await run({}, ['typeof ask'])).vals['typeof ask'] === 'function'],
+      ['“有什么推荐？”的回答里列出了菜单', async ({ run }) => { const v = String((await run({}, ['await ask("有什么推荐？")'])).vals['await ask("有什么推荐？")']); return v.includes('珍珠奶茶') && v.includes('椰椰拿铁'); }],
+      ['“芝士葡萄还有吗？”回答卖完了', async ({ run }) => String((await run({}, ['await ask("芝士葡萄还有吗？")'])).vals['await ask("芝士葡萄还有吗？")']).includes('卖完')],
+      ['“柠檬茶多少钱？”回答 12 元', async ({ run }) => /12\s*元/.test(String((await run({}, ['await ask("柠檬茶多少钱？")'])).vals['await ask("柠檬茶多少钱？")']))],
+      ['“你好”直接回答，不出错', async ({ run }) => { const r = await run({}, ['await ask("你好")']); return !r.err && String(r.vals['await ask("你好")']).includes('你好'); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

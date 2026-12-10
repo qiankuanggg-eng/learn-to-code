@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 结构化输出</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 14 课：提示词和结构化输出。为什么程序需要固定格式、怎么写提示词、JSON 输出模式 response_format、校验模型的输出、失败后重新要求。内置模拟大模型。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 14 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>结构化输出：让模型按格式回答</h1>
+  <p>欢迎来到阶段 3。模型说的是人话，但程序要的是“字段”：哪款饮料、几杯、什么甜度。今天学怎么让模型稳定地交出程序能直接用的数据，以及<b>不信任它</b>：每次都检查一遍。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>从这一课开始，用一个准备好的 callLLM</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：顾客留言整理</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <p>阶段 2 你已经把调用模型的请求写了很多遍。从这一课开始，每个编辑器里都悄悄准备好了一个 <code>callLLM(messages, options)</code>，它就是你写过的那段代码，只是返回整个 <code>message</code>（下一课要用到里面的 tool_calls）：</p>
+  <pre class="show">async function callLLM(messages, options = {}) {
+  const body = { model: "deepseek-flash", messages };
+  for (const k in options) body[k] = options[k];   // 把 options 里的设置也放进 body
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error("模型调用失败：" + data.error.message);
+  return data.choices[0].message;    // 返回整个 message：{ role, content, … }
+}
+// 还准备好了：API_KEY、wait(毫秒)、MENU_NAMES（菜单上 5 款饮料的名字）</pre>
+  <p><code>for (const k in options)</code> 是新写法：遍历一个对象的所有属性名。这里用来把 <code>temperature</code>、<code>response_format</code> 这些可选设置加进 body。</p>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="为什么要格式"><div class="wrap">
+  <div class="step">一 · 为什么要结构化</div>
+  <h2>人看得懂的话，程序看不懂</h2>
+  <div class="tw"><table class="t"><thead><tr><th>模型随便说</th><th>程序想要</th></tr></thead><tbody>
+    <tr><td>“好的！您点的是两杯珍珠奶茶，少糖哦～”</td><td><code>{"drink":"珍珠奶茶","count":2,"sweet":"少糖"}</code></td></tr>
+  </tbody></table></div>
+  <p>左边那句话，程序要从里面找出“两杯”，还要把“两”变成 2，太难了，而且模型每次说法都不一样。右边的 JSON，一行 <code>JSON.parse</code> 就能拿到每个字段。<b>让模型输出结构化数据，是把模型接进程序的第一步</b>。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道为什么程序需要结构化的输出</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="写提示词"><div class="wrap">
+  <div class="step">二 · 写一个好的提示词</div>
+  <h2>说清楚任务、格式、例子、规矩</h2>
+  <pre class="show">你是奶茶店的订单提取器。
+任务：从顾客的话里提取订单信息。
+只输出 JSON，不要任何其他文字。格式：
+{"drink": 饮料名或 null, "count": 杯数, "sweet": 甜度, "ice": 冰量}
+例子：顾客说“三杯柠檬茶去冰” → {"drink":"柠檬茶","count":3,"sweet":"正常糖","ice":"去冰"}
+规矩：
+- drink 只能是菜单上的：珍珠奶茶、杨枝甘露、柠檬茶、芝士葡萄、椰椰拿铁
+- 没说杯数就是 1；没说甜度就是"正常糖"；没说冰量就是"正常冰"
+- 听不出是哪款饮料，drink 填 null，不要猜</pre>
+  <ul>
+    <li><b>任务</b>：一句话说清楚要做什么</li>
+    <li><b>格式</b>：把 JSON 的样子写出来</li>
+    <li><b>例子</b>：给一个“输入 → 输出”的例子，模型照着学，效果比只描述好得多</li>
+    <li><b>规矩</b>：可选的值有哪些、缺了怎么办、不确定时怎么办（“不要猜”很重要）</li>
+  </ul>
+  <p>这份提示词写得好不好，直接决定产品体验。<b>这正是 AI 产品体验设计师的核心工作之一</b>：模型不确定的时候该怎么表现，是你来设计的。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会写包含任务、格式、例子、规矩的提示词</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="JSON 模式"><div class="wrap">
+  <div class="step">三 · JSON 输出模式</div>
+  <h2>response_format：要求模型只输出 JSON</h2>
+  <p>就算提示词写了“只输出 JSON”，模型有时还是会加几句客套话。DeepSeek 提供了 <b>JSON 输出模式</b>：在请求里加 <code>response_format: { type: "json_object" }</code>，模型就只会输出合法的 JSON。</p>
+  <div class="box" data-ed="mode"></div>
+  <div class="note y"><b>官方文档写明的三个注意点：</b>1. 提示词里必须出现 “json” 这个词；2. 最好在提示词里给出 JSON 的例子；3. 如果模型实在输出不了 JSON，返回的 content 可能只有空格，看起来是空的。所以拿到结果后，还是要检查。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会用 response_format，知道它的注意点</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="校验"><div class="wrap">
+  <div class="step">四 · 校验：永远不要直接相信模型</div>
+  <h2>JSON 合法，不代表内容对</h2>
+  <p>模型可能给出 <code>{"drink":"珍珠奶茶","count":"两"}</code>（count 是文字），或者 <code>{"drink":"可乐"}</code>（菜单上没有），或者 <code>{"count":-1}</code>。这些都是合法的 JSON，但直接拿去下单就出事了。所以要<b>校验</b>：</p>
+  <div class="box" data-ed="validate"></div>
+  <p>校验函数返回一个“问题清单”：空数组表示没问题。这样不仅知道对不对，还知道错在哪，下一节要用。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会写校验函数，检查字段在不在、类型对不对、值合不合理</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="重新要求"><div class="wrap">
+  <div class="step">五 · 校验失败：告诉模型错在哪，再来一次</div>
+  <h2>把错误当成新消息发回去</h2>
+  <p>校验不通过时，最简单有效的办法：把模型刚才的回答和“哪里错了”一起放进对话，让它改。模型通常第二次就对了。当然要限制次数，免得无限重试花钱。</p>
+  <div class="box" data-ed="retry"></div>
+  <p>这里故意把 temperature 调到 1.5，模拟模型偶尔犯错的情况，多运行几次看看。这个“检查 → 反馈 → 重试”的套路，在 Agent 里到处都会用到。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我会在校验失败时把错误反馈给模型重试</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>顾客留言整理</h2>
+  <p>店里的留言板上有一堆顾客留言，有的是点单，有的是闲聊。写 <code>async function sortMessages(list)</code>：</p>
+  <ul>
+    <li>每条留言让模型提取成订单 JSON（用 JSON 模式）</li>
+    <li>校验：drink 在菜单上、count 是 1 到 10 的整数</li>
+    <li>每条打印一行：有效的打印“✓ 珍珠奶茶 x2 少糖”，无效的打印“✗ 原留言”</li>
+    <li>最后打印“有效 X 条，无效 Y 条”，返回有效订单的数组</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="../stage2/13-review.html">← 阶段 2 复习</a><a href="../index.html">课程目录</a><a class="go" href="15-tools.html">下一课：工具调用 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const SYS = '你是奶茶店的订单提取器。只输出 JSON：{"drink": 饮料名或 null, "count": 杯数, "sweet": 甜度, "ice": 冰量}。听不出饮料就填 null。';
+window.LESSON = {
+  id: 'l14', passQuiz: 6,
+  title: '第 14 课 · 提示词和结构化输出',
+  doneMsg: '你已经能让模型交出程序能用的数据，并且会检查它。下一课：让模型调用你写的函数。',
+  prelude: S3.base,
+  warm: [
+    ['大模型 API 会记得你上一次说的话吗？', ['会', '不会，要自己带上历史', '只记得系统提示词', '看模型'], 1, '（第 12 课）'],
+    ['从“好的：```json {...} ``` 完毕”这种文字里拿 JSON，可以？', ['直接 JSON.parse', '找第一个 { 和最后一个 }，取出中间再 parse', '用 Number()', '用 typeof'], 1, '（第 9 课挑战题）'],
+    ['做 Agent 时 temperature 一般设？', ['越高越好', '低一些，更稳定', '必须 2', '不能设'], 1, '（第 12 课）']
+  ],
+  ED: {
+    hello: { t: '没有格式要求时', c: 'const msg = await callLLM([\n  { role: "system", content: "从顾客的话里提取订单，用 JSON 回答。" },\n  { role: "user", content: "来两杯珍珠奶茶，少糖" }\n]);\nconsole.log(msg.content);' },
+    mode: { t: 'JSON 输出模式', g: '先猜：和开头那段比，回复有什么不同？', c: 'const msg = await callLLM(\n  [\n    { role: "system", content: \'从顾客的话里提取订单，只输出 JSON，例如 {"drink":"柠檬茶","count":1,"sweet":"正常糖","ice":"去冰"}\' },\n    { role: "user", content: "来两杯珍珠奶茶，少糖" }\n  ],\n  { response_format: { type: "json_object" } }\n);\nconsole.log(msg.content);\n\nconst order = JSON.parse(msg.content);\nconsole.log(order.drink, order.count);' },
+    validate: { t: '校验函数', c: 'function validateOrder(o) {\n  const problems = [];\n  if (!o || typeof o !== "object") return ["不是一个对象"];\n  if (!MENU_NAMES.includes(o.drink)) problems.push(`菜单上没有“${o.drink}”`);\n  if (!Number.isInteger(o.count) || o.count < 1 || o.count > 10) problems.push("count 要是 1 到 10 的整数");\n  return problems;\n}\n\nconsole.log(validateOrder({ drink: "珍珠奶茶", count: 2 }));\nconsole.log(validateOrder({ drink: "可乐", count: 2 }));\nconsole.log(validateOrder({ drink: "柠檬茶", count: "两" }));' },
+    retry: { t: '检查 → 反馈 → 重试', c: 'function parseJson(text) {\n  const s = text.indexOf("{"), e = text.lastIndexOf("}");\n  if (s === -1 || e === -1) return null;\n  try { return JSON.parse(text.slice(s, e + 1)); } catch (err) { return null; }\n}\n\nconst messages = [\n  { role: "system", content: "提取订单，用 JSON 回答。" },\n  { role: "user", content: "要一杯杨枝甘露，去冰" }\n];\n\nfor (let i = 1; i <= 3; i++) {\n  const msg = await callLLM(messages, { temperature: 1.5 });   // 故意调高，让它偶尔出错\n  const order = parseJson(msg.content);\n  if (order) {\n    console.log(`第 ${i} 次成功：`, order);\n    break;\n  }\n  console.log(`第 ${i} 次不是合法 JSON：${msg.content}`);\n  messages.push(msg);\n  messages.push({ role: "user", content: "你的回答不是合法的 JSON，请只输出完整的 JSON。" });\n}' }
+  },
+  EX: [
+    { t: '用 JSON 模式提取', d: '用 callLLM 和 JSON 模式，提取“三杯椰椰拿铁，少冰”的订单，解析后打印 drink 和 count，格式“椰椰拿铁 3”。系统提示词里要有 json 这个词。', c: '// 在下面写\n',
+      hints: ['第三节的例子：callLLM(messages, { response_format: { type: "json_object" } })。', 'const order = JSON.parse(msg.content); console.log(`${order.drink} ${order.count}`);'],
+      ans: 'const msg = await callLLM(\n  [\n    { role: "system", content: "从顾客的话里提取订单，只输出 JSON。" },\n    { role: "user", content: "三杯椰椰拿铁，少冰" }\n  ],\n  { response_format: { type: "json_object" } }\n);\nconst order = JSON.parse(msg.content);\nconsole.log(`${order.drink} ${order.count}`);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/json_object/.test(code) ? '要用 response_format: { type: "json_object" }' : r.logs.at(-1) === '椰椰拿铁 3' || `应该打印“椰椰拿铁 3”，你打印了“${r.logs.at(-1)}”` },
+    { t: '稳妥的解析', d: '写 parseOrder(text)：text 可能是纯 JSON，也可能前后有说明文字或 ```json 包着。能解析出对象就返回，否则返回 null。', c: '// 在下面写\n', want: ['parseOrder(\'{"drink":"柠檬茶"}\').drink', 'parseOrder("好的：```json\\n{\\"drink\\":\\"杨枝甘露\\"}\\n```").drink', 'parseOrder("抱歉我不知道")', 'parseOrder("   ")', 'typeof parseOrder'],
+      hints: ['就是第 9 课挑战题的 extractJson：找第一个 { 和最后一个 }。', '找不到就 return null；找到了在 try 里 JSON.parse(text.slice(s, e + 1))，catch 里 return null。'],
+      ans: 'function parseOrder(text) {\n  const s = text.indexOf("{");\n  const e = text.lastIndexOf("}");\n  if (s === -1 || e === -1) return null;\n  try {\n    return JSON.parse(text.slice(s, e + 1));\n  } catch (err) {\n    return null;\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof parseOrder'] !== 'function') return '没找到叫 parseOrder 的函数'; const v = Object.values(r.vals); if (v[0] !== '柠檬茶') return '纯 JSON 要能解析'; if (v[1] !== '杨枝甘露') return '前后有说明文字时也要能抠出 JSON'; return (v[2] === null && v[3] === null) || '没有 JSON（或者只有空格）时应该返回 null'; } },
+    { t: '校验订单', d: '写 validateOrder(o)：返回问题清单（数组）。规则：drink 必须在 MENU_NAMES 里；count 必须是 1 到 10 的整数；sweet 必须是 "无糖"、"少糖"、"半糖"、"正常糖" 之一。都没问题返回 []。', c: '// 在下面写\n', want: ['validateOrder({ drink: "柠檬茶", count: 2, sweet: "少糖" }).length', 'validateOrder({ drink: "可乐", count: 2, sweet: "少糖" }).length', 'validateOrder({ drink: "柠檬茶", count: 0, sweet: "少糖" }).length', 'validateOrder({ drink: "柠檬茶", count: 2.5, sweet: "少糖" }).length', 'validateOrder({ drink: "柠檬茶", count: 2, sweet: "超甜" }).length', 'validateOrder({ drink: "可乐", count: "两", sweet: "超甜" }).length', 'typeof validateOrder'],
+      hints: ['参考第四节的例子，再加一条甜度的规则。', '甜度：const SWEETS = ["无糖", "少糖", "半糖", "正常糖"]; if (!SWEETS.includes(o.sweet)) problems.push("甜度不对"); includes 判断数组里有没有这个值。'],
+      ans: 'function validateOrder(o) {\n  const problems = [];\n  if (!MENU_NAMES.includes(o.drink)) problems.push(`菜单上没有“${o.drink}”`);\n  if (!Number.isInteger(o.count) || o.count < 1 || o.count > 10) problems.push("count 要是 1 到 10 的整数");\n  const SWEETS = ["无糖", "少糖", "半糖", "正常糖"];\n  if (!SWEETS.includes(o.sweet)) problems.push("甜度不对");\n  return problems;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof validateOrder'] !== 'function') return '没找到叫 validateOrder 的函数'; const v = Object.values(r.vals); const w = [0, 1, 1, 1, 1, 3]; const names = ['全部正确', '饮料不在菜单', 'count 是 0', 'count 是小数', '甜度不对', '三个都错']; for (let i = 0; i < 6; i++) if (v[i] !== w[i]) return `“${names[i]}”的情况应该有 ${w[i]} 个问题，你的清单有 ${v[i]} 个`; return true; } },
+    { t: '提取 + 校验', d: '写 async function extractOrder(text)：用 JSON 模式让模型提取，解析后校验（用练习 3 的规则，可以复制过来）。没问题返回订单对象，有问题返回 null。', c: '// 在下面写（可以把练习 3 的 validateOrder 复制过来）\n', want: ['(await extractOrder("两杯少糖珍珠奶茶")).count', 'await extractOrder("来杯可乐")', 'await extractOrder("你好呀")', 'typeof extractOrder'],
+      hints: ['先 callLLM（带 response_format），再 JSON.parse(msg.content)。parse 也可能失败，用 try / catch。', '然后 if (validateOrder(order).length > 0) return null; 否则 return order。“可乐”和“你好呀”的 drink 会是 null，过不了校验。'],
+      ans: 'function validateOrder(o) {\n  const problems = [];\n  if (!MENU_NAMES.includes(o.drink)) problems.push("饮料不对");\n  if (!Number.isInteger(o.count) || o.count < 1 || o.count > 10) problems.push("count 不对");\n  if (!["无糖", "少糖", "半糖", "正常糖"].includes(o.sweet)) problems.push("甜度不对");\n  return problems;\n}\n\nasync function extractOrder(text) {\n  const msg = await callLLM(\n    [\n      { role: "system", content: "从顾客的话里提取订单，只输出 JSON：drink、count、sweet、ice。" },\n      { role: "user", content: text }\n    ],\n    { response_format: { type: "json_object" } }\n  );\n  let order;\n  try {\n    order = JSON.parse(msg.content);\n  } catch (err) {\n    return null;\n  }\n  if (validateOrder(order).length > 0) return null;\n  return order;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof extractOrder'] !== 'function') return '没找到叫 extractOrder 的函数'; const v = Object.values(r.vals); if (v[0] !== 2) return `“两杯少糖珍珠奶茶”应该返回 count 为 2 的订单，你的得到 ${v[0]}`; return (v[1] === null && v[2] === null) || '“来杯可乐”和“你好呀”都提取不出有效订单，应该返回 null'; } },
+    { t: '一次处理几条', d: '对 sentences 里的每一句，用练习 4 的方法提取（可以复制过来），每句打印一行：有效打印“饮料 x杯数”，无效打印“无效”。', c: 'const sentences = ["两杯柠檬茶", "随便看看", "一杯杨枝甘露少糖"];\n\n// 在下面写\n',
+      hints: ['把练习 4 的 validateOrder 和 extractOrder 复制过来，然后 for (const s of sentences) { … }。', '循环里：const o = await extractOrder(s); if (o) console.log(`${o.drink} x${o.count}`); else console.log("无效");'],
+      ans: 'const sentences = ["两杯柠檬茶", "随便看看", "一杯杨枝甘露少糖"];\n\nfunction validateOrder(o) {\n  const problems = [];\n  if (!MENU_NAMES.includes(o.drink)) problems.push("饮料不对");\n  if (!Number.isInteger(o.count) || o.count < 1 || o.count > 10) problems.push("count 不对");\n  if (!["无糖", "少糖", "半糖", "正常糖"].includes(o.sweet)) problems.push("甜度不对");\n  return problems;\n}\n\nasync function extractOrder(text) {\n  const msg = await callLLM([{ role: "system", content: "提取订单，只输出 JSON。" }, { role: "user", content: text }], { response_format: { type: "json_object" } });\n  let order;\n  try { order = JSON.parse(msg.content); } catch (err) { return null; }\n  return validateOrder(order).length > 0 ? null : order;\n}\n\nfor (const s of sentences) {\n  const o = await extractOrder(s);\n  if (o) {\n    console.log(`${o.drink} x${o.count}`);\n  } else {\n    console.log("无效");\n  }\n}',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.join('|').replace(/\s/g, '') === '柠檬茶x2|无效|杨枝甘露x1' || `应该依次打印“柠檬茶 x2”“无效”“杨枝甘露 x1”，你打印了：${r.logs.join(' / ')}` },
+    { t: '重试直到合格', ch: true, d: '写 async function reliableExtract(text, times)：不用 JSON 模式、temperature 设 1.5（模型会时不时给出坏 JSON），用 parseOrder 解析；解析失败就把错误反馈给模型重试，最多 times 次。成功返回订单对象，全失败返回 null。', c: '// 在下面写（parseOrder 可以从练习 2 复制）\n', want: ['(await reliableExtract("一杯柠檬茶去冰", 8)).drink', '(await reliableExtract("两杯珍珠奶茶", 8)).count', 'typeof reliableExtract'],
+      hints: ['参考第五节的例子，次数换成参数 times，成功时 return 解析结果，循环结束 return null。', '失败时：messages.push(msg); messages.push({ role: "user", content: "你的回答不是合法的 JSON，请只输出完整的 JSON。" });'],
+      ans: 'function parseOrder(text) {\n  const s = text.indexOf("{"), e = text.lastIndexOf("}");\n  if (s === -1 || e === -1) return null;\n  try { return JSON.parse(text.slice(s, e + 1)); } catch (err) { return null; }\n}\n\nasync function reliableExtract(text, times) {\n  const messages = [\n    { role: "system", content: "提取订单，用 JSON 回答。" },\n    { role: "user", content: text }\n  ];\n  for (let i = 1; i <= times; i++) {\n    const msg = await callLLM(messages, { temperature: 1.5 });\n    const order = parseOrder(msg.content);\n    if (order) return order;\n    messages.push(msg);\n    messages.push({ role: "user", content: "你的回答不是合法的 JSON，请只输出完整的 JSON。" });\n  }\n  return null;\n}',
+      check: ({ r, code }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof reliableExtract'] !== 'function') return '没找到叫 reliableExtract 的函数'; if (!/1\.5/.test(code)) return 'temperature 要设成 1.5'; const v = Object.values(r.vals); return (v[0] === '柠檬茶' && v[1] === 2) || `应该能可靠地提取出订单，你的结果是 ${JSON.stringify(v.slice(0, 2))}`; } }
+  ],
+  Q: [
+    ['为什么要让模型输出 JSON？', ['看起来更专业', '程序可以直接取出字段，不用猜人话', '更便宜', '模型只能输出 JSON'], 1, '结构化输出是把模型接进程序的第一步。'],
+    ['好的提示词里，下面哪项最能提高格式的准确度？', ['写得越长越好', '给一个“输入 → 输出”的例子', '用英文写', '多写几遍“请”'], 1, '例子比描述更有效。'],
+    ['用 JSON 输出模式，提示词里必须？', ['用英文', '出现 “json” 这个词', '写 100 字以上', '不用写任何东西'], 1, '官方文档要求提示词里要有 json。'],
+    ['开了 JSON 模式，还需要校验吗？', ['不需要', '需要：JSON 合法不代表内容对（饮料可能不在菜单上、数量可能不对）', '只校验类型', '只在第一次校验'], 1, '永远不要直接相信模型的输出。'],
+    ['{"drink":"柠檬茶","count":"两"} 有什么问题？', ['没问题', 'count 是文字不是数字', 'drink 不对', '不是合法 JSON'], 1, '合法的 JSON，但内容不合格。'],
+    ['听不出顾客要哪款饮料时，提示词里最好要求模型？', ['随便猜一款', '填 null，不要猜', '推荐最贵的', '拒绝回答'], 1, '“不确定时怎么办”要写进提示词，这是体验设计的一部分。'],
+    ['校验失败后，一个简单有效的办法是？', ['直接报错退出', '把错在哪告诉模型，让它重新回答（限制次数）', '无限重试', '换一个模型'], 1, '检查 → 反馈 → 重试。'],
+    ['JSON 模式下，content 可能只有空格，说明什么？', ['模型坏了', '模型没能输出合法 JSON，被替换成了空格，要当成失败处理', '成功了', '网络慢'], 1, '官方文档提到的情况，拿到结果要检查。']
+  ],
+  P: {
+    t: '顾客留言整理（从空白开始）',
+    c: 'const board = ["两杯少糖珍珠奶茶", "你们几点关门？", "一杯杨枝甘露去冰", "来杯可乐", "三杯柠檬茶"];\n\n// 写 async function sortMessages(list)\n// 写完试试：await sortMessages(board);\n',
+    steps: [
+      ['准备校验函数', 'function isValid(o) {\n  return o && MENU_NAMES.includes(o.drink) && Number.isInteger(o.count) && o.count >= 1 && o.count <= 10;\n}'],
+      ['提取一条', 'async function extract(text) {\n  const msg = await callLLM([{ role: "system", content: "提取订单，只输出 JSON：drink、count、sweet、ice。" }, { role: "user", content: text }], { response_format: { type: "json_object" } });\n  try { return JSON.parse(msg.content); } catch (e) { return null; }\n}'],
+      ['遍历留言', 'async function sortMessages(list) {\n  const valid = [];\n  let bad = 0;\n  for (const text of list) {\n    const o = await extract(text);\n    if (isValid(o)) { … } else { … }\n  }\n  …\n}'],
+      ['打印每一行', '有效：valid.push(o); console.log(`✓ ${o.drink} x${o.count} ${o.sweet}`);\n无效：bad++; console.log(`✗ ${text}`);'],
+      ['汇总并返回', 'console.log(`有效 ${valid.length} 条，无效 ${bad} 条`);\nreturn valid;\n\n想更快？可以用 Promise.all 同时提取所有留言（第 7 课）。']
+    ],
+    req: [
+      ['有 sortMessages 函数', async ({ run }) => (await run({}, ['typeof sortMessages'])).vals['typeof sortMessages'] === 'function'],
+      ['5 条留言里有效 3 条，返回 3 个订单', async ({ run }) => { const v = Object.values((await run({}, ['await sortMessages(["两杯少糖珍珠奶茶", "你们几点关门？", "一杯杨枝甘露去冰", "来杯可乐", "三杯柠檬茶"])'])).vals)[0]; return Array.isArray(v) && v.length === 3; }],
+      ['有效的打印“✓ 珍珠奶茶 x2 少糖”这样的格式', async ({ run }) => { const r = await run({}, ['await sortMessages(["两杯少糖珍珠奶茶"])']); return r.logs.some(l => l.replace(/\s/g, '') === '✓珍珠奶茶x2少糖'); }],
+      ['无效的打印“✗ 原留言”', async ({ run }) => { const r = await run({}, ['await sortMessages(["来杯可乐"])']); return r.logs.some(l => l.replace(/\s/g, '') === '✗来杯可乐'); }],
+      ['最后打印“有效 X 条，无效 Y 条”', async ({ run }) => { const r = await run({}, ['await sortMessages(["两杯少糖珍珠奶茶", "你们几点关门？", "一杯杨枝甘露去冰", "来杯可乐", "三杯柠檬茶"])']); return r.logs.some(l => /有效\s*3\s*条，无效\s*2\s*条/.test(l)); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>
