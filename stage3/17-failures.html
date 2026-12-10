@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 失败处理</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 17 课：Agent 的失败处理。工具出错要告诉模型、超时、带等待的重试、校验模型给的参数、关键操作先让用户确认（human in the loop）以及确认文案的设计。内置模拟大模型和奶茶店服务器。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 17 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>失败处理：出错的时候，Agent 还靠谱吗</h1>
+  <p>演示时一切顺利的 Agent 很多，真正能用的 Agent 很少。区别就在于：网络断了、接口超时、模型给错了参数、要花钱的操作用户其实不想做……这些时候它怎么表现。<b>这一课也是作为设计师最能发挥的一课。</b></p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>把上一课的 Agent 加固</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：加固后的点单 Agent</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>try / catch、Promise.race 超时（第 7 课挑战题）、重试（第 10 课）、校验（第 14 课）、Agent 循环（第 16 课）。准备好的东西：<code>callLLM</code>、<code>API_KEY</code>、<code>wait(毫秒)</code>、<code>MENU_NAMES</code>。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="会出什么错"><div class="wrap">
+  <div class="step">一 · Agent 会遇到哪些失败</div>
+  <h2>一张清单，对应一种处理方法</h2>
+  <div class="tw"><table class="t"><thead><tr><th>失败</th><th>例子</th><th>处理</th></tr></thead><tbody>
+    <tr><td>工具报错</td><td>库存不够（409）、找不到（404）、代码抛异常</td><td>不要崩，把错误作为工具结果交给模型，让它告诉用户（第二节）</td></tr>
+    <tr><td>工具太慢</td><td>接口卡住 30 秒</td><td>设超时，超时就当失败（第三节）</td></tr>
+    <tr><td>偶尔失败</td><td>服务器偶尔 500</td><td>等一会儿重试几次（第三节）</td></tr>
+    <tr><td>模型给错参数</td><td>count 是 -1、饮料不在菜单上、arguments 不是合法 JSON</td><td>执行前校验，不合格就告诉模型（第四节）</td></tr>
+    <tr><td>做了用户不想要的事</td><td>用户只是问问，Agent 就下单了</td><td>花钱、发送、删除之前，先让用户确认（第五节）</td></tr>
+    <tr><td>死循环</td><td>查了又查</td><td>步数上限（第 16 课已经做了）</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s1">我知道 Agent 常见的几种失败和对应的处理方法</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="工具出错"><div class="wrap">
+  <div class="step">二 · 工具出错：告诉模型，不要崩</div>
+  <h2>错误也是一种结果</h2>
+  <p>工具里的代码抛出异常时，如果不接住，整个 Agent 就崩了，用户什么都看不到。正确的做法：接住它，变成 <code>{ error: "原因" }</code>，像普通结果一样回传给模型。模型看到错误，会换个方式，或者用人话告诉用户发生了什么。</p>
+  <div class="box" data-ed="safe"></div>
+  <label class="got"><input type="checkbox" data-done="s2">我会把工具的错误接住，作为结果交给模型</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="超时和重试"><div class="wrap">
+  <div class="step">三 · 超时和重试</div>
+  <h2>等太久就放弃；偶尔失败就再试</h2>
+  <p><b>超时</b>：第 7 课挑战题的 Promise.race，让请求和“定时炸弹”赛跑。用户等不了 30 秒，3 秒没结果就该告诉他。</p>
+  <div class="box" data-ed="timeout"></div>
+  <p><b>重试</b>：第 10 课学过。更好的做法是<b>每次失败后等一会儿再试，而且越等越久</b>（比如 200 毫秒、400 毫秒、800 毫秒），给服务器喘口气。这叫“退避”（backoff）。</p>
+  <div class="box" data-ed="backoff"></div>
+  <div class="note"><b>什么能重试，什么不能？</b>查询（GET）可以放心重试。下单这种会“做事”的请求要小心：如果第一次其实成功了，只是回复没收到，重试会下两单。真实系统会用“订单编号去重”来解决，这门课先记住：<b>会产生后果的操作，不要随便重试</b>。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我会写超时和带等待的重试，知道什么操作不能随便重试</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="校验参数"><div class="wrap">
+  <div class="step">四 · 校验模型给的参数</div>
+  <h2>执行之前，先检查一遍</h2>
+  <p>第 14 课校验的是模型提取的订单；这里校验的是模型给工具的参数，道理一样。不合格就不执行，把问题告诉模型，它通常会改正或者去问用户。</p>
+  <div class="box" data-ed="validate"></div>
+  <label class="got"><input type="checkbox" data-done="s4">我会在执行工具前校验参数</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="先让人确认"><div class="wrap">
+  <div class="step">五 · 关键操作先让人确认</div>
+  <h2>花钱、发送、删除：Agent 只能提议，用户来拍板</h2>
+  <p>这叫 <b>human in the loop</b>（让人留在流程里）。哪些操作需要确认？一个简单的判断：<b>做错了能不能撤回？会不会花钱、影响别人？</b>能撤回的（查菜单）直接做；撤不回、要花钱的（下单、付款、发消息、删除）先问。</p>
+  <div class="box" data-ed="confirm"></div>
+  <h3>确认文案怎么写</h3>
+  <div class="tw"><table class="t"><thead><tr><th>不好</th><th>好</th></tr></thead><tbody>
+    <tr><td>“确定执行 place_order 吗？”</td><td>“确认下单：柠檬茶 2 杯，共 24 元？”</td></tr>
+    <tr><td>“是否继续？”</td><td>“确认”和“再想想”两个按钮，按钮上写清楚会发生什么</td></tr>
+  </tbody></table></div>
+  <p>好的确认：<b>用用户的语言</b>（不是工具名）、<b>说清楚具体内容和后果</b>（几杯、多少钱）、<b>取消要和确认一样容易</b>。用户取消后，Agent 要好好回应，而不是假装下单成功了。这些都是 AI 产品体验设计要做的决定。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道哪些操作要先确认，会写清楚的确认文案</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>加固后的点单 Agent</h2>
+  <p>在上一课的 Agent 上加三样东西。写 <code>safeRun(call)</code> 和 <code>async function agent(text, confirm)</code>：</p>
+  <ul>
+    <li><b>safeRun(call)</b>：执行一个工具调用，任何错误（不认识的工具、arguments 不是合法 JSON、函数里抛出的异常）都变成 <code>{ error: "原因" }</code>，永远不崩</li>
+    <li><b>下单前校验参数</b>：drink 在菜单上，count 是 1 到 10 的整数，不合格就回传错误，不下单</li>
+    <li><b>下单前确认</b>：调用 <code>await confirm({ drink, count })</code>，它返回 true 才下单；返回 false 就回传 <code>{ error: "顾客取消了下单" }</code></li>
+    <li>返回 <code>{ answer, steps }</code></li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="16-agent-loop.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="18-evals.html">下一课：评测 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const TOOLS = 'const tools = [\n  { type: "function", function: { name: "check_stock", description: "查询某款饮料还剩几杯", parameters: { type: "object", properties: { drink: { type: "string" } }, required: ["drink"] } } },\n  { type: "function", function: { name: "place_order", description: "下单，下单前先查库存", parameters: { type: "object", properties: { drink: { type: "string" }, count: { type: "integer" } }, required: ["drink", "count"] } } }\n];\n';
+const IMPLS = 'const IMPL = {\n  check_stock: async (args) => {\n    const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(args.drink)}`);\n    return await res.json();\n  },\n  place_order: async (args) => {\n    const res = await fetch("https://api.naicha.shop/orders", {\n      method: "POST",\n      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n      body: JSON.stringify({ drink: args.drink, count: args.count })\n    });\n    return await res.json();\n  }\n};\n';
+window.LESSON = {
+  id: 'l17', passQuiz: 6,
+  title: '第 17 课 · 失败处理',
+  doneMsg: '你的 Agent 已经能体面地面对失败了。下一课：怎么证明它真的靠谱——评测。',
+  prelude: S3.base,
+  warm: [
+    ['Agent 循环什么时候结束？', ['固定 3 圈', '模型没有再请求工具时，或者到了步数上限', '工具执行完', '用户关掉页面'], 1, '（第 16 课）'],
+    ['Promise.race 返回的是？', ['所有 Promise 的结果', '最先完成的那一个的结果', '最慢的那个', '一个数组'], 1, '（第 7 课挑战题）'],
+    ['工具注册表里找不到模型请求的工具名，应该？', ['报错退出', '回传 { error: "没有这个工具" }', '随便执行一个', '跳过不回传'], 1, '（第 16 课）']
+  ],
+  ED: {
+    hello: { t: '一个会崩的 Agent', c: 'const IMPL = {\n  check_stock: async (args) => {\n    throw new Error("库存系统维护中");   // 模拟工具出故障\n  }\n};\n\nconst call = { id: "c1", function: { name: "check_stock", arguments: \'{"drink":"柠檬茶"}\' } };\n\nconst result = await IMPL[call.function.name](JSON.parse(call.function.arguments));\nconsole.log("这一行永远不会执行：", result);' },
+    safe: { t: '把错误变成结果', c: 'const IMPL = {\n  check_stock: async (args) => { throw new Error("库存系统维护中"); }\n};\n\nasync function safeRun(call) {\n  try {\n    const fn = IMPL[call.function.name];\n    if (!fn) return { error: "没有这个工具" };\n    return await fn(JSON.parse(call.function.arguments));\n  } catch (e) {\n    return { error: e.message };\n  }\n}\n\nconsole.log(await safeRun({ id: "c1", function: { name: "check_stock", arguments: \'{"drink":"柠檬茶"}\' } }));\nconsole.log(await safeRun({ id: "c2", function: { name: "check_stock", arguments: "{坏掉的 JSON" } }));\nconsole.log(await safeRun({ id: "c3", function: { name: "fly", arguments: "{}" } }));\nconsole.log("Agent 还活着，可以把这些错误交给模型");' },
+    timeout: { t: '超时', c: 'async function withTimeout(promise, ms) {\n  const timer = new Promise((resolve, reject) => {\n    setTimeout(() => reject(new Error("超时")), ms);\n  });\n  return Promise.race([promise, timer]);\n}\n\ntry {\n  const res = await withTimeout(fetch("https://api.naicha.shop/slow"), 1000);\n  console.log(await res.json());\n} catch (e) {\n  console.log("放弃了：", e.message);\n}' },
+    backoff: { t: '带等待的重试', c: 'async function fetchRetry(url, times) {\n  let delay = 200;\n  for (let i = 1; i <= times; i++) {\n    const res = await fetch(url);\n    if (res.ok) return await res.json();\n    console.log(`第 ${i} 次失败，等 ${delay} 毫秒再试`);\n    await wait(delay);\n    delay = delay * 2;     // 下次等更久\n  }\n  return { error: "重试了好几次都失败" };\n}\n\nconsole.log(await fetchRetry("https://api.naicha.shop/flaky?id=b" + Date.now(), 4));' },
+    validate: { t: '校验参数', c: 'function checkOrderArgs(args) {\n  if (!MENU_NAMES.includes(args.drink)) return `菜单上没有“${args.drink}”`;\n  if (!Number.isInteger(args.count) || args.count < 1 || args.count > 10) return "杯数要是 1 到 10 的整数";\n  return null;   // null 表示没问题\n}\n\nconsole.log(checkOrderArgs({ drink: "柠檬茶", count: 2 }));\nconsole.log(checkOrderArgs({ drink: "可乐", count: 2 }));\nconsole.log(checkOrderArgs({ drink: "柠檬茶", count: 100 }));' },
+    confirm: { t: '下单前确认', c: '// confirm 在真实产品里是一个弹窗；这里用一个函数假装用户的选择\nasync function confirm(action) {\n  console.log(`【弹窗】确认下单：${action.drink} ${action.count} 杯？`);\n  return false;   // 改成 true 试试\n}\n\nasync function placeOrderSafely(args) {\n  const ok = await confirm(args);\n  if (!ok) return { error: "顾客取消了下单" };\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify(args)\n  });\n  return await res.json();\n}\n\nconsole.log(await placeOrderSafely({ drink: "柠檬茶", count: 2 }));' }
+  },
+  EX: [
+    { t: '永不崩溃的执行', d: '写 async function safeRun(call)：在 IMPL 里按名字找函数执行。不认识的工具返回 { error: "没有这个工具" }；arguments 解析失败、函数抛出异常，都返回 { error: 错误信息 }。', c: 'const IMPL = {\n  check_stock: async (args) => {\n    const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(args.drink)}`);\n    return await res.json();\n  },\n  broken: async () => { throw new Error("工具坏了"); }\n};\n\n// 在下面写 safeRun\n', want: ['(await safeRun({ id: "a", function: { name: "check_stock", arguments: "{\\"drink\\":\\"柠檬茶\\"}" } })).stock', '(await safeRun({ id: "b", function: { name: "broken", arguments: "{}" } })).error', '(await safeRun({ id: "c", function: { name: "check_stock", arguments: "{坏" } })).error !== undefined', '(await safeRun({ id: "d", function: { name: "nope", arguments: "{}" } })).error', 'typeof safeRun'],
+      hints: ['整个函数体包进 try { } catch (e) { return { error: e.message }; }。', 'try 里面：const fn = IMPL[call.function.name]; if (!fn) return { error: "没有这个工具" }; return await fn(JSON.parse(call.function.arguments)); JSON.parse 失败也会被 catch 接住。'],
+      ans: 'const IMPL = {\n  check_stock: async (args) => {\n    const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(args.drink)}`);\n    return await res.json();\n  },\n  broken: async () => { throw new Error("工具坏了"); }\n};\n\nasync function safeRun(call) {\n  try {\n    const fn = IMPL[call.function.name];\n    if (!fn) return { error: "没有这个工具" };\n    return await fn(JSON.parse(call.function.arguments));\n  } catch (e) {\n    return { error: e.message };\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof safeRun'] !== 'function') return '没找到叫 safeRun 的函数'; const v = Object.values(r.vals); if (v[0] !== 30) return '正常的调用要能拿到结果'; if (v[1] !== '工具坏了') return `函数抛出异常时应该返回 { error: "工具坏了" }，你的得到 ${JSON.stringify(v[1])}`; if (v[2] !== true) return 'arguments 不是合法 JSON 时要返回带 error 的对象，不能崩'; return v[3] === '没有这个工具' || '不认识的工具要返回 { error: "没有这个工具" }'; } },
+    { t: '超时就放弃', d: '写 async function getWithTimeout(url, ms)：ms 毫秒内拿到就返回解析好的数据，超时返回 { error: "超时" }。', c: '// 在下面写\n', want: ['(await getWithTimeout("https://api.naicha.shop/slow", 500)).error', '(await getWithTimeout("https://api.naicha.shop/menu/1", 2000)).name', 'typeof getWithTimeout'],
+      hints: ['先写第三节的 withTimeout，然后在 try 里 const res = await withTimeout(fetch(url), ms); return await res.json();', 'catch (e) { return { error: "超时" }; }'],
+      ans: 'async function withTimeout(promise, ms) {\n  const timer = new Promise((resolve, reject) => {\n    setTimeout(() => reject(new Error("超时")), ms);\n  });\n  return Promise.race([promise, timer]);\n}\n\nasync function getWithTimeout(url, ms) {\n  try {\n    const res = await withTimeout(fetch(url), ms);\n    return await res.json();\n  } catch (e) {\n    return { error: "超时" };\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof getWithTimeout'] !== 'function') return '没找到叫 getWithTimeout 的函数'; const v = Object.values(r.vals); if (v[0] !== '超时') return `/slow 要 3 秒，限时 0.5 秒应该返回 { error: "超时" }，你的得到 ${JSON.stringify(v[0])}`; return v[1] === '珍珠奶茶' || '快的请求应该正常返回数据'; } },
+    { t: '越等越久的重试', d: '写 async function fetchRetry(url, times)：失败时等一会儿再试，第一次等 200 毫秒，之后每次翻倍；成功返回数据，全失败返回 { error: "重试失败" }。', c: '// 在下面写\n', want: ['(await fetchRetry("https://api.naicha.shop/flaky?id=r" + Date.now(), 3)).message', '(await fetchRetry("https://api.naicha.shop/menu/99", 2)).error', 'typeof fetchRetry'],
+      hints: ['参考第三节的例子：let delay = 200; 失败时 await wait(delay); delay = delay * 2;', '循环结束都没成功：return { error: "重试失败" };'],
+      ans: 'async function fetchRetry(url, times) {\n  let delay = 200;\n  for (let i = 1; i <= times; i++) {\n    const res = await fetch(url);\n    if (res.ok) return await res.json();\n    await wait(delay);\n    delay = delay * 2;\n  }\n  return { error: "重试失败" };\n}',
+      check: ({ r, code }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof fetchRetry'] !== 'function') return '没找到叫 fetchRetry 的函数'; if (!/wait\s*\(/.test(code)) return '失败后要用 wait 等一会儿'; const v = Object.values(r.vals); if (typeof v[0] !== 'string' || !v[0].includes('成功')) return '对 /flaky 重试应该最后成功'; return v[1] === '重试失败' || '一直失败时应该返回 { error: "重试失败" }'; } },
+    { t: '下单参数校验', d: '写 checkOrderArgs(args)：没问题返回 null；drink 不在 MENU_NAMES 里返回“菜单上没有这款”；count 不是 1 到 10 的整数返回“杯数不对”。', c: '// 在下面写\n', want: ['checkOrderArgs({ drink: "柠檬茶", count: 2 })', 'checkOrderArgs({ drink: "可乐", count: 2 })', 'checkOrderArgs({ drink: "柠檬茶", count: 0 })', 'checkOrderArgs({ drink: "柠檬茶", count: 11 })', 'checkOrderArgs({ drink: "柠檬茶", count: "2" })', 'typeof checkOrderArgs'],
+      hints: ['参考第四节的例子，改一下返回的文字。', 'if (!MENU_NAMES.includes(args.drink)) return "菜单上没有这款"; if (!Number.isInteger(args.count) || args.count < 1 || args.count > 10) return "杯数不对"; return null;'],
+      ans: 'function checkOrderArgs(args) {\n  if (!MENU_NAMES.includes(args.drink)) return "菜单上没有这款";\n  if (!Number.isInteger(args.count) || args.count < 1 || args.count > 10) return "杯数不对";\n  return null;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof checkOrderArgs'] !== 'function') return '没找到叫 checkOrderArgs 的函数'; const v = Object.values(r.vals); const w = [null, '菜单上没有这款', '杯数不对', '杯数不对', '杯数不对']; const n = ['正确的参数', '可乐', 'count 是 0', 'count 是 11', 'count 是文字 "2"']; for (let i = 0; i < 5; i++) if (v[i] !== w[i]) return `${n[i]}：应该返回 ${JSON.stringify(w[i])}，你的返回 ${JSON.stringify(v[i])}`; return true; } },
+    { t: '写一句好的确认', d: '写 async function confirmText(args)：查菜单拿到价格，返回确认文案“确认下单：柠檬茶 2 杯，共 24 元？”。用用户能看懂的话，说清楚内容和价钱。', c: '// 在下面写\n', want: ['await confirmText({ drink: "柠檬茶", count: 2 })', 'await confirmText({ drink: "椰椰拿铁", count: 1 })', 'typeof confirmText'],
+      hints: ['fetch 菜单，用 find 找到 name === args.drink 的那款，取 price。', 'return `确认下单：${args.drink} ${args.count} 杯，共 ${item.price * args.count} 元？`;'],
+      ans: 'async function confirmText(args) {\n  const res = await fetch("https://api.naicha.shop/menu");\n  const menu = await res.json();\n  const item = menu.find(x => x.name === args.drink);\n  return `确认下单：${args.drink} ${args.count} 杯，共 ${item.price * args.count} 元？`;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof confirmText'] !== 'function') return '没找到叫 confirmText 的函数'; const v = Object.values(r.vals).map(x => String(x).replace(/\s/g, '')); if (v[0] !== '确认下单：柠檬茶2杯，共24元？') return `应该是“确认下单：柠檬茶 2 杯，共 24 元？”，你的是“${Object.values(r.vals)[0]}”`; return v[1] === '确认下单：椰椰拿铁1杯，共20元？' || '换一款饮料也要对：椰椰拿铁 1 杯 20 元'; } },
+    { t: '把几道防线串起来', ch: true, d: '写 async function guardedRun(call)：执行工具调用，依次经过：① 解析参数（失败返回错误）② 如果是 place_order，先用 checkOrderArgs 校验 ③ 执行时限时 2 秒 ④ 任何异常都变成 { error }。工具定义和 IMPL 已经给你。', c: TOOLS + IMPLS + '\n// 在下面写（可以复制练习 2、4 的函数）\n', want: ['(await guardedRun({ id: "1", function: { name: "check_stock", arguments: "{\\"drink\\":\\"柠檬茶\\"}" } })).stock', '(await guardedRun({ id: "2", function: { name: "place_order", arguments: "{\\"drink\\":\\"可乐\\",\\"count\\":1}" } })).error', '(await guardedRun({ id: "3", function: { name: "place_order", arguments: "{\\"drink\\":\\"柠檬茶\\",\\"count\\":1}" } })).total', '(await guardedRun({ id: "4", function: { name: "check_stock", arguments: "坏" } })).error !== undefined', 'typeof guardedRun'],
+      hints: ['结构：async function guardedRun(call) { try { …四步… } catch (e) { return { error: e.message }; } }', 'try 里：const fn = IMPL[name]; if (!fn) return {error…}; const args = JSON.parse(…); if (name === "place_order") { const p = checkOrderArgs(args); if (p) return { error: p }; } return await withTimeout(fn(args), 2000);'],
+      ans: TOOLS + IMPLS + '\nfunction checkOrderArgs(args) {\n  if (!MENU_NAMES.includes(args.drink)) return "菜单上没有这款";\n  if (!Number.isInteger(args.count) || args.count < 1 || args.count > 10) return "杯数不对";\n  return null;\n}\n\nasync function withTimeout(promise, ms) {\n  const timer = new Promise((resolve, reject) => setTimeout(() => reject(new Error("超时")), ms));\n  return Promise.race([promise, timer]);\n}\n\nasync function guardedRun(call) {\n  try {\n    const name = call.function.name;\n    const fn = IMPL[name];\n    if (!fn) return { error: "没有这个工具" };\n    const args = JSON.parse(call.function.arguments);\n    if (name === "place_order") {\n      const problem = checkOrderArgs(args);\n      if (problem) return { error: problem };\n    }\n    return await withTimeout(fn(args), 2000);\n  } catch (e) {\n    return { error: e.message };\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof guardedRun'] !== 'function') return '没找到叫 guardedRun 的函数'; const v = Object.values(r.vals); if (v[0] !== 30) return '正常查库存要能拿到结果'; if (!v[1]) return '下单“可乐”应该被校验拦下，返回 error'; if (v[2] !== 12) return '合格的下单（柠檬茶 1 杯）应该成功，total 12'; return v[3] === true || 'arguments 坏掉时要返回 error，不能崩'; } }
+  ],
+  Q: [
+    ['工具抛出异常时，最好的处理是？', ['让程序崩溃', '接住它，变成 { error } 回传给模型', '假装成功', '重启 Agent'], 1, '错误也是一种结果，模型会告诉用户发生了什么。'],
+    ['接口一直不回复，用户在等。应该？', ['一直等', '设超时，超时就当失败处理', '刷新页面', '重新下单'], 1, '用 Promise.race 设超时。'],
+    ['重试时“越等越久”（200、400、800 毫秒）叫做？', ['超时', '退避（backoff）', '校验', '注入'], 1, '给服务器喘口气。'],
+    ['下面哪个操作最不适合随便重试？', ['查菜单', '查库存', '下单', '查天气'], 2, '第一次可能其实成功了，重试会下两单。'],
+    ['模型给 place_order 的参数是 count: -1，应该？', ['照样下单', '校验不通过，不执行，把问题告诉模型', '改成 1 再下单', '忽略这个调用'], 1, '执行前校验。'],
+    ['下面哪个操作需要先让用户确认？', ['查菜单', '查库存', '帮用户付款', '查天气'], 2, '花钱、撤不回的操作要先确认。'],
+    ['哪句确认文案最好？', ['确定执行 place_order 吗？', '是否继续？', '确认下单：柠檬茶 2 杯，共 24 元？', '确定？'], 2, '用用户的语言，说清楚内容和后果。'],
+    ['用户在确认时点了“再想想”，Agent 应该？', ['还是下单', '不下单，并且好好告诉用户已取消', '报错', '重新问一遍直到用户同意'], 1, '取消要和确认一样容易，结果也要如实告诉用户。']
+  ],
+  P: {
+    t: '加固后的点单 Agent（从空白开始）',
+    c: TOOLS + IMPLS + '\n// 写 safeRun(call) 和 async function agent(text, confirm)\n// 试试：await agent("柠檬茶还有吗？有的话来两杯", async (a) => true);\n',
+    steps: [
+      ['safeRun：永不崩溃', '就是练习 1：try / catch 包住“找函数 + 解析参数 + 执行”。'],
+      ['下单前的校验和确认，放进 safeRun', '在 safeRun 里解析完参数后：\nif (call.function.name === "place_order") {\n  const problem = checkOrderArgs(args);\n  if (problem) return { error: problem };\n  const ok = await confirm(args);\n  if (!ok) return { error: "顾客取消了下单" };\n}\nconfirm 从哪来？让 safeRun 多一个参数：safeRun(call, confirm)，agent 调用时把自己的 confirm 传进去。'],
+      ['checkOrderArgs', '练习 4 的函数，复制过来。'],
+      ['Agent 循环', '第 16 课的循环，执行工具那一行换成：\nconst result = await safeRun(call, confirm);\n别忘了 steps.push(call.function.name)，最后 return { answer, steps }。'],
+      ['试两种选择', 'await agent("柠檬茶还有吗？有的话来两杯", async (a) => true);   // 同意\nawait agent("柠檬茶还有吗？有的话来两杯", async (a) => false);  // 取消\n第二次的回答里应该说取消了。']
+    ],
+    req: [
+      ['safeRun 遇到不认识的工具、坏掉的参数都返回 { error }，不崩', async ({ run }) => { const r = await run({}, ['(await safeRun({ id: "x", function: { name: "nope", arguments: "{}" } }, async () => true)).error !== undefined', '(await safeRun({ id: "y", function: { name: "check_stock", arguments: "{坏" } }, async () => true)).error !== undefined']); const v = Object.values(r.vals); return !r.err && v[0] === true && v[1] === true; }],
+      ['顾客同意：下单成功，回答里有订单号', async ({ run }) => { const v = Object.values((await run({}, ['await agent("柠檬茶还有吗？有的话来两杯", async (a) => true)'])).vals)[0]; return v && String(v.answer).includes('订单号'); }],
+      ['确认时传给 confirm 的是 { drink: "柠檬茶", count: 2 }', async ({ run }) => { const v = Object.values((await run({}, ['await (async () => { let got = null; await agent("柠檬茶还有吗？有的话来两杯", async (a) => { got = a; return true; }); return got; })()'])).vals)[0]; return v && v.drink === '柠檬茶' && v.count === 2; }],
+      ['顾客取消：不下单，回答里说取消了', async ({ run }) => { const v = Object.values((await run({}, ['await agent("柠檬茶还有吗？有的话来两杯", async (a) => false)'])).vals)[0]; return v && String(v.answer).includes('取消') && !String(v.answer).includes('订单号'); }],
+      ['卖完的不会去问顾客确认（库存是 0 根本不下单）', async ({ run }) => { const v = Object.values((await run({}, ['await (async () => { let asked = false; await agent("芝士葡萄还有吗？有的话来一杯", async () => { asked = true; return true; }); return asked; })()'])).vals)[0]; return v === false; }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

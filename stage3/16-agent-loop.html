@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · Agent 循环</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 16 课：Agent 循环。一轮工具调用不够时，用循环让模型一步步调用工具直到完成任务；工具注册表、步数上限、记录执行轨迹、Agent 的系统提示词。内置模拟大模型和奶茶店服务器。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 16 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>Agent 循环：一步接一步，直到办完</h1>
+  <p>“芝士葡萄还有吗？有的话来一杯。”这句话要两步：先查库存，再根据结果决定要不要下单。上一课的代码只走一轮，办不到。今天加一个循环：模型想用工具就执行，执行完再问它，一直到它说“办完了”。<b>这个循环，就是 Agent。</b></p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天写出你的第一个真正的 Agent</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：奶茶店点单 Agent</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>while / for 循环和 break（第 3 课）、对象[变量]（复习课）、上一课的工具调用全流程。编辑器里照样准备好了 <code>callLLM</code>、<code>API_KEY</code>。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="为什么要循环"><div class="wrap">
+  <div class="step">一 · 为什么一轮不够</div>
+  <h2>下一步做什么，要看上一步的结果</h2>
+  <p>“芝士葡萄还有吗？有的话来一杯”：</p>
+  <ol>
+    <li>模型：先调用 check_stock(芝士葡萄)</li>
+    <li>你执行，结果 stock: 0</li>
+    <li>模型看到结果：卖完了，<b>不下单</b>，直接告诉用户</li>
+  </ol>
+  <p>换成椰椰拿铁：第 3 步模型看到还有 8 杯，就会<b>再</b>调用 place_order，你再执行，它再回答。几步才能办完，事先不知道，是模型根据结果一步步决定的。“事先不知道要几圈”，正是第 3 课说的 while 循环的场景。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道为什么 Agent 需要循环</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="循环本体"><div class="wrap">
+  <div class="step">二 · Agent 循环（今天最重要）</div>
+  <h2>问模型 → 有工具就执行 → 再问 → 没工具了就结束</h2>
+  <pre class="show">messages = [系统提示词, 用户的话]
+重复（最多 N 次）：
+  msg = 问模型(messages, tools)
+  把 msg 放进 messages
+  如果 msg 没有 tool_calls：任务完成，返回 msg.content
+  否则：执行每个工具，把结果（role: "tool"）放进 messages
+超过 N 次还没完：停下来，返回“步骤太多”</pre>
+  <div class="box" data-ed="loop"></div>
+  <p>运行看看每一步都发生了什么。把用户的话换成“芝士葡萄还有吗？有的话来一杯”，对比一下步数。</p>
+  <div class="note y"><b>为什么一定要有步数上限？</b>模型可能陷入“查了又查”的死循环，每一圈都要花钱。上限是保险丝：一般设 5 到 10 步。</div>
+  <label class="got"><input type="checkbox" data-done="s2">我能写出 Agent 循环，知道为什么要设步数上限</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="工具注册表"><div class="wrap">
+  <div class="step">三 · 工具注册表</div>
+  <h2>用一个对象，按名字找到函数</h2>
+  <p>工具多了，不能写一堆 if 判断名字。把所有工具函数放进一个对象，名字就是属性名：</p>
+  <pre class="show">const IMPL = {
+  check_stock: async (args) => { … },
+  place_order: async (args) => { … }
+};
+
+const fn = IMPL[call.function.name];      // 用名字取出函数
+const result = fn
+  ? await fn(JSON.parse(call.function.arguments))
+  : { error: "没有这个工具" };            // 不认识的名字：不执行，告诉模型</pre>
+  <p>以后加新工具，只要在 tools（给模型看的说明）和 IMPL（真正的函数）里各加一项，循环一行都不用改。</p>
+  <label class="got"><input type="checkbox" data-done="s3">我会用工具注册表按名字执行工具</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="执行轨迹"><div class="wrap">
+  <div class="step">四 · 记录执行轨迹</div>
+  <h2>Agent 做了什么，要留下记录</h2>
+  <p>Agent 出错时，光看最后一句回答根本不知道哪一步错了。所以要记下<b>每一步调用了什么工具、参数是什么、结果是什么</b>，这叫<b>执行轨迹</b>（trace）。</p>
+  <div class="box" data-ed="trace"></div>
+  <p>轨迹有三个用处：<b>调试</b>（第 6 课的“打印中间值”，Agent 版）；<b>评测</b>（第 18 课会检查“工具调用对不对”）；<b>给用户看</b>（让用户知道 Agent 在做什么，更敢信任它，这是体验设计的一部分）。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会记录执行轨迹，知道它的三个用处</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="Agent 的提示词"><div class="wrap">
+  <div class="step">五 · Agent 的系统提示词</div>
+  <h2>告诉 Agent：你是谁、有什么工具、按什么规矩做事</h2>
+  <pre class="show">你是“小茶奶茶店”的点单 Agent。
+你可以用这些工具：get_menu 看菜单，check_stock 查库存，place_order 下单。
+规矩：
+- 下单前一定先用 check_stock 查库存，库存不够就不要下单，告诉顾客还剩几杯
+- 顾客没说清楚要哪款、几杯时，先问清楚，不要猜
+- 每次回复简短，说清楚做了什么、结果如何</pre>
+  <p>模拟模型只认得工具名和几个关键词，规矩它“看不懂”。但用真的 DeepSeek 时，这些规矩会明显影响它的行为，值得认真写。<b>规矩写得好不好，评测会告诉你</b>（第 18 课）。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我会给 Agent 写系统提示词</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>练习里已经写好了两个工具的定义 <code>tools</code>（check_stock、place_order），你来写其余部分。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>奶茶店点单 Agent</h2>
+  <p>写 <code>async function naichaAgent(text)</code>，一个完整的点单 Agent：</p>
+  <ul>
+    <li>三个工具：get_menu、check_stock、place_order（工具定义已经给你了）</li>
+    <li>系统提示词、工具注册表、最多 6 步的循环</li>
+    <li>每调用一个工具，打印一行轨迹：“→ check_stock {"drink":"柠檬茶"}”</li>
+    <li>返回 <code>{ answer, steps }</code>，steps 是按顺序调用过的工具名数组</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="15-tools.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="17-failures.html">下一课：失败处理 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const TOOLS = 'const tools = [\n  { type: "function", function: { name: "check_stock", description: "查询某款饮料还剩几杯", parameters: { type: "object", properties: { drink: { type: "string" } }, required: ["drink"] } } },\n  { type: "function", function: { name: "place_order", description: "下单，下单前先查库存", parameters: { type: "object", properties: { drink: { type: "string" }, count: { type: "integer" } }, required: ["drink", "count"] } } }\n];\n';
+const IMPLS = 'const IMPL = {\n  check_stock: async (args) => {\n    const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(args.drink)}`);\n    return await res.json();\n  },\n  place_order: async (args) => {\n    const res = await fetch("https://api.naicha.shop/orders", {\n      method: "POST",\n      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n      body: JSON.stringify({ drink: args.drink, count: args.count })\n    });\n    return await res.json();\n  }\n};\n';
+const LOOP = 'async function agent(text) {\n  const messages = [\n    { role: "system", content: "你是奶茶店的点单 Agent。下单前先查库存。" },\n    { role: "user", content: text }\n  ];\n  const steps = [];\n  for (let i = 0; i < 5; i++) {\n    const msg = await callLLM(messages, { tools });\n    messages.push(msg);\n    if (!msg.tool_calls) {\n      return { answer: msg.content, steps };\n    }\n    for (const call of msg.tool_calls) {\n      const name = call.function.name;\n      steps.push(name);\n      const fn = IMPL[name];\n      const result = fn ? await fn(JSON.parse(call.function.arguments)) : { error: "没有这个工具" };\n      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n    }\n  }\n  return { answer: "步骤太多，已停止", steps };\n}\n';
+window.LESSON = {
+  id: 'l16', passQuiz: 6,
+  title: '第 16 课 · Agent 循环',
+  doneMsg: '你已经写出了一个真正的 Agent！下一课学怎么让它在出错时依然靠谱。',
+  prelude: S3.base,
+  warm: [
+    ['回传工具结果时，消息的 role 是？', ['user', 'assistant', 'tool', 'system'], 2, '（第 15 课）'],
+    ['什么时候用 while 而不是 for？', ['要打印 1 到 10', '不知道要几圈，只知道什么时候停', '一定要用 for', '没区别'], 1, '（第 3 课）'],
+    ['const name = "check_stock"; IMPL[name] 和 IMPL.name 一样吗？', ['一样', '不一样：IMPL[name] 取 check_stock 属性，IMPL.name 取名叫 “name” 的属性', 'IMPL[name] 会报错', 'IMPL.name 会报错'], 1, '用变量当属性名要用中括号。（复习课）']
+  ],
+  ED: {
+    hello: { t: '一句话，两个步骤', c: TOOLS + IMPLS + LOOP + '\nconst result = await agent("椰椰拿铁还有吗？有的话来一杯");\nconsole.log(result.steps);\nconsole.log(result.answer);' },
+    loop: { t: '看清每一步', c: TOOLS + IMPLS + '\nconst messages = [\n  { role: "system", content: "你是奶茶店的点单 Agent。下单前先查库存。" },\n  { role: "user", content: "柠檬茶还有吗？有的话来两杯" }\n];\n\nfor (let i = 1; i <= 5; i++) {\n  console.log(`--- 第 ${i} 步：问模型 ---`);\n  const msg = await callLLM(messages, { tools });\n  messages.push(msg);\n  if (!msg.tool_calls) {\n    console.log("完成：", msg.content);\n    break;\n  }\n  for (const call of msg.tool_calls) {\n    console.log("模型要调用：", call.function.name, call.function.arguments);\n    const result = await IMPL[call.function.name](JSON.parse(call.function.arguments));\n    console.log("结果：", result);\n    messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n  }\n}' },
+    trace: { t: '执行轨迹', c: TOOLS + IMPLS + '\nconst trace = [];\nconst messages = [{ role: "user", content: "椰椰拿铁还有吗？有的话来两杯" }];\nfor (let i = 0; i < 5; i++) {\n  const msg = await callLLM(messages, { tools });\n  messages.push(msg);\n  if (!msg.tool_calls) break;\n  for (const call of msg.tool_calls) {\n    const args = JSON.parse(call.function.arguments);\n    const result = await IMPL[call.function.name](args);\n    trace.push({ step: trace.length + 1, tool: call.function.name, args, result });\n    messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n  }\n}\nfor (const t of trace) {\n  console.log(`第 ${t.step} 步 ${t.tool}`, t.args, "→", t.result);\n}' }
+  },
+  EX: [
+    { t: '写工具注册表', d: '写一个对象 IMPL，里面有 check_stock 和 place_order 两个函数（参数都是 args 对象）。check_stock 请求 /stock；place_order 用 POST /orders 下单（记得带 Key）。', c: TOOLS + '\n// 在下面写 IMPL\n', want: ['(await IMPL.check_stock({ drink: "柠檬茶" })).stock', '(await IMPL.place_order({ drink: "柠檬茶", count: 2 })).total', 'typeof IMPL'],
+      hints: ['const IMPL = { check_stock: async (args) => { … }, place_order: async (args) => { … } };', '两个函数的内容就是第 10、11 课写过的：fetch 之后 return await res.json()。'],
+      ans: TOOLS + '\n' + IMPLS,
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof IMPL'] !== 'object') return '没找到叫 IMPL 的对象'; const v = Object.values(r.vals); if (v[0] !== 30) return `IMPL.check_stock({ drink: "柠檬茶" }) 应该返回 stock 30，你的得到 ${v[0]}`; return v[1] === 24 || `IMPL.place_order 下 2 杯柠檬茶，total 应该是 24，你的得到 ${v[1]}`; } },
+    { t: '按名字执行', d: '写 async function runTool(call)：call 就是 tool_calls 里的一项。按名字在 IMPL 里找函数，解析参数后执行，返回结果；找不到这个工具就返回 { error: "没有这个工具" }。', c: TOOLS + IMPLS + '\n// 在下面写 runTool\n', want: ['(await runTool({ id: "c1", function: { name: "check_stock", arguments: "{\\"drink\\":\\"杨枝甘露\\"}" } })).stock', '(await runTool({ id: "c2", function: { name: "delete_shop", arguments: "{}" } })).error', 'typeof runTool'],
+      hints: ['const fn = IMPL[call.function.name]; 如果 fn 不存在就 return { error: "没有这个工具" };', 'return await fn(JSON.parse(call.function.arguments));'],
+      ans: TOOLS + IMPLS + '\nasync function runTool(call) {\n  const fn = IMPL[call.function.name];\n  if (!fn) {\n    return { error: "没有这个工具" };\n  }\n  return await fn(JSON.parse(call.function.arguments));\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof runTool'] !== 'function') return '没找到叫 runTool 的函数'; const v = Object.values(r.vals); if (v[0] !== 5) return `执行 check_stock 杨枝甘露应该得到 stock 5，你的得到 ${v[0]}`; return v[1] === '没有这个工具' || '不认识的工具名（delete_shop）不能执行，要返回 { error: "没有这个工具" }'; } },
+    { t: 'Agent 循环', d: '写 async function agent(text)：最多 5 步的循环，返回模型最后的回答（字符串）。用户说“椰椰拿铁还有吗？有的话来一杯”时，它要先查库存再下单，回答里应该有订单号。', c: TOOLS + IMPLS + '\n// 在下面写 agent（可以先把练习 2 的 runTool 复制过来）\n', want: ['await agent("椰椰拿铁还有吗？有的话来一杯")', 'await agent("你好")', 'typeof agent'],
+      hints: ['照着第二节的伪代码写：for (let i = 0; i < 5; i++) { msg = await callLLM(messages, { tools }); messages.push(msg); if (!msg.tool_calls) return msg.content; …执行每个工具… }', '执行时：for (const call of msg.tool_calls) { const result = await runTool(call); messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) }); }。循环结束后 return "步骤太多，已停止";'],
+      ans: TOOLS + IMPLS + '\nasync function runTool(call) {\n  const fn = IMPL[call.function.name];\n  if (!fn) return { error: "没有这个工具" };\n  return await fn(JSON.parse(call.function.arguments));\n}\n\nasync function agent(text) {\n  const messages = [\n    { role: "system", content: "你是奶茶店的点单 Agent。下单前先查库存。" },\n    { role: "user", content: text }\n  ];\n  for (let i = 0; i < 5; i++) {\n    const msg = await callLLM(messages, { tools });\n    messages.push(msg);\n    if (!msg.tool_calls) return msg.content;\n    for (const call of msg.tool_calls) {\n      const result = await runTool(call);\n      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n    }\n  }\n  return "步骤太多，已停止";\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof agent'] !== 'function') return '没找到叫 agent 的函数'; const v = Object.values(r.vals); if (!String(v[0]).includes('订单号')) return `应该查完库存后下单，回答里有订单号。你的回答是：${v[0]}`; return String(v[1]).includes('你好') || '“你好”不需要工具，应该直接回答'; } },
+    { t: '记下用了哪些工具', d: '把练习 3 的 agent 改成返回 { answer, steps }：steps 是按顺序调用过的工具名数组。', c: TOOLS + IMPLS + '\n// 在下面写（从练习 3 复制再改）\n', want: ['(await agent("柠檬茶还有吗？有的话来两杯")).steps', '(await agent("芝士葡萄还有吗？有的话来一杯")).steps', '(await agent("你好")).steps', 'typeof agent'],
+      hints: ['在循环外 const steps = [];，每执行一个工具就 steps.push(call.function.name)。', '两个 return 都改成返回对象：return { answer: msg.content, steps }; 和 return { answer: "步骤太多，已停止", steps };'],
+      ans: TOOLS + IMPLS + LOOP,
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof agent'] !== 'function') return '没找到叫 agent 的函数'; const v = Object.values(r.vals).map(x => JSON.stringify(x)); if (v[0] !== '["check_stock","place_order"]') return `柠檬茶的 steps 应该是 ["check_stock","place_order"]，你的是 ${v[0]}`; if (v[1] !== '["check_stock"]') return `芝士葡萄卖完了，只查库存不下单，steps 应该是 ["check_stock"]，你的是 ${v[1]}`; return v[2] === '[]' || '“你好”不用工具，steps 应该是空数组'; } },
+    { t: '卖完了不下单', d: '用练习 4 的 agent，问“芝士葡萄还有吗？有的话来一杯”，打印 steps 和回答两行。观察：模型看到库存是 0，就不会再下单。', c: TOOLS + IMPLS + '\n// 在下面写\n',
+      hints: ['把练习 4 的 agent 复制过来，然后调用它。', 'const r = await agent("芝士葡萄还有吗？有的话来一杯"); console.log(r.steps); console.log(r.answer);'],
+      ans: TOOLS + IMPLS + LOOP + '\nconst r = await agent("芝士葡萄还有吗？有的话来一杯");\nconsole.log(r.steps);\nconsole.log(r.answer);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : (r.logs.some(l => l === '["check_stock"]') && r.logs.some(l => l.includes('卖完'))) || `应该打印 ["check_stock"] 和一句说卖完了的回答，你打印了：${r.logs.join(' / ')}` },
+    { t: '步数上限真的有用吗', ch: true, d: '写 async function agent(text, llm)：和练习 3 一样，但调用模型时用参数 llm（而不是直接用 callLLM），最多 5 步，超过就返回“步骤太多，已停止”。检查时会传进一个“坏模型”，它永远要求调用工具，看你的循环能不能停下来。', c: TOOLS + IMPLS + '\n// 在下面写 agent(text, llm)\n', want: ['await agent("柠檬茶还有吗？", callLLM)', 'await (async () => { let n = 0; const bad = async () => { n++; return { role: "assistant", content: null, tool_calls: [{ id: "x" + n, type: "function", function: { name: "check_stock", arguments: "{\\"drink\\":\\"柠檬茶\\"}" } }] }; }; const a = await agent("随便", bad); return a + "|" + n; })()', 'typeof agent'],
+      hints: ['把练习 3 里的 await callLLM(messages, { tools }) 改成 await llm(messages, { tools })。这种“把依赖当参数传进来”的写法叫依赖注入，方便测试。', '循环 5 次还没 return，就 return "步骤太多，已停止"。坏模型被调用的次数应该正好是 5。'],
+      ans: TOOLS + IMPLS + '\nasync function agent(text, llm) {\n  const messages = [{ role: "user", content: text }];\n  for (let i = 0; i < 5; i++) {\n    const msg = await llm(messages, { tools });\n    messages.push(msg);\n    if (!msg.tool_calls) return msg.content;\n    for (const call of msg.tool_calls) {\n      const fn = IMPL[call.function.name];\n      const result = fn ? await fn(JSON.parse(call.function.arguments)) : { error: "没有这个工具" };\n      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n    }\n  }\n  return "步骤太多，已停止";\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof agent'] !== 'function') return '没找到叫 agent 的函数'; const v = Object.values(r.vals); if (!/30/.test(String(v[0]))) return `用正常模型问“柠檬茶还有吗？”应该回答还有 30 杯，你的得到 ${v[0]}`; const [a, n] = String(v[1]).split('|'); if (a !== '步骤太多，已停止') return `遇到坏模型，应该返回“步骤太多，已停止”，你的返回 ${a}`; return n === '5' || `最多 5 步，坏模型应该被调用 5 次，你的调用了 ${n} 次`; } }
+  ],
+  Q: [
+    ['Agent 循环什么时候结束？', ['固定 3 圈', '模型的回复里没有 tool_calls 时（或者达到步数上限）', '工具执行完就结束', '用户说结束'], 1, '没有工具要调用，说明模型准备直接回答了。'],
+    ['为什么要设步数上限？', ['让 Agent 更聪明', '防止模型陷入死循环，一直花钱', '规定必须这样', '让回答更短'], 1, '上限是保险丝。'],
+    ['“芝士葡萄还有吗？有的话来一杯”，芝士葡萄库存是 0，正常的 Agent 会调用哪些工具？', ['只有 place_order', 'check_stock 然后 place_order', '只有 check_stock', '不调用工具'], 2, '看到库存是 0，就不下单了。'],
+    ['工具注册表 IMPL 的好处是？', ['程序更快', '按名字找到函数，加新工具不用改循环', '模型能看到函数代码', '可以不写 tools'], 1, 'tools 给模型看说明，IMPL 是真正执行的函数。'],
+    ['模型请求了 IMPL 里没有的工具，应该？', ['报错退出', '回传 { error: "没有这个工具" }，让模型知道', '随便执行一个', '忽略，继续下一步但不回传'], 1, '每个 tool_call 都要有对应的回传，否则模型会困惑。'],
+    ['执行轨迹（trace）不能用来做什么？', ['调试', '评测工具调用对不对', '给用户看 Agent 做了什么', '让模型变聪明'], 3, '轨迹是记录，不会改变模型本身。'],
+    ['每一圈，模型返回的 msg 要不要放进 messages？', ['不用', '要，不管有没有 tool_calls 都放进去', '只有最后一次放', '只放 content'], 1, '模型要看到完整的对话，包括自己之前请求了什么。'],
+    ['agent(text, llm) 把模型当参数传进来，好处是？', ['更快', '测试时可以换成假的模型，检查循环逻辑', '更安全', '可以不用 API Key'], 1, '这叫依赖注入。']
+  ],
+  P: {
+    t: '奶茶店点单 Agent（从空白开始）',
+    c: 'const tools = [\n  { type: "function", function: { name: "get_menu", description: "查看菜单和价格", parameters: { type: "object", properties: {}, required: [] } } },\n  { type: "function", function: { name: "check_stock", description: "查询某款饮料还剩几杯", parameters: { type: "object", properties: { drink: { type: "string" } }, required: ["drink"] } } },\n  { type: "function", function: { name: "place_order", description: "下单，下单前先查库存", parameters: { type: "object", properties: { drink: { type: "string" }, count: { type: "integer" } }, required: ["drink", "count"] } } }\n];\n\n// 写 IMPL 和 async function naichaAgent(text)\n',
+    steps: [
+      ['写 IMPL', '三个函数：get_menu（GET /menu）、check_stock（GET /stock）、place_order（POST /orders，带 Key）。'],
+      ['准备对话', 'async function naichaAgent(text) {\n  const messages = [\n    { role: "system", content: "你是小茶奶茶店的点单 Agent。下单前一定先查库存。" },\n    { role: "user", content: text }\n  ];\n  const steps = [];\n  …\n}'],
+      ['循环', 'for (let i = 0; i < 6; i++) {\n  const msg = await callLLM(messages, { tools });\n  messages.push(msg);\n  if (!msg.tool_calls) return { answer: msg.content, steps };\n  …执行每个工具…\n}\nreturn { answer: "步骤太多，已停止", steps };'],
+      ['执行并打印轨迹', 'for (const call of msg.tool_calls) {\n  const name = call.function.name;\n  console.log(`→ ${name} ${call.function.arguments}`);\n  steps.push(name);\n  const fn = IMPL[name];\n  const result = fn ? await fn(JSON.parse(call.function.arguments)) : { error: "没有这个工具" };\n  messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n}'],
+      ['试几句', 'await naichaAgent("有什么推荐？");\nawait naichaAgent("柠檬茶还有吗？有的话来两杯");\nawait naichaAgent("芝士葡萄还有吗？有的话来一杯");']
+    ],
+    req: [
+      ['有 naichaAgent 函数', async ({ run }) => (await run({}, ['typeof naichaAgent'])).vals['typeof naichaAgent'] === 'function'],
+      ['“有什么推荐？”：steps 是 ["get_menu"]，回答里有菜单', async ({ run }) => { const v = Object.values((await run({}, ['await naichaAgent("有什么推荐？")'])).vals)[0]; return v && JSON.stringify(v.steps) === '["get_menu"]' && String(v.answer).includes('珍珠奶茶'); }],
+      ['“柠檬茶还有吗？有的话来两杯”：先查库存再下单，回答里有订单号', async ({ run }) => { const v = Object.values((await run({}, ['await naichaAgent("柠檬茶还有吗？有的话来两杯")'])).vals)[0]; return v && JSON.stringify(v.steps) === '["check_stock","place_order"]' && String(v.answer).includes('订单号'); }],
+      ['“芝士葡萄还有吗？有的话来一杯”：只查库存，不下单', async ({ run }) => { const v = Object.values((await run({}, ['await naichaAgent("芝士葡萄还有吗？有的话来一杯")'])).vals)[0]; return v && JSON.stringify(v.steps) === '["check_stock"]'; }],
+      ['每调用一个工具打印一行轨迹“→ 工具名 参数”', async ({ run }) => { const r = await run({}, ['await naichaAgent("柠檬茶还有吗？有的话来两杯")']); return r.logs.some(l => /^→\s*check_stock/.test(l)) && r.logs.some(l => /^→\s*place_order/.test(l)); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>
