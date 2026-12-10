@@ -183,7 +183,7 @@ async function deepseek(u, o) {
   if (!['deepseek-flash', 'deepseek-v4-pro'].includes(b.model)) return json(400, { error: { message: `Model Not Exist: ${b.model}（课程里用 deepseek-flash）`, type: 'invalid_request_error' } });
   if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: { message: 'messages must be a non-empty array', type: 'invalid_request_error' } });
   for (const m of b.messages) if (!['system', 'user', 'assistant', 'tool'].includes(m.role)) return json(400, { error: { message: `Invalid role: ${m.role}`, type: 'invalid_request_error' } });
-  await wait(300 + Math.random() * 300);
+  await wait(60 + Math.random() * 60);
   const out = think(b);
   const message = { role: 'assistant', content: out.content ?? null };
   if (out.tool_calls) message.tool_calls = out.tool_calls;

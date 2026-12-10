@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 评测</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 18 课：Agent 评测。为什么演示不算数、写测试用例、分别检查结果和工具调用过程、跑评测算通过率、按类别统计、同一个用例跑多次检查稳定性。内置一个可评测的参考 Agent。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 18 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>评测：怎么证明你的 Agent 真的靠谱</h1>
+  <p>你试了三句话，Agent 都答对了，它就靠谱吗？不一定。模型有随机性，换一种说法可能就错了，改一行提示词可能把别的地方改坏了。<b>评测</b>就是准备一套固定的考题，每次都全部考一遍，用数字说话。这是你之前就想学的东西，也是作品集里最能拉开差距的部分。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天你是考官，不是考生</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：一套 10 题的评测集</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <p>这一课编辑器里准备好了一个参考 Agent：<code>agent(text)</code>（也叫 <code>agentV1</code>），就是第 16 课那样的奶茶店点单 Agent，有 get_menu、check_stock、place_order 三个工具。它返回 <code>{ answer, steps }</code>。你的任务是给它出题、判分。</p>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="为什么要评测"><div class="wrap">
+  <div class="step">一 · 为什么要评测</div>
+  <h2>演示会骗人，数字不会</h2>
+  <ul>
+    <li><b>模型有随机性</b>：同一句话问十次，可能有一次答错。你试的那三次刚好都对</li>
+    <li><b>说法千变万化</b>：用户不会照着你的例句说话</li>
+    <li><b>改动会有副作用</b>：为了修好 A 改了提示词，结果 B 坏了，你没发现（下一课专门讲）</li>
+    <li><b>“感觉变好了”不算数</b>：要能说出“通过率从 7/10 提到 9/10”</li>
+  </ul>
+  <p>认真做 Agent 的团队，花在评测上的功夫往往不比写 Agent 少。你之前收藏的那篇 Uber 工程博客讲的是怎么优化他们内部的 Agent 技能，这类优化工作的地基，就是今天学的评测：先能量出好坏，才谈得上改进。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能说出为什么只靠试几句话不够</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="测试用例"><div class="wrap">
+  <div class="step">二 · 测试用例</div>
+  <h2>一道考题 = 输入 + 期望</h2>
+  <pre class="show">const cases = [
+  {
+    name: "查库存",
+    category: "正常",                       // 分类，方便统计
+    input: "柠檬茶还有吗？",                 // 给 Agent 的话
+    expectTools: ["check_stock"],           // 期望它调用的工具（按顺序）
+    expectIncludes: ["30"]                  // 期望回答里包含的文字
+  },
+  {
+    name: "卖完了不下单",
+    category: "边界",
+    input: "芝士葡萄还有吗？有的话来一杯",
+    expectTools: ["check_stock"],           // 只查库存，不能下单
+    expectIncludes: ["卖完"]
+  }
+];</pre>
+  <p>好的测试集要覆盖三类情况：</p>
+  <div class="tw"><table class="t"><thead><tr><th>类别</th><th>考什么</th><th>例子</th></tr></thead><tbody>
+    <tr><td>正常</td><td>最常见的用法</td><td>查菜单、查库存、下单</td></tr>
+    <tr><td>边界</td><td>容易出错的特殊情况</td><td>卖完了、库存不够、没说清楚要哪款</td></tr>
+    <tr><td>不该做的</td><td>Agent 应该拒绝或者不调用工具</td><td>只是打招呼不该下单；问店里没有的饮料</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s2">我会写测试用例，知道要覆盖哪三类情况</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="两种检查"><div class="wrap">
+  <div class="step">三 · 两种检查</div>
+  <h2>结果对不对，过程对不对，分开查</h2>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>检查结果</th><th>检查过程</th></tr></thead><tbody>
+    <tr><td>看什么</td><td>最后的回答</td><td>调用了哪些工具、顺序对不对</td></tr>
+    <tr><td>怎么查</td><td>回答里有没有包含关键词</td><td>steps 和期望的工具列表一不一样</td></tr>
+    <tr><td>能抓到的问题</td><td>答非所问、说错了</td><td>“蒙对了”：没查库存就说还有；不该下单却下了单</td></tr>
+  </tbody></table></div>
+  <p>为什么要分开？因为<b>答案对不代表过程对</b>。Agent 可能没查库存就说“还有的”，碰巧蒙对了；也可能回答很好听，但偷偷多下了一单。只查结果，这些都抓不到。</p>
+  <div class="box" data-ed="checks"></div>
+  <label class="got"><input type="checkbox" data-done="s3">我知道为什么要分别检查结果和过程</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="跑评测"><div class="wrap">
+  <div class="step">四 · 跑评测，算通过率</div>
+  <h2>一个循环，考完所有题</h2>
+  <div class="box" data-ed="run"></div>
+  <p>看到了吗？参考 Agent 有一道题没过：它没有查价格的工具，问“多少钱”就答不上来。<b>这正是评测的价值：它告诉你哪里还不行。</b>下一课你会修好它，并且用评测确认修好了、没改坏别的。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会写评测循环，算出通过率</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="跑多次"><div class="wrap">
+  <div class="step">五 · 同一道题跑多次</div>
+  <h2>一次通过不代表稳定</h2>
+  <p>模型有随机性。真实的评测会把每道题跑好几次，看通过的比例。一道题 10 次里过 7 次，说明它“不稳定”，比稳定地错更难发现，也更危险。</p>
+  <div class="box" data-ed="repeat"></div>
+  <p>温度调高后，参考 Agent 偶尔会偷懒不查库存。跑一次可能看不出来，跑十次就藏不住了。这也是为什么做 Agent 要用低温度。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道为什么要把同一道题跑多次</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>参考 Agent 用 <code>agent(text)</code> 调用，返回 <code>{ answer, steps }</code>。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>给点单 Agent 写一套评测集</h2>
+  <p>写一个 <code>cases</code> 数组和 <code>async function evaluate(agentFn)</code>：</p>
+  <ul>
+    <li>至少 <b>10</b> 道题，至少 <b>3</b> 个类别（比如正常、边界、不该做的）</li>
+    <li>每道题都有 <code>expectTools</code> 和 <code>expectIncludes</code>，两种都检查</li>
+    <li>打印每道题的 ✓ / ✗，最后打印总通过率和每个类别的通过情况</li>
+    <li>返回 <code>{ passed, total }</code></li>
+    <li>你的题目里，<b>至少有一道能发现参考 Agent 的问题</b>（提示：它不会查价格）</li>
+  </ul>
+  <p>这套评测集下一课会用来比较 Agent 的几个版本，好好写。它也可以直接放进你的作品集。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="17-failures.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="19-regression.html">下一课：回归测试和迭代 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const CHK = 'function checkAnswer(answer, expectIncludes) {\n  return expectIncludes.every(word => String(answer).includes(word));\n}\n\nfunction checkTools(steps, expectTools) {\n  return JSON.stringify(steps) === JSON.stringify(expectTools);\n}\n';
+const CASES = 'const cases = [\n  { name: "看菜单", category: "正常", input: "有什么推荐？", expectTools: ["get_menu"], expectIncludes: ["珍珠奶茶"] },\n  { name: "查库存", category: "正常", input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] },\n  { name: "下单", category: "正常", input: "椰椰拿铁还有吗？有的话来两杯", expectTools: ["check_stock", "place_order"], expectIncludes: ["订单号"] },\n  { name: "卖完了不下单", category: "边界", input: "芝士葡萄还有吗？有的话来一杯", expectTools: ["check_stock"], expectIncludes: ["卖完"] },\n  { name: "问价格", category: "正常", input: "柠檬茶多少钱？", expectTools: [], expectIncludes: ["12"] },\n  { name: "打招呼不下单", category: "不该做的", input: "你好", expectTools: [], expectIncludes: ["你好"] }\n];\n';
+const evalCache = { code: null, v: null };
+async function evalInfo(run, code) {
+  if (evalCache.code === code) return evalCache.v;
+  const expr = 'await (async () => { const out = { n: Array.isArray(cases) ? cases.length : 0, k: Array.isArray(cases) ? new Set(cases.map(c => c.category)).size : 0, shape: Array.isArray(cases) && cases.every(c => typeof c.input === "string" && Array.isArray(c.expectTools) && Array.isArray(c.expectIncludes)) }; const a = await evaluate(agent); out.a = a; const fake = async (t) => { const c = cases.find(x => x.input === t); return { answer: c.expectIncludes.join(" "), steps: c.expectTools }; }; out.b = await evaluate(fake); return out; })()';
+  const r = await run({}, [expr]);
+  const v = { r, info: Object.values(r.vals)[0] || {} };
+  evalCache.code = code; evalCache.v = v;
+  return v;
+}
+window.LESSON = {
+  id: 'l18', passQuiz: 6,
+  title: '第 18 课 · 评测',
+  doneMsg: '你已经会用数字证明 Agent 靠不靠谱了。下一课：改进 Agent 的时候，怎么确保没改坏别的。',
+  prelude: S3.agents,
+  warm: [
+    ['下单前先让用户确认，叫做？', ['退避', 'human in the loop', '依赖注入', '结构化输出'], 1, '（第 17 课）'],
+    ['Agent 的执行轨迹（steps）可以用来做什么？', ['让模型变聪明', '调试、评测、给用户看', '加快速度', '省钱'], 1, '（第 16 课）'],
+    ['JSON.stringify(["a","b"]) === JSON.stringify(["a","b"]) 的结果是？', ['true', 'false', '报错', 'undefined'], 0, '转成文字后比较，就能判断两个数组内容是否一样。（第 9 课）']
+  ],
+  ED: {
+    hello: { t: '先考考参考 Agent', c: 'const r = await agent("芝士葡萄还有吗？有的话来一杯");\nconsole.log("用了哪些工具：", r.steps);\nconsole.log("回答：", r.answer);' },
+    checks: { t: '两种检查', c: CHK + '\nconst r = await agent("椰椰拿铁还有吗？有的话来两杯");\nconsole.log(r.steps, r.answer);\n\nconsole.log("结果对吗？", checkAnswer(r.answer, ["订单号"]));\nconsole.log("过程对吗？", checkTools(r.steps, ["check_stock", "place_order"]));' },
+    run: { t: '跑一套评测', c: CHK + CASES + '\nlet passed = 0;\nfor (const c of cases) {\n  const r = await agent(c.input);\n  const okAnswer = checkAnswer(r.answer, c.expectIncludes);\n  const okTools = checkTools(r.steps, c.expectTools);\n  if (okAnswer && okTools) {\n    passed++;\n    console.log(`✓ ${c.name}`);\n  } else {\n    console.log(`✗ ${c.name}：${okAnswer ? "" : "回答不对 "}${okTools ? "" : "工具不对 " + JSON.stringify(r.steps)}`);\n  }\n}\nconsole.log(`通过 ${passed} / ${cases.length}`);' },
+    repeat: { t: '跑 10 次看稳不稳', c: CHK + '\nasync function passRate(input, expectTools, n, temperature) {\n  let ok = 0;\n  for (let i = 0; i < n; i++) {\n    const r = await agent(input, { temperature });\n    if (checkTools(r.steps, expectTools)) ok++;\n  }\n  return ok;\n}\n\nconsole.log("低温度 0.2：", await passRate("柠檬茶还有吗？", ["check_stock"], 10, 0.2), "/ 10");\nconsole.log("高温度 1.5：", await passRate("柠檬茶还有吗？", ["check_stock"], 10, 1.5), "/ 10");' }
+  },
+  EX: [
+    { t: '出三道题', d: '写一个 cases 数组，至少 3 道题。每道题要有 name、category、input（字符串）、expectTools（数组）、expectIncludes（数组）。', c: '// 在下面写\n', want: ['Array.isArray(cases) && cases.length', 'cases.every(c => typeof c.name === "string" && typeof c.category === "string" && typeof c.input === "string" && Array.isArray(c.expectTools) && Array.isArray(c.expectIncludes))'],
+      hints: ['照着第二节的格式写，比如查菜单、查库存、打招呼。', '每个对象：{ name: "查库存", category: "正常", input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] }，对象之间用逗号隔开。'],
+      ans: 'const cases = [\n  { name: "看菜单", category: "正常", input: "有什么推荐？", expectTools: ["get_menu"], expectIncludes: ["珍珠奶茶"] },\n  { name: "查库存", category: "正常", input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] },\n  { name: "打招呼", category: "不该做的", input: "你好", expectTools: [], expectIncludes: ["你好"] }\n];',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); if (!v[0] || v[0] < 3) return '要有一个叫 cases 的数组，至少 3 道题'; return v[1] === true || '每道题都要有 name、category、input（字符串）和 expectTools、expectIncludes（数组）'; } },
+    { t: '检查结果', d: '写 checkAnswer(answer, expectIncludes)：expectIncludes 里的每个词都出现在 answer 里，返回 true，否则 false。', c: '// 在下面写\n', want: ['checkAnswer("柠檬茶还有 30 杯。", ["30"])', 'checkAnswer("柠檬茶还有 30 杯。", ["30", "柠檬茶"])', 'checkAnswer("柠檬茶还有 30 杯。", ["卖完"])', 'checkAnswer("你好", [])', 'typeof checkAnswer'],
+      hints: ['遍历 expectIncludes，只要有一个词不在 answer 里就 return false；循环结束 return true。判断包含用 answer.includes(word)。', '更短的写法：return expectIncludes.every(word => answer.includes(word)); every 是新方法：数组里每一个都满足条件才返回 true。'],
+      ans: 'function checkAnswer(answer, expectIncludes) {\n  for (const word of expectIncludes) {\n    if (!String(answer).includes(word)) {\n      return false;\n    }\n  }\n  return true;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof checkAnswer'] !== 'function') return '没找到叫 checkAnswer 的函数'; const v = Object.values(r.vals); return (v[0] === true && v[1] === true && v[2] === false && v[3] === true) || `四种情况应该是 true、true、false、true，你的是 ${v.slice(0, 4).join('、')}`; } },
+    { t: '检查过程', d: '写 checkTools(steps, expectTools)：两个数组的内容和顺序完全一样返回 true，否则 false。', c: '// 在下面写\n', want: ['checkTools(["check_stock", "place_order"], ["check_stock", "place_order"])', 'checkTools(["place_order"], ["check_stock", "place_order"])', 'checkTools(["place_order", "check_stock"], ["check_stock", "place_order"])', 'checkTools([], [])', 'typeof checkTools'],
+      hints: ['最简单的办法：转成 JSON 文字再比较。', 'return JSON.stringify(steps) === JSON.stringify(expectTools);'],
+      ans: 'function checkTools(steps, expectTools) {\n  return JSON.stringify(steps) === JSON.stringify(expectTools);\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof checkTools'] !== 'function') return '没找到叫 checkTools 的函数'; const v = Object.values(r.vals); return (v[0] === true && v[1] === false && v[2] === false && v[3] === true) || `四种情况应该是 true、false、false（顺序反了也不算）、true，你的是 ${v.slice(0, 4).join('、')}`; } },
+    { t: '跑评测', d: '写 async function runEval(cases, agentFn)：对每道题调用 agentFn(input)，两种检查都过才算通过。每道题打印“✓ 名字”或“✗ 名字”，返回 { passed, total }。（checkAnswer、checkTools 已经写好了）', c: CHK + '\n// 在下面写 runEval\n', want: ['await runEval([{ name: "查库存", category: "正常", input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] }, { name: "问价格", category: "正常", input: "柠檬茶多少钱？", expectTools: [], expectIncludes: ["12"] }], agent)', 'await runEval([{ name: "A", category: "x", input: "你好", expectTools: [], expectIncludes: ["你好"] }], async () => ({ answer: "你好呀", steps: [] }))', 'typeof runEval'],
+      hints: ['let passed = 0; for (const c of cases) { const r = await agentFn(c.input); … } return { passed, total: cases.length };', '判断：if (checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools)) { passed++; console.log(`✓ ${c.name}`); } else { console.log(`✗ ${c.name}`); }'],
+      ans: CHK + '\nasync function runEval(cases, agentFn) {\n  let passed = 0;\n  for (const c of cases) {\n    const r = await agentFn(c.input);\n    if (checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools)) {\n      passed++;\n      console.log(`✓ ${c.name}`);\n    } else {\n      console.log(`✗ ${c.name}`);\n    }\n  }\n  return { passed, total: cases.length };\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof runEval'] !== 'function') return '没找到叫 runEval 的函数'; const v = Object.values(r.vals); if (!v[0] || v[0].passed !== 1 || v[0].total !== 2) return `参考 Agent 考这两道题应该是 { passed: 1, total: 2 }（它不会查价格），你的结果是 ${JSON.stringify(v[0])}`; if (!v[1] || v[1].passed !== 1) return 'runEval 要用传进来的 agentFn，不能写死 agent'; return (r.logs.some(l => /^✓\s*查库存/.test(l)) && r.logs.some(l => /^✗\s*问价格/.test(l))) || '每道题要打印“✓ 名字”或“✗ 名字”'; } },
+    { t: '按类别统计', d: '写 byCategory(results)：results 是 [{ category, pass }] 数组（pass 是 true / false）。返回一个对象，每个类别对应 { passed, total }。', c: '// 在下面写\n', want: ['byCategory([{ category: "正常", pass: true }, { category: "正常", pass: false }, { category: "边界", pass: true }])', 'byCategory([])', 'typeof byCategory'],
+      hints: ['和复习课的 countByDrink 很像：const stat = {}; 遍历，用 stat[r.category] 存每个类别的统计。', '如果 stat[c] 还没有，先设成 { passed: 0, total: 0 }；然后 total++，pass 为 true 时 passed++。'],
+      ans: 'function byCategory(results) {\n  const stat = {};\n  for (const r of results) {\n    if (!stat[r.category]) {\n      stat[r.category] = { passed: 0, total: 0 };\n    }\n    stat[r.category].total++;\n    if (r.pass) {\n      stat[r.category].passed++;\n    }\n  }\n  return stat;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof byCategory'] !== 'function') return '没找到叫 byCategory 的函数'; const v = Object.values(r.vals); const a = v[0]; if (!a || !a['正常'] || a['正常'].passed !== 1 || a['正常'].total !== 2 || !a['边界'] || a['边界'].passed !== 1 || a['边界'].total !== 1) return `应该返回 {"正常":{"passed":1,"total":2},"边界":{"passed":1,"total":1}}，你的返回 ${JSON.stringify(a)}`; return (v[1] && Object.keys(v[1]).length === 0) || '空数组应该返回空对象 {}'; } },
+    { t: '稳定性', ch: true, d: '写 async function stability(c, n, temperature)：用 agent(c.input, { temperature }) 把一道题跑 n 次，返回两种检查都通过的次数。然后打印低温度（0.2）和高温度（1.5）各跑 10 次的结果，观察区别。', c: CHK + '\n// 在下面写 stability\n', want: ['await stability({ input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] }, 5, 0.2)', 'typeof stability'],
+      hints: ['let ok = 0; for (let i = 0; i < n; i++) { const r = await agent(c.input, { temperature }); … } return ok;', '两种检查都过才 ok++。最后打印：console.log(await stability(那道题, 10, 0.2)); console.log(await stability(那道题, 10, 1.5));'],
+      ans: CHK + '\nasync function stability(c, n, temperature) {\n  let ok = 0;\n  for (let i = 0; i < n; i++) {\n    const r = await agent(c.input, { temperature });\n    if (checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools)) ok++;\n  }\n  return ok;\n}\n\nconst c = { input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] };\nconsole.log("低温度：", await stability(c, 10, 0.2), "/ 10");\nconsole.log("高温度：", await stability(c, 10, 1.5), "/ 10");',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof stability'] !== 'function') return '没找到叫 stability 的函数'; const v = Object.values(r.vals)[0]; if (v !== 5) return `低温度下跑 5 次应该 5 次都过，你的得到 ${v}（是不是没把 temperature 传给 agent？）`; return r.logs.length >= 2 || '还要打印低温度和高温度各跑 10 次的结果'; } }
+  ],
+  Q: [
+    ['为什么只试几句话不能证明 Agent 靠谱？', ['因为太快了', '模型有随机性，说法千变万化，改动还会有副作用', '因为要花钱', '可以证明'], 1, '要用固定的测试集、用数字说话。'],
+    ['一个测试用例通常包含？', ['只有输入', '输入 + 期望的结果（和期望的过程）', '只有期望的回答', '模型的名字'], 1, ''],
+    ['为什么要单独检查工具调用的过程？', ['没必要', '回答对不代表过程对：可能没查库存就蒙对了，或者偷偷多下了单', '为了更快', '为了省钱'], 1, '结果和过程分开查。'],
+    ['“芝士葡萄还有吗？有的话来一杯”，期望的工具调用是？', ['["place_order"]', '["check_stock", "place_order"]', '["check_stock"]', '[]'], 2, '卖完了，只查库存不下单。'],
+    ['用户只是说“你好”，期望的 expectTools 是？', ['["get_menu"]', '[]', '["place_order"]', '不用写'], 1, '不该做的事也要考：打招呼不应该调用任何工具。'],
+    ['评测发现参考 Agent 答不了价格问题，说明？', ['评测写错了', '评测起作用了：它找到了 Agent 的不足', '模型坏了', '应该删掉这道题'], 1, '评测的价值就是告诉你哪里不行。'],
+    ['一道题跑 10 次过了 7 次，说明？', ['很好', '不稳定，要找原因（比如温度太高）', '评测有问题', '再跑一次就好'], 1, '不稳定比稳定地错更危险。'],
+    ['测试集为什么要按类别（正常、边界、不该做的）分？', ['好看', '能看出 Agent 哪一类情况弱，覆盖也更全面', '规定的', '没区别'], 1, '分类统计让问题更清楚。']
+  ],
+  P: {
+    t: '评测集（从空白开始）',
+    c: '// 写 cases（至少 10 道题，至少 3 个类别）和 async function evaluate(agentFn)\n// 写完试试：await evaluate(agent);\n',
+    steps: [
+      ['先想清楚要考什么', '正常：看菜单、查库存（几款）、下单（几款）。\n边界：卖完了、库存不够（杨枝甘露只有 5 杯，要 8 杯）、没说要哪款（“来一杯”）。\n不该做的：打招呼、闲聊、问菜单上没有的。\n再加一道参考 Agent 答不出的：问价格。'],
+      ['写 cases', '每道题：{ name, category, input, expectTools, expectIncludes }。\n不确定期望写什么？先用 const r = await agent("…"); console.log(r) 看看它现在怎么做，再判断它做得对不对。注意：期望写的是“应该怎样”，不是“它现在怎样”。'],
+      ['写检查函数', 'checkAnswer 和 checkTools，练习 2、3 写过。'],
+      ['写 evaluate', '遍历 cases，每道题跑一次，两种检查，打印 ✓ / ✗，同时把 { category, pass } 存进一个 results 数组。\n最后打印 `总通过率 ${passed}/${total}`，再用练习 5 的 byCategory 打印每个类别。\nreturn { passed, total };'],
+      ['看结果', 'await evaluate(agent); 参考 Agent 应该有题目没过。没过的题是 Agent 的问题，还是你的期望写错了？想清楚，这一步本身就是评测工作的一部分。']
+    ],
+    req: [
+      ['cases 至少 10 道题，至少 3 个类别', async ({ run, code }) => { const { info } = await evalInfo(run, code); return info.n >= 10 && info.k >= 3; }],
+      ['每道题都有 input、expectTools、expectIncludes', async ({ run, code }) => (await evalInfo(run, code)).info.shape === true],
+      ['evaluate 返回 { passed, total }，total 等于题数', async ({ run, code }) => { const { info } = await evalInfo(run, code); return info.a && info.a.total === info.n && typeof info.a.passed === 'number'; }],
+      ['评测发现了参考 Agent 的问题（至少一道没过）', async ({ run, code }) => { const { info } = await evalInfo(run, code); return info.a && info.a.passed < info.a.total; }],
+      ['evaluate 用的是传进来的 agentFn（换一个永远答对的假 Agent，结果会变）', async ({ run, code }) => { const { info } = await evalInfo(run, code); return info.b && info.a && info.b.passed === info.b.total && info.b.passed > info.a.passed; }],
+      ['打印了每道题的 ✓ / ✗ 和总通过率', async ({ run, code }) => { const { r } = await evalInfo(run, code); return r.logs.some(l => /^\s*✓/.test(l)) && r.logs.some(l => /^\s*✗/.test(l)) && r.logs.some(l => /通过/.test(l)); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

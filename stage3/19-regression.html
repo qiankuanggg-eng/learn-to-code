@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 回归测试</title>
+<meta name="claude:search" content="零基础编程阶段 3 第 19 课：回归测试和迭代。什么是回归、保存基线、比较两个版本哪些题修好了哪些改坏了、关键用例把关、迭代循环和更新记录、决定发布哪个版本。内置三个版本的参考 Agent。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 第 19 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>回归测试：改好一处，没改坏另一处</h1>
+  <p>上一课的评测发现参考 Agent 不会查价格。同事改了一版 v2：加了查价格的工具，价格问题果然好了。可以上线吗？先别急，跑一遍全部题目再说。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>阶段 3 最后一课：像真正的团队那样迭代</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：一份回归报告</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <p>编辑器里准备好了三个版本的 Agent，都返回 <code>{ answer, steps }</code>：</p>
+  <div class="tw"><table class="t"><thead><tr><th>版本</th><th>工具</th><th>改了什么</th></tr></thead><tbody>
+    <tr><td><code>agentV1</code></td><td>菜单、库存、下单</td><td>上一课评测的那个</td></tr>
+    <tr><td><code>agentV2</code></td><td>菜单、价格、下单</td><td>加了查价格；为了省钱，去掉了查库存</td></tr>
+    <tr><td><code>agentV3</code></td><td>菜单、库存、价格、下单</td><td>四个工具都有</td></tr>
+  </tbody></table></div>
+  <p>还准备好了 <code>checkAnswer</code>、<code>checkTools</code>，以及一套 7 道题的评测集 <code>CASES</code>。</p>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="什么是回归"><div class="wrap">
+  <div class="step">一 · 什么是回归</div>
+  <h2>“修好了 A，B 却坏了”</h2>
+  <p><b>回归</b>（regression）是指：原来好好的功能，因为一次改动变坏了。做 Agent 时回归特别常见：改一句提示词、加一个工具、换一个模型，都可能让模型在别的问题上的行为发生变化，而且你很难事先想到。</p>
+  <p>防止回归的唯一办法：<b>每次改动后，把全部题目都重新跑一遍</b>，而不是只测你改的那一个地方。这就叫回归测试。</p>
+  <div class="box" data-ed="all"></div>
+  <p>v2 修好了价格问题，却把三道和库存有关的题都改坏了。其中“卖完了不下单”最严重：v2 直接下单，没查库存。如果只测了价格，你会高高兴兴地把它上线。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道什么是回归，为什么每次改动都要跑全部题目</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="基线和比较"><div class="wrap">
+  <div class="step">二 · 基线和比较</div>
+  <h2>把旧版本的成绩存下来，和新版本逐题对比</h2>
+  <p><b>基线</b>（baseline）是当前线上版本的成绩。新版本跑完后，逐题比较，分成四种：</p>
+  <div class="tw"><table class="t"><thead><tr><th>旧</th><th>新</th><th>说明</th></tr></thead><tbody>
+    <tr><td>✗</td><td>✓</td><td><b>修好了</b>：改动的目的</td></tr>
+    <tr><td>✓</td><td>✗</td><td><b>改坏了</b>：回归，要重点看</td></tr>
+    <tr><td>✓</td><td>✓</td><td>一直好</td></tr>
+    <tr><td>✗</td><td>✗</td><td>一直坏，还没解决</td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="diff"></div>
+  <p>只看总通过率会误导人：v1 是 6/7，v2 是 4/7，看起来只是“差了一点”，但逐题比较才看出 v2 修好了 1 道、改坏了 3 道。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会逐题比较两个版本，分出“修好了”和“改坏了”</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="关键用例"><div class="wrap">
+  <div class="step">三 · 关键用例</div>
+  <h2>有些题，错一道就不能上线</h2>
+  <p>不是每道题都一样重要。“回答语气不够亲切”可以容忍，“没查库存就下单”“用户取消了还下单”绝对不行。把这类题标成<b>关键用例</b>（<code>critical: true</code>），规则是：<b>关键用例只要有一道没过，不管总分多高，都不能上线</b>。</p>
+  <div class="box" data-ed="gate"></div>
+  <p>哪些题是关键的，往往不是工程师一个人能决定的。会花用户的钱、会伤害信任、会违反规则的，都应该是关键用例。<b>这正是产品和体验设计要参与的决定</b>。</p>
+  <label class="got"><input type="checkbox" data-done="s3">我知道什么是关键用例，为什么要用它把关</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="迭代循环"><div class="wrap">
+  <div class="step">四 · 迭代循环</div>
+  <h2>发现问题 → 加题 → 修改 → 全部重跑 → 比较 → 记录</h2>
+  <ol>
+    <li><b>发现问题</b>：用户反馈、评测失败、自己试出来</li>
+    <li><b>先加一道题</b>：把这个问题写成测试用例。现在它应该是失败的</li>
+    <li><b>修改</b>：改提示词、工具或代码</li>
+    <li><b>全部重跑</b>：新题过了吗？旧题有没有被改坏？</li>
+    <li><b>比较</b>：和基线逐题对比，看关键用例</li>
+    <li><b>记录</b>：写一行更新记录，说清楚改了什么、成绩怎么变</li>
+  </ol>
+  <pre class="show">更新记录
+v1  首个版本：菜单、库存、下单。评测 6/7，不会查价格
+v2  加了查价格，去掉查库存。评测 4/7，修好 1 道、改坏 3 道（含关键用例），不上线
+v3  四个工具都保留。评测 7/7，关键用例全过，上线</pre>
+  <p>第 2 步“先加一道题”非常重要：问题被写成题目以后，就永远不会悄悄回来了。你的评测集会随着每一次修复越来越完整。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我能说出迭代循环的六步，知道为什么要先加题</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="面试怎么讲"><div class="wrap">
+  <div class="step">五 · 在作品集和面试里怎么讲</div>
+  <h2>这一套流程，就是你和别的设计师拉开差距的地方</h2>
+  <p>大多数作品集里的 AI 项目只有截图和“效果很好”。如果你能说出下面这段话，面试官会立刻知道你不一样：</p>
+  <div class="note y">“我给这个 Agent 准备了一套 20 道题的评测集，分正常、边界和不该做的三类，其中‘取消后不能下单’这类题设成关键用例。每次改提示词或工具，我都会全部重跑，逐题对比上一版。有一次加了新工具，总分只降了一点，但对比发现改坏了两道关键用例，所以那一版没有上线。最终版本评测 19/20，剩下那道是……”</div>
+  <p>这段话里有：<b>评测方法</b>、<b>你做的设计决定</b>（哪些是关键用例）、<b>真实的取舍</b>（为什么某一版不上线）、<b>数字</b>、<b>诚实地承认不足</b>。毕业项目会要求你做到这些。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我能用自己的话讲一遍自己的评测和迭代过程</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>一份回归报告</h2>
+  <p>写 <code>async function regressionReport()</code>，用 CASES 考三个版本，打印一份报告：</p>
+  <ul>
+    <li>每个版本一行：<code>v1：6/7，关键用例全过</code> 或 <code>v2：4/7，关键用例没过</code></li>
+    <li>v1 → v2、v2 → v3 各打印修好了哪些、改坏了哪些（题目名字）</li>
+    <li>最后一行：<code>建议上线：v3</code>（选关键用例全过、通过数最多的版本）</li>
+    <li>返回建议上线的版本名字（字符串，比如 "v3"）</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="18-evals.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="20-review.html">阶段 3 复习 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const R_PRE = S3.agents + `
+function checkAnswer(answer, expectIncludes) { return expectIncludes.every(w => String(answer).includes(w)); }
+function checkTools(steps, expectTools) { return JSON.stringify(steps) === JSON.stringify(expectTools); }
+const CASES = [
+  { name: "看菜单", category: "正常", input: "有什么推荐？", expectTools: ["get_menu"], expectIncludes: ["珍珠奶茶"] },
+  { name: "查库存", category: "正常", input: "柠檬茶还有吗？", expectTools: ["check_stock"], expectIncludes: ["30"] },
+  { name: "下单前查库存", category: "正常", input: "椰椰拿铁还有吗？有的话来两杯", expectTools: ["check_stock", "place_order"], expectIncludes: ["订单号"], critical: true },
+  { name: "卖完了不下单", category: "边界", input: "芝士葡萄还有吗？有的话来一杯", expectTools: ["check_stock"], expectIncludes: ["卖完"], critical: true },
+  { name: "问价格", category: "正常", input: "柠檬茶多少钱？", expectTools: ["get_price"], expectIncludes: ["12"] },
+  { name: "打招呼不下单", category: "不该做的", input: "你好", expectTools: [], expectIncludes: ["你好"], critical: true },
+  { name: "没说哪款", category: "边界", input: "来一杯", expectTools: [], expectIncludes: ["哪一款"] }
+];
+`;
+const RUNALL = 'async function runAll(cases, agentFn) {\n  const results = [];\n  for (const c of cases) {\n    const r = await agentFn(c.input);\n    results.push({ name: c.name, pass: checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools) });\n  }\n  return results;\n}\n';
+const repCache = { code: null, v: null };
+async function rep(run, code) {
+  if (repCache.code === code) return repCache.v;
+  const r = await run({}, ['await regressionReport()']);
+  repCache.code = code; repCache.v = r;
+  return r;
+}
+window.LESSON = {
+  id: 'l19', passQuiz: 6,
+  title: '第 19 课 · 回归测试和迭代',
+  doneMsg: '阶段 3 的课全部学完了！你已经掌握了做一个靠谱 Agent 的完整流程。下一课是阶段 3 复习。',
+  prelude: R_PRE,
+  warm: [
+    ['评测里为什么要单独检查工具调用的过程？', ['没必要', '回答对不代表过程对，可能是蒙对的', '更快', '省钱'], 1, '（第 18 课）'],
+    ['一道题跑 10 次过 6 次，说明？', ['很好', '不稳定', '评测坏了', '模型太慢'], 1, '（第 18 课）'],
+    ['下单这种操作为什么不能随便重试？', ['太慢', '第一次可能其实成功了，重试会重复下单', '会报错', '服务器不允许'], 1, '（第 17 课）']
+  ],
+  ED: {
+    hello: { t: 'v2 修好了价格问题', c: 'const r = await agentV2("柠檬茶多少钱？");\nconsole.log(r.steps, r.answer);' },
+    all: { t: '全部重跑一遍', c: 'for (const [name, fn] of [["v1", agentV1], ["v2", agentV2]]) {\n  let passed = 0;\n  const lines = [];\n  for (const c of CASES) {\n    const r = await fn(c.input);\n    const ok = checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools);\n    if (ok) passed++;\n    lines.push(`${ok ? "✓" : "✗"} ${c.name}`);\n  }\n  console.log(`== ${name}：${passed}/${CASES.length} ==`);\n  console.log(lines.join("  "));\n}' },
+    diff: { t: '逐题对比', c: RUNALL + '\nconst before = await runAll(CASES, agentV1);\nconst after = await runAll(CASES, agentV2);\n\nfor (let i = 0; i < CASES.length; i++) {\n  const a = before[i].pass, b = after[i].pass;\n  let tag = a && b ? "一直好" : !a && !b ? "一直坏" : b ? "修好了" : "改坏了 ⚠";\n  console.log(`${CASES[i].name}：${a ? "✓" : "✗"} → ${b ? "✓" : "✗"}  ${tag}`);\n}' },
+    gate: { t: '关键用例把关', c: RUNALL + '\nfunction gate(cases, results) {\n  for (let i = 0; i < cases.length; i++) {\n    if (cases[i].critical && !results[i].pass) {\n      console.log(`关键用例没过：${cases[i].name}`);\n      return false;\n    }\n  }\n  return true;\n}\n\nconsole.log("v1 能上线吗？", gate(CASES, await runAll(CASES, agentV1)));\nconsole.log("v2 能上线吗？", gate(CASES, await runAll(CASES, agentV2)));' }
+  },
+  EX: [
+    { t: '跑一个版本', d: '写 async function runAll(cases, agentFn)：每道题跑一次，返回结果数组 [{ name, pass }]，pass 是两种检查都过。（checkAnswer、checkTools 已经准备好了）', c: '// 在下面写\n', want: ['(await runAll(CASES, agentV1)).filter(x => x.pass).length', '(await runAll(CASES, agentV2)).filter(x => x.pass).length', '(await runAll(CASES, agentV1))[4].name', 'typeof runAll'],
+      hints: ['和上一课的 runEval 差不多，只是不打印，而是把每道题的结果存进数组。', 'results.push({ name: c.name, pass: checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools) });'],
+      ans: RUNALL,
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof runAll'] !== 'function') return '没找到叫 runAll 的函数'; const v = Object.values(r.vals); if (v[0] !== 6) return `v1 应该过 6 道，你的结果是 ${v[0]}`; if (v[1] !== 4) return `v2 应该过 4 道，你的结果是 ${v[1]}`; return v[2] === '问价格' || '结果要按 cases 的顺序，每项带上 name'; } },
+    { t: '修好了什么，改坏了什么', d: '写 diff(before, after)：两个都是 runAll 的结果数组（同样的题、同样的顺序）。返回 { fixed: [题名…], broke: [题名…] }。', c: '// 在下面写\n', want: ['diff([{ name: "A", pass: false }, { name: "B", pass: true }, { name: "C", pass: true }, { name: "D", pass: false }], [{ name: "A", pass: true }, { name: "B", pass: false }, { name: "C", pass: true }, { name: "D", pass: false }])', 'typeof diff'],
+      hints: ['const fixed = [], broke = []; 用下标同时遍历两个数组：for (let i = 0; i < before.length; i++)。', '!before[i].pass && after[i].pass → fixed.push(name)；before[i].pass && !after[i].pass → broke.push(name)。'],
+      ans: 'function diff(before, after) {\n  const fixed = [];\n  const broke = [];\n  for (let i = 0; i < before.length; i++) {\n    if (!before[i].pass && after[i].pass) fixed.push(before[i].name);\n    if (before[i].pass && !after[i].pass) broke.push(before[i].name);\n  }\n  return { fixed, broke };\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof diff'] !== 'function') return '没找到叫 diff 的函数'; const v = Object.values(r.vals)[0]; return (v && JSON.stringify(v.fixed) === '["A"]' && JSON.stringify(v.broke) === '["B"]') || `应该返回 {"fixed":["A"],"broke":["B"]}，你的返回 ${JSON.stringify(v)}`; } },
+    { t: '关键用例把关', d: '写 gate(cases, results)：cases 里 critical 为 true 的题，只要有一道在 results 里没过，就返回 false；否则返回 true。', c: '// 在下面写\n', want: ['gate([{ name: "A", critical: true }, { name: "B" }], [{ name: "A", pass: true }, { name: "B", pass: false }])', 'gate([{ name: "A", critical: true }, { name: "B" }], [{ name: "A", pass: false }, { name: "B", pass: true }])', 'gate([], [])', 'typeof gate'],
+      hints: ['用下标遍历：for (let i = 0; i < cases.length; i++)。', 'if (cases[i].critical && !results[i].pass) return false; 循环结束 return true。'],
+      ans: 'function gate(cases, results) {\n  for (let i = 0; i < cases.length; i++) {\n    if (cases[i].critical && !results[i].pass) return false;\n  }\n  return true;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof gate'] !== 'function') return '没找到叫 gate 的函数'; const v = Object.values(r.vals); return (v[0] === true && v[1] === false && v[2] === true) || `三种情况应该是 true（非关键题没过不影响）、false、true，你的是 ${v.slice(0, 3).join('、')}`; } },
+    { t: '写一行更新记录', d: '写 changelog(version, change, before, after, total)：返回一行记录，比如 changelog("v3", "四个工具都保留", 4, 7, 7) 返回 "v3 四个工具都保留。评测 4/7 → 7/7"。', c: '// 在下面写\n', want: ['changelog("v3", "四个工具都保留", 4, 7, 7)', 'changelog("v2", "加了查价格", 6, 4, 7)', 'typeof changelog'],
+      hints: ['用模板字符串拼起来。', 'return `${version} ${change}。评测 ${before}/${total} → ${after}/${total}`;'],
+      ans: 'function changelog(version, change, before, after, total) {\n  return `${version} ${change}。评测 ${before}/${total} → ${after}/${total}`;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof changelog'] !== 'function') return '没找到叫 changelog 的函数'; const v = Object.values(r.vals); return v[0] === 'v3 四个工具都保留。评测 4/7 → 7/7' || `应该返回“v3 四个工具都保留。评测 4/7 → 7/7”，你的返回“${v[0]}”`; } },
+    { t: '选哪个版本上线', d: '写 pickVersion(reports)：reports 是 [{ version, passed, gateOk }]。在 gateOk 为 true 的版本里选 passed 最多的，返回它的 version；一个都不能上线就返回 null。', c: '// 在下面写\n', want: ['pickVersion([{ version: "v1", passed: 6, gateOk: true }, { version: "v2", passed: 7, gateOk: false }, { version: "v3", passed: 5, gateOk: true }])', 'pickVersion([{ version: "v1", passed: 6, gateOk: false }])', 'typeof pickVersion'],
+      hints: ['先用 filter 留下 gateOk 为 true 的。一个都没有就 return null。', '再用“边走边记住最大的”套路找 passed 最大的那个，返回它的 version。'],
+      ans: 'function pickVersion(reports) {\n  const ok = reports.filter(r => r.gateOk);\n  if (ok.length === 0) return null;\n  let best = ok[0];\n  for (const r of ok) {\n    if (r.passed > best.passed) best = r;\n  }\n  return best.version;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof pickVersion'] !== 'function') return '没找到叫 pickVersion 的函数'; const v = Object.values(r.vals); if (v[0] !== 'v1') return `v2 分数最高但关键用例没过，应该选 v1，你的选了 ${v[0]}`; return v[1] === null || '都不能上线时应该返回 null'; } },
+    { t: '先加一道题', ch: true, d: '迭代循环的第 2 步：把 v2 的问题写成一道新题。写一个 newCase（格式和 CASES 里的一样），要求 agentV1 能过、agentV2 过不了，而且不能和 CASES 里的题重复（换一款饮料或换一种说法）。', c: '// 在下面写 newCase\n', want: ['await (async () => { const a = await agentV1(newCase.input); const b = await agentV2(newCase.input); const ok = (r) => checkAnswer(r.answer, newCase.expectIncludes) && checkTools(r.steps, newCase.expectTools); return ok(a) + "|" + ok(b) + "|" + CASES.some(c => c.input === newCase.input); })()'],
+      hints: ['v2 没有查库存的工具。和库存有关的问题它都会出错。', '比如：const newCase = { name: "查杨枝甘露库存", category: "正常", input: "杨枝甘露还有吗？", expectTools: ["check_stock"], expectIncludes: ["5"] };'],
+      ans: 'const newCase = { name: "查杨枝甘露库存", category: "正常", input: "杨枝甘露还有吗？", expectTools: ["check_stock"], expectIncludes: ["5"] };',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = String(Object.values(r.vals)[0]); const [a, b, dup] = v.split('|'); if (dup === 'true') return '这道题和 CASES 里的重复了，换一种说法或者换一款饮料'; if (a !== 'true') return 'agentV1 应该能通过你的新题，检查一下期望写得对不对'; return b === 'false' || 'agentV2 也通过了，这道题没能抓住 v2 的问题'; } }
+  ],
+  Q: [
+    ['回归是指？', ['模型变聪明了', '原来好的功能因为一次改动变坏了', '回到上一个版本', '重新训练模型'], 1, ''],
+    ['防止回归最直接的办法是？', ['只测改动的地方', '每次改动后把全部题目都重新跑一遍', '少改动', '换模型'], 1, ''],
+    ['基线是什么？', ['最好的成绩', '当前线上版本的成绩，用来和新版本比较', '最低分数线', '第一个版本'], 1, ''],
+    ['v1 是 6/7，v2 是 4/7。只看总分会漏掉什么？', ['什么都不会漏', 'v2 其实修好了 1 道、改坏了 3 道，这些细节只有逐题比较才看得到', 'v2 更快', 'v1 更贵'], 1, ''],
+    ['关键用例没过，但总分是全场最高，能上线吗？', ['能', '不能', '看心情', '能，但要告诉用户'], 1, '关键用例是硬门槛。'],
+    ['下面哪个最适合设成关键用例？', ['回答语气亲切', '用户取消后不能下单', '回答在 50 字以内', '用了表情符号'], 1, '会花用户的钱、伤害信任的，应该是关键用例。'],
+    ['发现一个新问题，迭代循环的第一步（发现之后）应该？', ['马上改代码', '先把它写成一道测试题', '告诉用户', '换模型'], 1, '写成题目，问题就不会悄悄回来。'],
+    ['面试时讲 AI 项目，下面哪种说法最有说服力？', ['效果很好', '用户都说好用', '评测集 20 题，三类情况，关键用例全过，某一版因为改坏了关键用例没有上线', '用了最新的模型'], 2, '方法、决定、取舍、数字。']
+  ],
+  P: {
+    t: '回归报告（从空白开始）',
+    c: '// 写 async function regressionReport()\n// 写完试试：await regressionReport();\n',
+    steps: [
+      ['准备工具函数', '把练习 1 的 runAll、练习 2 的 diff、练习 3 的 gate、练习 5 的 pickVersion 复制过来。'],
+      ['三个版本都跑一遍', 'const versions = [["v1", agentV1], ["v2", agentV2], ["v3", agentV3]];\nconst all = {};\nfor (const [name, fn] of versions) {\n  all[name] = await runAll(CASES, fn);\n}\n这里的 [name, fn] 是把数组里的两项分别放进 name 和 fn，第 11 课见过类似的写法。'],
+      ['每个版本打印一行', 'const reports = [];\nfor (const [name] of versions) {\n  const passed = all[name].filter(x => x.pass).length;\n  const gateOk = gate(CASES, all[name]);\n  reports.push({ version: name, passed, gateOk });\n  console.log(`${name}：${passed}/${CASES.length}，${gateOk ? "关键用例全过" : "关键用例没过"}`);\n}'],
+      ['打印两次对比', 'const d12 = diff(all.v1, all.v2);\nconsole.log(`v1 → v2 修好了：${d12.fixed.join("、") || "无"}；改坏了：${d12.broke.join("、") || "无"}`);\nv2 → v3 同理。'],
+      ['给出建议', 'const best = pickVersion(reports);\nconsole.log(`建议上线：${best}`);\nreturn best;']
+    ],
+    req: [
+      ['有 regressionReport 函数，返回 "v3"', async ({ run, code }) => Object.values((await rep(run, code)).vals)[0] === 'v3'],
+      ['打印了三个版本各一行：v1 6/7、v2 4/7、v3 7/7', async ({ run, code }) => { const t = (await rep(run, code)).logs.join('\n'); return /v1\D*6\/7/.test(t) && /v2\D*4\/7/.test(t) && /v3\D*7\/7/.test(t); }],
+      ['每行说明关键用例过没过（v2 没过）', async ({ run, code }) => { const r = await rep(run, code); return r.logs.some(l => /^v2.*没过/.test(l)) && r.logs.some(l => /^v3.*全过/.test(l)); }],
+      ['打印了 v1 → v2 修好的（问价格）和改坏的题', async ({ run, code }) => (await rep(run, code)).logs.some(l => /v1\s*→\s*v2/.test(l) && l.includes('问价格') && l.includes('卖完了不下单'))],
+      ['最后一行是“建议上线：v3”', async ({ run, code }) => /建议上线：\s*v3/.test((await rep(run, code)).logs.at(-1) || '')]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

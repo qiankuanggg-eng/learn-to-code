@@ -68,7 +68,7 @@ const mkRes = (h, url) => {
   };
 };
 async function courseFetch(url, o = {}) {
-  await new Promise(r => setTimeout(r, 120));
+  await new Promise(r => setTimeout(r, 50));
   const srv = window.MOCK_SERVER;
   const h = srv ? await srv(String(url), o || {}) : null;
   if (h) return mkRes(h, String(url));
