@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 阶段 1 复习</title>
+<meta name="claude:search" content="零基础 JavaScript 阶段 1 复习课：把变量、条件、循环、函数、数组和对象、调试、异步混在一起练习。知识地图、综合练习、混合测验和综合小作品“奶茶店日结报表”。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 编程基础 · 复习课 · 建议用时：一天（约 6 小时）</div>
+  <h1>阶段 1 复习：把七课串起来</h1>
+  <p>前面每一课只练一样东西。真实的程序是把它们混在一起用的：一个函数里有循环，循环里有判断，判断的是数组里的对象，数据还要等一会儿才拿到。今天不学新东西，只练“组合”。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>先查漏，再综合</h2>
+  <div class="day">
+    <div><b>1 小时</b>对着知识地图自查，不熟的回去重看；过一遍<a href="../review/wrongbook.html">错题本</a></div>
+    <div><b>2.5 小时</b>6 道综合练习，每道都用到两课以上的内容</div>
+    <div><b>2 小时</b>综合小作品：奶茶店日结报表</div>
+    <div><b>0.5 小时</b>10 道混合测验</div>
+  </div>
+  <div class="note">手边开着<a href="cheatsheet.html">阶段 1 速查卡</a>，忘了语法随时查。查语法不丢人，工作里的程序员也天天查。</div>
+</div></section>
+
+<section class="band" id="map" data-nav="知识地图"><div class="wrap">
+  <div class="step">一 · 知识地图</div>
+  <h2>七课学了什么，你能做到吗</h2>
+  <p>每一行读一遍，问自己：“我能不看资料，写出一个例子吗？”不能的，点链接回去重看那一课。</p>
+  <div class="tw"><table class="t"><thead><tr><th>课</th><th>核心</th><th>我能做到</th></tr></thead><tbody>
+    <tr><td><a href="01-variables.html">1 变量</a></td><td>let / const、数字 / 字符串 / 布尔、模板字符串</td><td>说出 = 的意思；解释为什么 "5" + 3 是 "53"</td></tr>
+    <tr><td><a href="02-conditions.html">2 条件判断</a></td><td>比较、if / else if / else、&amp;&amp; || !</td><td>分清 = 和 ===；解释为什么 else if 的顺序重要</td></tr>
+    <tr><td><a href="03-loops.html">3 循环</a></td><td>for、while、累加、break / continue</td><td>写出“1 加到 n”；检查第一圈和最后一圈</td></tr>
+    <tr><td><a href="04-functions.html">4 函数</a></td><td>参数、return、箭头函数、作用域</td><td>说清 return 和 console.log 的区别</td></tr>
+    <tr><td><a href="05-arrays-objects.html">5 数组和对象</a></td><td>下标、遍历、对象属性、对象数组、map / filter / find</td><td>遍历购物车算总价；读懂 filter</td></tr>
+    <tr><td><a href="06-debugging.html">6 调试</a></td><td>三种报错、打印中间值、缩小范围、问对问题</td><td>拿到一个结果不对的程序，知道第一步做什么</td></tr>
+    <tr><td><a href="07-async.html">7 异步</a></td><td>Promise、async / await、try / catch、Promise.all</td><td>等一个慢的结果；接住失败；同时做几件事</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="map">七行我都过了一遍，不熟的已经回去看过</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="综合练习"><div class="wrap">
+  <div class="step">二 · 综合练习</div>
+  <h2>6 道题，每道都要组合两课以上</h2>
+  <p>题目后面的括号写着用到了哪几课。卡住时先想想“这一步属于哪一课的内容”，再看提示。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="混合测验"><div class="wrap">
+  <div class="step">三 · 混合测验</div>
+  <h2>10 道题，对 8 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 10</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="综合小作品"><div class="wrap">
+  <div class="step">四 · 综合小作品</div>
+  <h2>奶茶店日结报表</h2>
+  <p>每天打烊时，店长想看一份报表。订单数据要从“后台”加载，所以要等一下。写一个 <code>async function dailyReport()</code>：</p>
+  <ul>
+    <li>用 <code>await loadOrders()</code> 拿到今天的订单。它返回一个对象数组，每个订单是 <code>{ drink, price, count, member }</code></li>
+    <li>算出：总营业额、一共卖了几杯、会员订单有几笔</li>
+    <li>打印一份好看的报表，并 <b>return</b> 一个对象：<code>{ revenue, cups, memberOrders }</code></li>
+  </ul>
+  <p>这一个作品就用到了全部 7 课。检查时会换一份不同的订单数据测试。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="cheatsheet.html">阶段 1 速查卡</a><a href="../index.html">课程目录</a><a class="go" href="../stage2/09-json.html">进入阶段 2：JSON →</a></div>
+</div></section>
+
+<script>
+const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
+window.LESSON = {
+  id: 'r1', passQuiz: 8,
+  title: '阶段 1 复习',
+  doneMsg: '阶段 1 正式毕业！你已经能写出几十行、有逻辑、会等待、能处理失败的程序了。接下来进入阶段 2：让程序连上网络。',
+  prelude: 'const wait = (ms) => new Promise(r => setTimeout(r, ms));\nlet __orders = [\n  { drink: "珍珠奶茶", price: 15, count: 2, member: true },\n  { drink: "杨枝甘露", price: 18, count: 1, member: false },\n  { drink: "柠檬茶", price: 12, count: 3, member: true },\n  { drink: "珍珠奶茶", price: 15, count: 1, member: false }\n];\nconst loadOrders = async () => { await wait(300); return JSON.parse(JSON.stringify(__orders)); };\nconst loadScores = async () => { await wait(300); return [80, 92, 75, 68, 95]; };\n',
+  ED: {
+    hello: { t: '七课合在一起', c: '// 函数（第 4 课）+ 异步（第 7 课）\nasync function bestDrink() {\n  const orders = await loadOrders();      // 等数据\n  let best = orders[0];                   // 数组（第 5 课）\n  for (const o of orders) {               // 循环（第 3 课）\n    if (o.count > best.count) {           // 判断（第 2 课）\n      best = o;                           // 变量（第 1 课）\n    }\n  }\n  return best.drink;\n}\n\nconsole.log(`卖得最多的一笔：${await bestDrink()}`);' }
+  },
+  EX: [
+    { t: '会员价', d: '写函数 memberPrice(price, isMember)：会员返回 9 折价，不是会员原价返回。（第 2、4 课）', c: '// 在下面写\n', want: ['memberPrice(20, true)', 'memberPrice(20, false)', 'memberPrice(15, true)', 'typeof memberPrice'],
+      hints: ['函数里放一个 if，两条路都要 return。', 'if (isMember) { return price * 0.9; } return price;'],
+      ans: 'function memberPrice(price, isMember) {\n  if (isMember) {\n    return price * 0.9;\n  }\n  return price;\n}',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.vals['typeof memberPrice'] !== 'function' ? '没找到叫 memberPrice 的函数' : (near(r.vals['memberPrice(20, true)'], 18) && r.vals['memberPrice(20, false)'] === 20 && near(r.vals['memberPrice(15, true)'], 13.5)) || `memberPrice(20, true) 应该返回 18，你的返回了 ${r.vals['memberPrice(20, true)']}；memberPrice(20, false) 应该返回 20，你的返回了 ${r.vals['memberPrice(20, false)']}` },
+    { t: '数双数', d: '写函数 countEven(nums)：返回数组里双数的个数。（第 1、2、3、5 课）', c: '// 在下面写\n', want: ['countEven([1, 2, 3, 4, 6])', 'countEven([1, 3, 5])', 'countEven([])', 'typeof countEven'],
+      hints: ['累加套路：let count = 0，遍历数组，遇到双数 count++。', '判断双数：n % 2 === 0。最后 return count。'],
+      ans: 'function countEven(nums) {\n  let count = 0;\n  for (const n of nums) {\n    if (n % 2 === 0) {\n      count++;\n    }\n  }\n  return count;\n}',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.vals['typeof countEven'] !== 'function' ? '没找到叫 countEven 的函数' : (r.vals['countEven([1, 2, 3, 4, 6])'] === 3 && r.vals['countEven([1, 3, 5])'] === 0 && r.vals['countEven([])'] === 0) || `[1, 2, 3, 4, 6] 应该返回 3，你的返回了 ${r.vals['countEven([1, 2, 3, 4, 6])']}` },
+    { t: '修 bug：总分', d: '分数是从表单收上来的，都是字符串。totalScore 应该返回总分，现在结果很奇怪。有 2 个 bug。（第 1、3、6 课）', c: 'function totalScore(scores) {\n  let sum = 0;\n  for (let i = 0; i <= scores.length; i++) {\n    sum = sum + scores[i];\n  }\n  return sum;\n}\n\nconsole.log(totalScore(["80", "90", "70"]));   // 期望 240', want: ['totalScore(["80", "90", "70"])', 'totalScore(["10"])'],
+      hints: ['先运行，用调试课的方法在循环里打印 i 和 sum。看看结果为什么是一长串文字，以及最后一圈拿到了什么。', '两个 bug：<= 要改成 <（多跑了一圈）；scores[i] 是字符串，要用 Number(scores[i]) 转成数字再加。'],
+      ans: 'function totalScore(scores) {\n  let sum = 0;\n  for (let i = 0; i < scores.length; i++) {\n    sum = sum + Number(scores[i]);\n  }\n  return sum;\n}\n\nconsole.log(totalScore(["80", "90", "70"]));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : (r.vals['totalScore(["80", "90", "70"])'] === 240 && r.vals['totalScore(["10"])'] === 10) || `应该返回 240，你的返回了 ${JSON.stringify(r.vals['totalScore(["80", "90", "70"])'])}` },
+    { t: '查成绩', d: '写函数 findScore(students, name)：students 是 [{ name, score }] 数组。找到就返回分数，找不到返回字符串“查无此人”。（第 2、4、5 课）', c: '// 在下面写\n', want: ['findScore([{ name: "小明", score: 88 }, { name: "小红", score: 95 }], "小红")', 'findScore([{ name: "小明", score: 88 }], "小刚")', 'typeof findScore'],
+      hints: ['可以用 for...of 遍历，名字相同就 return 分数；循环结束都没找到，再 return "查无此人"。', '也可以用 find：const s = students.find(st => st.name === name); 然后 if (s) 返回 s.score，否则返回“查无此人”。'],
+      ans: 'function findScore(students, name) {\n  for (const s of students) {\n    if (s.name === name) {\n      return s.score;\n    }\n  }\n  return "查无此人";\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof findScore'] !== 'function') return '没找到叫 findScore 的函数'; const v = Object.values(r.vals); return (v[0] === 95 && v[1] === '查无此人') || `找“小红”应该返回 95，你的返回了 ${JSON.stringify(v[0])}；找不到应该返回“查无此人”，你的返回了 ${JSON.stringify(v[1])}`; } },
+    { t: '等数据再算', d: '用 await loadScores() 拿到一组分数（要等一会儿），然后打印平均分。只打印一个数字。（第 3、5、7 课）', c: '// 在下面写\n',
+      hints: ['const scores = await loadScores(); 然后就是普通的求平均。', '遍历求 sum，最后 console.log(sum / scores.length); 平均分应该是 82。'],
+      ans: 'const scores = await loadScores();\nlet sum = 0;\nfor (const s of scores) {\n  sum = sum + s;\n}\nconsole.log(sum / scores.length);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.length === 1 && r.logs[0] === '82' || `应该只打印 82，你打印了：${r.logs.join(' / ') || '（什么都没有）'}${r.logs.some(l => l.includes('Promise')) ? '（打印出了 Promise，是不是忘了 await？）' : ''}` },
+    { t: '每种卖了几杯', ch: true, d: '写函数 countByDrink(names)：names 是饮料名字的数组，返回一个对象，记录每种出现了几次，比如 ["奶茶", "果茶", "奶茶"] 返回 { 奶茶: 2, 果茶: 1 }。这题要用到一个新写法：用变量当属性名，写成 obj[name]（看提示 1）。', c: '// 在下面写\n', want: ['countByDrink(["奶茶", "果茶", "奶茶"])', 'countByDrink([])', 'typeof countByDrink'],
+      hints: ['新写法：obj.name 只能取名字叫 “name” 的属性；想用变量里装的名字，要写 obj[name]。比如 const n = "奶茶"; obj[n] 就是 obj.奶茶。', '先 const result = {};。遍历 names：如果 result[name] 还没有（undefined），就设成 1；否则加 1。最后 return result。'],
+      ans: 'function countByDrink(names) {\n  const result = {};\n  for (const name of names) {\n    if (result[name] === undefined) {\n      result[name] = 1;\n    } else {\n      result[name] = result[name] + 1;\n    }\n  }\n  return result;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof countByDrink'] !== 'function') return '没找到叫 countByDrink 的函数'; const a = r.vals['countByDrink(["奶茶", "果茶", "奶茶"])'], b = r.vals['countByDrink([])']; return (a && a['奶茶'] === 2 && a['果茶'] === 1 && Object.keys(a).length === 2 && b && Object.keys(b).length === 0) || `["奶茶", "果茶", "奶茶"] 应该返回 {"奶茶":2,"果茶":1}，你的返回了 ${JSON.stringify(a)}`; } }
+  ],
+  Q: [
+    ['const 和 let 的区别是？', ['const 更快', 'const 创建后不能重新赋值，let 可以', 'let 只能放数字', '没区别'], 1, '默认用 const，确定要改的才用 let。（第 1 课）'],
+    ['console.log(typeof (3 > 2)) 打印什么？', ['number', 'boolean', 'true', 'string'], 1, '3 > 2 的结果是 true，true 的类型是 boolean。（第 1、2 课）'],
+    ['for (let i = 0; i < arr.length; i++) 里，为什么用 < 而不是 <=？', ['习惯而已', '最后一个下标是 length - 1，用 <= 会多一圈越界', '<= 会报错', '< 更快'], 1, '下标从 0 开始。（第 3、5 课）'],
+    ['function f() { return; console.log("hi"); } 调用 f() 会打印 hi 吗？', ['会', '不会，return 后面的代码不执行', '会打印两次', '报错'], 1, '执行到 return 函数就结束。（第 4 课）'],
+    ['const nums = [3, 8, 1]; nums.map(n => n + 1) 的结果是？', ['[4, 9, 2]', '13', '[3, 8, 1]', '[1, 3, 8]'], 0, 'map 把每一个都变一下，长度不变。（第 5 课）'],
+    ['const s = { name: "小明" }; console.log(s.age); 打印什么？', ['0', 'undefined', '报错', 'null'], 1, '取不存在的属性得到 undefined。（第 5 课）'],
+    ['看到 ReferenceError: totl is not defined，第一反应是？', ['重装浏览器', '检查 totl 是不是拼错了', '加分号', '改用 let'], 1, '用了不存在的名字，多半是拼写。（第 6 课）'],
+    ['const x = loadScores(); console.log(x); 打印出 Promise，为什么？', ['loadScores 坏了', '忘了 await', '应该用 let', '数组太长'], 1, '没有 await，拿到的是取餐号而不是结果。（第 7 课）'],
+    ['三个各要 1 秒的请求，想最快拿到全部结果，用？', ['三个 await 依次写', 'Promise.all', 'setTimeout', 'for 循环里 await'], 1, 'Promise.all 同时开始，大约 1 秒。（第 7 课）'],
+    ['把代码拆成小函数，最大的好处是？', ['程序变短', '每个函数只管一件事，好读、好测、好改，还能复用', '跑得更快', '不会有 bug'], 1, '这也是后面 Agent 工具的样子：一个工具就是一个小函数。（第 4 课）']
+  ],
+  P: {
+    t: '日结报表（从空白开始）',
+    c: '// 写 async function dailyReport()\n// 写完在最后调用：await dailyReport();\n',
+    steps: [
+      ['函数的骨架', 'async function dailyReport() {\n  const orders = await loadOrders();\n  // 下面算三个数\n}\n先在里面 console.log(orders); 看看数据长什么样。'],
+      ['准备三个结果盒子', '循环外：\nlet revenue = 0;      // 营业额\nlet cups = 0;         // 杯数\nlet memberOrders = 0; // 会员订单数'],
+      ['遍历订单，每笔更新三个数', 'for (const o of orders) {\n  revenue = revenue + o.price * o.count;\n  cups = cups + o.count;\n  if (o.member) { memberOrders++; }\n}'],
+      ['打印报表', '用模板字符串打印几行，比如：\nconsole.log("===== 今日报表 =====");\nconsole.log(`营业额：${revenue} 元`);\n……'],
+      ['返回结果', 'return { revenue, cups, memberOrders };\n（这是 { revenue: revenue, cups: cups, memberOrders: memberOrders } 的简写，属性名和变量名一样时可以这么写。）\n最后在函数外面调用：await dailyReport();'],
+      ['想更进一步？', '加一行“卖得最多的饮料”：可以用复习练习 6 的 countByDrink 先数每种几杯，再找出最多的那个。这一条不是必须的。']
+    ],
+    req: [
+      ['有 async 函数 dailyReport', async ({ run }) => (await run({}, ['typeof dailyReport'])).vals['typeof dailyReport'] === 'function'],
+      ['今天的数据：营业额 99、杯数 7、会员订单 2', async ({ run }) => { const v = Object.values((await run({}, ['await dailyReport()'])).vals)[0]; return v && v.revenue === 99 && v.cups === 7 && v.memberOrders === 2; }],
+      ['换一份数据也对：营业额 40、杯数 2、会员订单 1', async ({ run }) => { const v = Object.values((await run({}, ['await (async () => { __orders = [{ drink: "椰椰拿铁", price: 20, count: 1, member: true }, { drink: "椰椰拿铁", price: 20, count: 1, member: false }]; return await dailyReport(); })()'])).vals)[0]; return v && v.revenue === 40 && v.cups === 2 && v.memberOrders === 1; }],
+      ['没有订单时不报错：三个数都是 0', async ({ run }) => { const r = await run({}, ['await (async () => { __orders = []; return await dailyReport(); })()']); const v = Object.values(r.vals)[0]; return !r.err && v && v.revenue === 0 && v.cups === 0 && v.memberOrders === 0; }],
+      ['打印了报表（至少 3 行）', async ({ run }) => { const r = await run({}, ['await (async () => { await dailyReport(); return 1; })()']); return !r.err && r.logs.length >= 3; }]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

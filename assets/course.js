@@ -48,8 +48,8 @@ async function run(code, opt = {}) {
   const tail = want.map(v => JSON.stringify(v) + ':await (async()=>{try{return ' + v + '}catch(e){return undefined}})()').join(',');
   const body = (L.prelude || '') + '\n' + guardLoops(sub(code, opt.overrides)) + '\n;return {' + tail + '}';
   try {
-    const fn = new AsyncFunction('console', 'setTimeout', 'clearTimeout', '__g', body);
-    vals = (await fn(con, st, ct, __g)) || {};
+    const fn = new AsyncFunction('console', 'setTimeout', 'clearTimeout', '__g', 'fetch', body);
+    vals = (await fn(con, st, ct, __g, courseFetch)) || {};
   } catch (e) { err = e; }
   const t0 = Date.now();
   while (pending > 0 && Date.now() - t0 < 9000) await new Promise(r => setTimeout(r, 40));
@@ -57,8 +57,29 @@ async function run(code, opt = {}) {
   return { logs, err, vals };
 }
 
+const mkRes = (h, url) => {
+  const text = typeof h.body === 'string' ? h.body : JSON.stringify(h.body);
+  return {
+    ok: h.status >= 200 && h.status < 300, status: h.status, url,
+    statusText: ({ 200: 'OK', 201: 'Created', 400: 'Bad Request', 401: 'Unauthorized', 404: 'Not Found', 405: 'Method Not Allowed', 409: 'Conflict', 500: 'Internal Server Error' })[h.status] || '',
+    headers: { get: k => (h.headers || {})[String(k).toLowerCase()] ?? null },
+    json: async () => JSON.parse(text),
+    text: async () => text
+  };
+};
+async function courseFetch(url, o = {}) {
+  await new Promise(r => setTimeout(r, 120));
+  const srv = window.MOCK_SERVER;
+  const h = srv ? await srv(String(url), o || {}) : null;
+  if (h) return mkRes(h, String(url));
+  try { return await fetch(url, o); } catch (e) { throw new TypeError('Failed to fetch（网络请求失败）：' + url); }
+}
+
 /* ---------- 报错解释 ---------- */
 const HELP = [
+  [/Failed to fetch/, '网络请求没发出去：可能是网址写错了、没联网，或者对方网站不允许网页直接访问（CORS）。本课用到的地址都是课程内置的模拟服务器，检查网址有没有拼错。'],
+  [/is not valid JSON|in JSON|JSON at position|Unexpected end of JSON|Bad control character/, 'JSON 解析失败：要解析的文字不是合法的 JSON。常见原因：用了单引号、属性名没加双引号、最后多了逗号，或者文字里混着别的说明（比如 ```json）。先把它打印出来看看长什么样。'],
+  [/\.json is not a function/, '.json() 是 fetch 返回的 response 才有的方法。检查你是不是对已经解析好的数据又调用了一次 .json()。'],
   [/LOOP_LIMIT/, '循环跑了 20 万次还没停，多半是死循环。检查：循环条件最后会不会变成 false？循环里有没有让计数变量变化（比如 i++）？'],
   [/is not defined/, '用了一个不存在的名字。检查有没有打错（大小写也算），或者是不是忘了先用 let / const / function 创建它。'],
   [/Assignment to constant/, '你想修改一个 const 变量。要么改用 let，要么别去改它。'],
@@ -70,6 +91,7 @@ const HELP = [
   [/Unexpected token|Invalid or unexpected token|missing \) after|Unexpected end of input|Unterminated/, '语法错误：通常是少了引号、括号或大括号没配对，或者用了中文标点（中文引号、括号、分号、逗号都不行）。'],
   [/Unexpected identifier|Unexpected string|Unexpected number/, '语法错误：两个东西挨在一起电脑看不懂。常见原因：少了运算符或逗号、引号没闭合、关键字拼错。'],
   [/Illegal return/, 'return 只能写在函数里面。']
+
 ];
 const CAPS = /\b(Let|Const|If|Else|For|While|Function|Return|Console|Typeof|True|False|Async|Await)\b/;
 function explain(err, code) {
@@ -158,6 +180,29 @@ function drawEx() {
   drawAll();
 }
 
+/* ---------- 错题本（所有课共用） ---------- */
+const WB = 'zero-wrongbook';
+function recordWrong(kind, i, q) {
+  try {
+    const list = JSON.parse(localStorage.getItem(WB) || '[]');
+    const id = L.id + '-' + kind + '-' + i;
+    if (!list.some(x => x.id === id)) list.push({ id, lesson: L.title || L.id, href: location.pathname.split('/').slice(-2).join('/'), q: q[0], opts: q[1], ans: q[2], why: q[3], at: Date.now() });
+    localStorage.setItem(WB, JSON.stringify(list));
+  } catch (e) {}
+}
+
+/* ---------- 热身题 ---------- */
+const W = L.warm || [];
+let warmAns = store.get('warm', {});
+function drawWarm() {
+  if (!$('#warmq')) return;
+  $('#warmq').innerHTML = W.map((q, i) => { const a = warmAns[i]; return `<div class="qq"><div class="t">${i + 1}. ${esc(q[0])}</div>${q[1].map((o, j) => `<button class="opt ${a != null && j === q[2] ? 'right' : ''} ${a === j && j !== q[2] ? 'wrong' : ''}" data-w="${i}" data-o="${j}">${esc(o)}</button>`).join('')}${a != null ? `<div class="why"><b style="color:${a === q[2] ? 'var(--ok)' : 'var(--bad)'}">${a === q[2] ? '没忘，很好。' : '这题忘了，已经放进错题本。'}</b>${esc(q[3])}</div>` : ''}</div>`; }).join('');
+  const n = Object.keys(warmAns).length, c = Object.entries(warmAns).filter(([i, a]) => W[i] && W[i][2] === a).length;
+  $('#warmsum').innerHTML = n < W.length ? `已答 ${n} / ${W.length}` : `热身完成：${c} / ${W.length} 答对。${c < W.length ? '答错的题已经放进<a href="../review/wrongbook.html">错题本</a>，有空回去看看那一课。' : '前面学的都还记得，开始今天的新内容吧。'}`;
+  drawAll();
+}
+if ($('#warmq')) $('#warmq').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; const i = +b.dataset.w; if (warmAns[i] != null) return; warmAns[i] = +b.dataset.o; store.set('warm', warmAns); if (warmAns[i] !== W[i][2]) recordWrong('warm', i, W[i]); drawWarm(); });
+
 /* ---------- 测验 ---------- */
 const Q = L.Q || [];
 let answers = store.get('answers', {});
@@ -169,7 +214,7 @@ function drawQuiz() {
   drawAll();
 }
 if ($('#qs')) {
-  $('#qs').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; const i = +b.dataset.q; if (answers[i] != null) return; answers[i] = +b.dataset.o; store.set('answers', answers); drawQuiz(); });
+  $('#qs').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; const i = +b.dataset.q; if (answers[i] != null) return; answers[i] = +b.dataset.o; store.set('answers', answers); if (answers[i] !== Q[i][2]) recordWrong('quiz', i, Q[i]); drawQuiz(); });
   $('#resetQ').addEventListener('click', () => { answers = {}; store.set('answers', answers); drawQuiz(); });
 }
 
@@ -210,6 +255,7 @@ function drawAll() {
   store.set('complete', complete);
   const st = sec => {
     if (sec.id === 'plan') return true;
+    if (sec.querySelector('#warmq')) return Object.keys(warmAns).length >= W.length;
     if (sec.querySelector('#exs')) return exOk;
     if (sec.querySelector('#qs')) return qOk;
     if (sec.querySelector('#proj')) return pOk;
@@ -222,6 +268,6 @@ function drawAll() {
     $('#donebox').innerHTML = complete ? `<b style="font-size:20px">这一课完成了。</b><br>${esc(L.doneMsg || '休息一下，明天继续下一课。')}` : `<b>完成这一课需要：</b><br>练习（不含挑战题）全部通过 ${exOk ? '✓' : ''}<br>测验答对至少 ${L.passQuiz || Math.ceil(Q.length * 0.75)} 题：现在 ${qScore()} 题 ${qOk ? '✓' : ''}<br>${P ? `小作品所有要求打勾 ${pOk ? '✓' : ''}` : ''}`;
   }
 }
-drawEx(); drawQuiz(); drawAll();
+drawEx(); drawQuiz(); drawWarm(); drawAll();
 window.__course = { run };
 }

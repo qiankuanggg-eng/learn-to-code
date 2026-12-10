@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 错题本</title>
+<meta name="claude:search" content="编程课程的错题本：自动收集各课测验和热身题里答错的题，按课分组，可以重做，做对后移出。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.stat{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.stat div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.grp h3{margin-top:30px}
+.grp h3 a{font-size:14px;font-weight:400;margin-left:8px}
+.mastered{margin-top:10px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ok);color:#fff;font-weight:700;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tools button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tools button.warn{border-color:var(--bad);color:var(--bad)}
+.empty{font-size:18px;padding:30px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 复习</div>
+  <h1>错题本</h1>
+  <p>各课测验和热身题里答错的题，都会自动收集到这里。重做一遍，做对了就可以移出去。错题不是坏事，它告诉你哪里还要再看一遍。</p>
+  <div class="stat"><div><b id="total">0</b>道错题</div><div><b id="lessons">0</b>课有错题</div></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="note y"><b>怎么用：</b>每周挑一天把错题本过一遍。做错的，点题目旁边的课程名回去重看那一节；做对的，点“已掌握”移出。进度只保存在这个浏览器里。</div>
+  <div class="tools"><button id="shuffle">打乱顺序重做</button><button id="reset">重做全部（清空作答）</button><button class="warn" id="clear">清空错题本</button></div>
+  <div id="list"></div>
+</div></section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'zero-wrongbook';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+const save = l => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch (e) {} };
+let list = load(), picked = {}, order = null, clearStep = false;
+function draw() {
+  $('#total').textContent = list.length;
+  const groups = {};
+  const items = order ? order.map(id => list.find(x => x.id === id)).filter(Boolean) : list;
+  for (const x of items) (groups[order ? '打乱顺序' : x.lesson] ||= []).push(x);
+  $('#lessons').textContent = new Set(list.map(x => x.lesson)).size;
+  if (!list.length) { $('#list').innerHTML = '<div class="empty">错题本是空的。答错的题会自动出现在这里。</div>'; return; }
+  $('#list').innerHTML = Object.entries(groups).map(([g, xs]) => `<div class="grp"><h3>${esc(g)}${order ? '' : ` <a href="../${esc(xs[0].href)}">回到这一课</a>`}</h3><div class="qs">${xs.map(x => {
+    const a = picked[x.id];
+    return `<div class="qq"><div class="t">${esc(x.q)}${order ? `<div style="font-size:14px;font-weight:400;color:var(--soft)">来自：${esc(x.lesson)}</div>` : ''}</div>${x.opts.map((o, j) => `<button class="opt ${a != null && j === x.ans ? 'right' : ''} ${a === j && j !== x.ans ? 'wrong' : ''}" data-id="${esc(x.id)}" data-o="${j}">${esc(o)}</button>`).join('')}${a != null ? `<div class="why"><b style="color:${a === x.ans ? 'var(--ok)' : 'var(--bad)'}">${a === x.ans ? '这次对了。' : '还是错了，没关系。'}</b>${esc(x.why)}</div>${a === x.ans ? `<button class="mastered" data-done="${esc(x.id)}">已掌握，移出错题本</button>` : ''}` : ''}</div>`;
+  }).join('')}</div></div>`).join('');
+}
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('.opt');
+  if (b) { if (picked[b.dataset.id] == null) { picked[b.dataset.id] = +b.dataset.o; draw(); } return; }
+  const m = e.target.closest('.mastered');
+  if (m) { list = list.filter(x => x.id !== m.dataset.done); save(list); draw(); }
+});
+$('#shuffle').addEventListener('click', () => { order = list.map(x => x.id).sort(() => Math.random() - 0.5); picked = {}; draw(); });
+$('#reset').addEventListener('click', () => { order = null; picked = {}; draw(); });
+$('#clear').addEventListener('click', e => {
+  if (!clearStep) { clearStep = true; e.target.textContent = '确定要清空吗？再点一次'; setTimeout(() => { clearStep = false; e.target.textContent = '清空错题本'; }, 4000); return; }
+  list = []; save(list); clearStep = false; e.target.textContent = '清空错题本'; draw();
+});
+draw();
+}
+</script>
+</body>
+</html>

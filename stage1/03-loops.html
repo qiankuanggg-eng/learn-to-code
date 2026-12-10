@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的：</b>变量（尤其是 let，循环里的变量会一直变）、比较 &lt; &lt;= &gt;、if、<code>%</code> 取余数。另外会第一次见到 <code>i++</code>，下面会讲。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="for"><div class="wrap">
   <div class="step">一 · for 循环</div>
   <h2>for 循环的三个部分</h2>
@@ -125,6 +133,8 @@
 <script>
 window.LESSON = {
   id: 'l3', passQuiz: 6,
+  title: "第 3 课 · 循环",
+  warm: [["想问“score 是不是 100”，哪个写法对？", ["score = 100", "score === 100", "score => 100", "score := 100"], 1, "一个等号是放进盒子，三个等号是比较。（第 2 课）"], ["score 是 85，打印什么？\nif (score >= 60) {\n  console.log(\"及格\");\n} else if (score >= 80) {\n  console.log(\"良好\");\n}", ["及格", "良好", "及格 良好", "什么都不打印"], 0, "从上往下，遇到第一个成立的就停。这里条件顺序写反了。（第 2 课）"], ["10 % 3 的结果是？", ["3", "1", "3.33", "30"], 1, "% 是取余数：10 除以 3 等于 3 余 1。（第 1 课）"]],
   doneMsg: '你的程序已经会重复做事了。下一课学函数，把写好的代码打包，随时拿来用。',
   ED: {
     hello: { t: '打印 1 到 5', c: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}' },

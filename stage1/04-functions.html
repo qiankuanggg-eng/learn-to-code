@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的：</b>变量、if / else、模板字符串。其实你从第一课就在用函数了：<code>console.log()</code> 和 <code>Number()</code> 都是别人写好的函数。今天学怎么自己写。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="定义和调用"><div class="wrap">
   <div class="step">一 · 定义和调用</div>
   <h2>先写好“菜谱”，需要时再“照着做”</h2>
@@ -137,6 +145,8 @@
 const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
 window.LESSON = {
   id: 'l4', passQuiz: 6,
+  title: "第 4 课 · 函数",
+  warm: [["for (let i = 1; i < 4; i++) { console.log(i); } 打印什么？", ["1 2 3", "1 2 3 4", "0 1 2 3", "1 2"], 0, "i 等于 4 时 4 < 4 不成立，所以到 3 停。（第 3 课）"], ["true || false 的结果是？", ["true", "false", "报错", "undefined"], 0, "|| 只要有一边是 true 就是 true。（第 2 课）"], ["累加用的 let sum = 0 为什么要写在循环外面？", ["写在里面会报错", "写在里面每一圈都会重新变成 0", "写在外面更快", "没区别"], 1, "循环里创建的变量每圈都是新的。（第 3 课）"]],
   doneMsg: '你已经会把代码打包成函数了。下一课学数组和对象，让程序一次处理一堆数据。',
   ED: {
     hello: { t: '算价钱的函数', c: 'function price(cups) {\n  return cups * 15;\n}\n\nconsole.log(price(2));\nconsole.log(price(5));' },

@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的：</b>函数和 return、箭头函数、数组的 map。这一课的编辑器里准备好了几个“会花时间”的模拟函数，比如 <code>wait(毫秒)</code>、<code>orderTea(名字)</code>，用来模拟真实世界里要等待的事。1000 毫秒 = 1 秒。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="为什么要等"><div class="wrap">
   <div class="step">一 · 为什么要异步</div>
   <h2>慢的事放到后台，程序不会傻站着</h2>
@@ -133,6 +141,8 @@
 <script>
 window.LESSON = {
   id: 'l7', passQuiz: 6,
+  title: "第 7 课 · 异步",
+  warm: [["报错 Cannot read properties of undefined (reading 'name') 说明什么？", ["name 拼错了", "你在一个 undefined 上取 .name，问题出在 .name 前面的东西", "name 是关键字", "少了分号"], 1, "往前找那个值是从哪来的，比如下标越界、函数忘了 return。（第 6 课）"], ["程序没报错但结果不对，第一步最好做什么？", ["重写一遍", "加 console.log 看中间值", "直接问 AI 要答案", "换电脑"], 1, "别猜，看。（第 6 课）"], ["函数里循环只跑了一圈就结束，最可能的原因是？", ["循环条件写错", "return 写在了循环里面", "忘了分号", "用了 const"], 1, "执行到 return 函数就结束了。（第 4、6 课）"]],
   doneMsg: '阶段 1 全部完成！你已经掌握了编程的基础，也提前碰到了 Agent 最核心的东西：等待、失败处理、同时做好几件事。下一个阶段：让程序连上网络，和大模型对话。',
   prelude: 'const wait = (ms) => new Promise(r => setTimeout(r, ms));\nconst orderTea = async (name) => { await wait(1000); return `${name}做好了`; };\nconst riskyOrder = async (name) => { await wait(500); if (name === "芝士葡萄") { throw new Error(`${name}卖完了`); } return `${name}做好了`; };\nconst makeDrink = async (name) => { await wait(Math.min(900, 400 + 100 * String(name).length)); if (name === "芝士葡萄") { throw new Error(`${name}卖完了`); } return `${name}做好了`; };\n',
   ED: {

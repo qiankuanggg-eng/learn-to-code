@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的上一课内容：</b>变量（let / const）、数字和字符串、<code>%</code> 取余数、模板字符串。哪个忘了，回第 1 课翻一下再来。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="比较"><div class="wrap">
   <div class="step">一 · 比较</div>
   <h2>比较的结果只有两种：true 或 false</h2>
@@ -136,6 +144,8 @@
 <script>
 window.LESSON = {
   id: 'l2', passQuiz: 6,
+  title: "第 2 课 · 条件判断",
+  warm: [["let a = 5;\na = a + 3;\nconsole.log(a);\n打印什么？", ["5", "8", "a + 3", "报错"], 1, "= 是“把右边放进左边”：先算 5 + 3，再放回 a。（第 1 课）"], ["console.log(\"2\" + 2) 打印什么？", ["4", "22", "\"2\" + 2", "报错"], 1, "有一边是字符串，+ 就变成拼接。（第 1 课）"], ["name 是“小明”，age 是 20，想打印“小明 20 岁”，哪个对？", ["console.log(\"${name} ${age} 岁\")", "console.log(`${name} ${age} 岁`)", "console.log(name age 岁)", "console.log('{name} {age} 岁')"], 1, "${} 只在反引号里才生效。（第 1 课）"]],
   doneMsg: '你的程序已经会做判断了。下一课学循环，让它学会重复做事。',
   ED: {
     hello: { t: '满 40 能用券吗', c: 'const total = 51;\n\nif (total >= 40) {\n  console.log("可以用券，减 5 元");\n} else {\n  console.log(`还差 ${40 - total} 元才能用券`);\n}' },

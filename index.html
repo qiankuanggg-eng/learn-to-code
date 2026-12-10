@@ -48,10 +48,10 @@ code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padd
   <h1>从零学编程，到能做 AI Agent</h1>
   <p>每课一天，约 6 小时。每一课都能在网页里直接写代码、运行、自动判分，不需要先安装任何东西，断网也能学。</p>
   <div class="route">
-    <div><b>阶段 1</b><span>编程基础 · 7 课</span></div>
-    <div><b>阶段 2</b><span>和外部打交道 · 约 4 课</span></div>
-    <div><b>阶段 3</b><span>AI Agent · 约 6 课</span></div>
-    <div><b>阶段 4</b><span>读别人的代码 · 约 3 课</span></div>
+    <div><b>阶段 1</b><span>编程基础 · 7 课 + 复习</span></div>
+    <div><b>阶段 2</b><span>和外部打交道 · 4 课 + 复习</span></div>
+    <div><b>阶段 3</b><span>AI Agent · 6 课 + 复习</span></div>
+    <div><b>阶段 4</b><span>读代码 + 毕业项目 · 4 课</span></div>
   </div>
 </div></header>
 
@@ -79,6 +79,17 @@ code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padd
   <ol class="ls" id="s4"></ol>
 </div></section>
 
+<section class="band"><div class="wrap">
+  <h2>复习工具</h2>
+  <p class="lead">学新的，也别忘了旧的。</p>
+  <div class="how">
+    <div><b><a href="review/wrongbook.html">错题本</a></b><br>所有课的测验和热身题里答错的题，自动收集在这里，可以反复重做。</div>
+    <div><b><a href="stage1/cheatsheet.html">阶段 1 速查卡</a></b><br>变量到异步的全部语法和常见错误，一页查完，可以打印。</div>
+    <div><b>每课开头的热身题</b><br>从第 2 课起，每课开头 3 道题考前面的内容。</div>
+    <div><b>阶段复习课</b><br>每个阶段学完，有一课把内容混在一起练，再做一个综合小作品。</div>
+  </div>
+</div></section>
+
 <section class="band" style="border:0"><div class="wrap">
   <h2>怎么用这套课</h2>
   <div class="how">
@@ -92,15 +103,15 @@ code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padd
 <script>
 {
 const C={
- s1:[['01-variables','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['02-conditions','条件判断','比较、if / else、else if、且或非'],['03-loops','循环','for、累加、while、break 和 continue'],['04-functions','函数','参数、return、箭头函数、作用域'],['05-arrays-objects','数组和对象','下标、遍历、对象、对象数组、map / filter / find'],['06-debugging','调试','读报错、打印中间值、缩小范围、问对问题'],['07-async','异步','等待、Promise、async / await、处理失败、Promise.all']],
- s2:[['','网络请求是什么','浏览器和服务器怎么对话'],['','JSON','程序之间交换数据的格式'],['','调用 API','fetch 拿数据'],['','调用大模型','用 DeepSeek / 通义千问 API 对话']],
- s3:[['','工具调用','让模型调用你写的函数'],['','结构化输出','让模型按固定格式回答'],['','失败处理','超时、出错、重试'],['','做一个 Agent','把前面的东西组合起来'],['','评测','怎么知道 Agent 做得好不好'],['','回归测试','改好一处没改坏另一处']],
- s4:[['','读代码五步法','任何项目都能用的方法'],['','读一个开源项目','从入口跟着数据走'],['','读 Game Designer Studio','用自己的项目做期末考']]
+ s1:[['stage1/01-variables','l1','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['stage1/02-conditions','l2','条件判断','比较、if / else、else if、且或非'],['stage1/03-loops','l3','循环','for、累加、while、break 和 continue'],['stage1/04-functions','l4','函数','参数、return、箭头函数、作用域'],['stage1/05-arrays-objects','l5','数组和对象','下标、遍历、对象、对象数组、map / filter / find'],['stage1/06-debugging','l6','调试','读报错、打印中间值、缩小范围、问对问题'],['stage1/07-async','l7','异步','等待、Promise、async / await、处理失败、Promise.all'],['stage1/08-review','r1','阶段 1 复习','知识地图、综合练习、混合测验、奶茶店日结报表',1]],
+ s2:[['','l9','JSON','程序之间交换数据的格式'],['','l10','网络请求和 fetch','浏览器和服务器怎么对话、拿数据、状态码'],['','l11','POST 和 API Key','发送数据、身份验证、保护你的 Key'],['','l12','调用大模型','messages、多轮对话、系统提示词'],['','r2','阶段 2 复习','综合练习和小作品',1]],
+ s3:[['','l14','提示词和结构化输出','让模型按固定格式回答，并检查它'],['','l15','工具调用','让模型调用你写的函数'],['','l16','Agent 循环','一步步调用工具，直到完成任务'],['','l17','失败处理','超时、出错、重试、关键操作先确认'],['','l18','评测','怎么知道 Agent 做得好不好'],['','l19','回归测试和迭代','改好一处没改坏另一处'],['','r3','阶段 3 复习','综合练习和小作品',1]],
+ s4:[['','l21','读代码五步法','任何项目都能用的方法'],['','l22','读一个开源项目','从入口跟着数据走'],['','l23','读 Game Designer Studio','用自己的项目做期末考'],['','l24','毕业项目','设计并做出你自己的 Agent 作品']]
 };
 const done=k=>{try{if(JSON.parse(localStorage.getItem('zero-'+k+'-complete')||'false'))return true;const d=JSON.parse(localStorage.getItem('zero-'+k+'-done')||'{}');return k==='l1'&&Object.values(d).filter(Boolean).length>=5}catch(e){return false}};
 let n=0;
 for(const [id,ls] of Object.entries(C)){
-  document.getElementById(id).innerHTML=ls.map(([f,t,d])=>{n++;const on=!!f;const ds=on&&done('l'+n);return `<li><span class="n">${n}</span><div>${on?`<a href="${id.replace('s','stage')}/${f}.html">${t}</a>`:`<span style="font-weight:700;color:var(--soft)">${t}</span>`}<div class="d">${d}</div></div><span class="tag ${ds?'done':on?'on':''}">${ds?'已完成':on?'可以学了':'制作中'}</span></li>`}).join('');
+  document.getElementById(id).innerHTML=ls.map(([f,k,t,d,rv])=>{const num=rv?'复':String(++n);const on=!!f;const ds=on&&done(k);return `<li><span class="n">${num}</span><div>${on?`<a href="${f}.html">${t}</a>`:`<span style="font-weight:700;color:var(--soft)">${t}</span>`}<div class="d">${d}</div></div><span class="tag ${ds?'done':on?'on':''}">${ds?'已完成':on?'可以学了':'制作中'}</span></li>`}).join('');
 }
 }
 </script>

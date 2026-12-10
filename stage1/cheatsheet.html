@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 1 速查卡</title>
+<meta name="claude:search" content="JavaScript 编程基础速查卡：变量、类型、条件、循环、函数、数组对象、调试、异步的语法和常见错误，一页查完，可以打印。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);break-inside:avoid}
+.card h3{margin:0 0 8px;font-size:18px}
+.card h3 a{text-decoration:none}
+.card pre{margin:6px 0;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.6;overflow-x:auto}
+.card ul{margin:6px 0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.card .bad{color:var(--bad);font-weight:700}
+.wide{max-width:1180px;margin:0 auto}
+@media print{.top,.noprint{display:none}body{font-size:12px}.band{padding:0}.card{border-color:#999}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 1 · 速查卡</div>
+  <h1>阶段 1 速查卡</h1>
+  <p>忘了语法就来这里查。每张卡片上半部分是写法，下半部分是这一课最容易犯的错。可以打印出来贴在桌边（用浏览器的打印功能，会自动排成两栏）。</p>
+</div></header>
+
+<section class="band"><div class="wide">
+<div class="cards">
+
+<div class="card"><h3><a href="01-variables.html">1 · 变量和类型</a></h3>
+<pre>const price = 18;      // 不会变的
+let score = 0;         // 会变的
+score = score + 10;    // = 是“放进去”
+typeof "18"            // "string"
+Number("5") + 3        // 8
+`实付 ${total} 元`      // 模板字符串（反引号）
+10 % 3                 // 1，取余数</pre>
+<ul><li><span class="bad">"5" + 3 得 "53"</span>：有一边是字符串就变拼接，先 Number()</li><li><span class="bad">Let / Const 大写</span>：要小写</li><li><span class="bad">重复写 let score</span>：只在第一次写 let</li><li>名字区分大小写：userName ≠ username</li></ul></div>
+
+<div class="card"><h3><a href="02-conditions.html">2 · 条件判断</a></h3>
+<pre>if (score >= 90) {
+  console.log("A");
+} else if (score >= 60) {
+  console.log("及格");
+} else {
+  console.log("不及格");
+}
+// 比较：> < >= <= === !==
+// 组合：&& 且   || 或   ! 非</pre>
+<ul><li><span class="bad">if (a = 5)</span>：一个等号是赋值，比较用 ===</li><li><span class="bad">else if 顺序反了</span>：遇到第一个成立的就停，从严到宽写</li><li>"10" === 10 是 false：类型不同</li></ul></div>
+
+<div class="card"><h3><a href="03-loops.html">3 · 循环</a></h3>
+<pre>for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+
+let sum = 0;              // 结果放外面
+for (let i = 1; i <= n; i++) {
+  sum = sum + i;
+}
+
+while (saved < target) {  // 不知道几圈
+  saved = saved + 800;
+}
+// break 结束循环  continue 跳过这圈</pre>
+<ul><li><span class="bad">死循环</span>：while 里忘了改变条件</li><li><span class="bad">差一</span>：&lt; 和 &lt;= 差一圈，检查第一圈和最后一圈</li><li><span class="bad">sum 写在循环里</span>：每圈清零</li></ul></div>
+
+<div class="card"><h3><a href="04-functions.html">4 · 函数</a></h3>
+<pre>function lineTotal(price, count) {
+  return price * count;
+}
+const a = lineTotal(18, 2);   // 36
+
+const double = (n) => n * 2;  // 箭头函数
+const add = (a, b) => {
+  return a + b;
+};</pre>
+<ul><li><span class="bad">拿到 undefined</span>：忘了 return（console.log 不是 return）</li><li><span class="bad">double 不加括号</span>：那是函数本身，double(3) 才是调用</li><li>return 之后的代码不执行；函数里的变量外面看不见</li></ul></div>
+
+<div class="card"><h3><a href="05-arrays-objects.html">5 · 数组和对象</a></h3>
+<pre>const arr = ["奶茶", "果茶"];
+arr[0]                // 下标从 0 开始
+arr.length            // 2
+arr[arr.length - 1]   // 最后一个
+arr.push("咖啡");
+
+const d = { name: "奶茶", price: 15 };
+d.price               // 15
+d[key]                // 用变量当属性名
+
+for (const item of cart) { … }
+menu.map(x => x.name)
+menu.filter(x => x.price > 16)
+menu.find(x => x.name === "柠檬茶")</pre>
+<ul><li><span class="bad">Cannot read properties of undefined</span>：下标越界或属性名错，往前找</li><li><span class="bad">属性名大小写错</span>：不报错，只给 undefined</li></ul></div>
+
+<div class="card"><h3><a href="06-debugging.html">6 · 调试</a></h3>
+<ul>
+<li><b>SyntaxError</b>：写法不对（括号、引号、中文标点）</li>
+<li><b>ReferenceError</b>：名字不存在（拼错、没创建）</li>
+<li><b>TypeError</b>：对东西做了不支持的事（undefined 取属性、改 const、调用非函数）</li>
+</ul>
+<pre>console.log("i =", i, "sum =", sum);  // 带名字打印</pre>
+<ul><li>结果不对：<b>别猜，打印中间值</b>，找第一个不对的地方</li><li>程序长：一段一段确认，或注释掉一半</li><li>问 AI：想做什么、期望、实际、试过什么；<b>弄懂再用</b></li></ul></div>
+
+<div class="card"><h3><a href="07-async.html">7 · 异步</a></h3>
+<pre>async function getTea() {
+  const tea = await orderTea("奶茶");
+  return tea;
+}
+
+try {
+  const t = await riskyOrder("芝士葡萄");
+} catch (error) {
+  console.log(error.message);
+}
+
+const all = await Promise.all([a(), b(), c()]);</pre>
+<ul><li><span class="bad">打印出 Promise</span>：忘了 await</li><li><span class="bad">await is only valid in async functions</span>：外面的函数加 async</li><li>setTimeout 不会让程序停下来等</li><li>互不相关的事用 Promise.all 同时做</li></ul></div>
+
+<div class="card"><h3>结果不对时的检查清单</h3>
+<ul>
+<li>数字变成拼接 → 字符串？Number()</li>
+<li>if 总成立 → 写了一个 =？</li>
+<li>多一圈少一圈 → &lt; 还是 &lt;=？下标从 0？</li>
+<li>卡住不动 → 死循环？</li>
+<li>只剩最后一个数 → 结果盒子在循环里？</li>
+<li>undefined → 忘了 return？属性名？越界？</li>
+<li>循环只跑一圈 → return 在循环里？</li>
+<li>打印出 Promise → 忘了 await？</li>
+</ul></div>
+
+</div>
+<div class="next noprint"><a href="08-review.html">阶段 1 复习课</a><a href="../review/wrongbook.html">错题本</a><a class="go" href="../index.html">课程目录</a></div>
+</div></section>
+</body>
+</html>

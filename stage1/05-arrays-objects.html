@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的：</b>for 循环、累加套路、函数和 return、箭头函数。第五节的 map / filter 会大量用到箭头函数，不熟的话先回第 4 课看一下。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="数组"><div class="wrap">
   <div class="step">一 · 数组</div>
   <h2>数组：排成一排、有编号的格子</h2>
@@ -132,6 +140,8 @@
 const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
 window.LESSON = {
   id: 'l5', passQuiz: 6,
+  title: "第 5 课 · 数组和对象",
+  warm: [["function f(n) { console.log(n * 2); }\nconst x = f(3);\nx 是什么？", ["6", "undefined", "3", "报错"], 1, "f 只打印、没有 return，交回的是 undefined。（第 4 课）"], ["const sq = (n) => n * n; sq(5) 是？", ["10", "25", "n * n", "报错"], 1, "箭头函数省略大括号时，=> 后面就是返回值。（第 4 课）"], ["下面哪段会死循环？", ["for (let i = 0; i < 3; i++) {}", "let i = 0; while (i < 3) { i++; }", "let i = 0; while (i < 3) { console.log(i); }", "for (let i = 3; i > 0; i--) {}"], 2, "循环里没有改变 i，条件永远成立。（第 3 课）"]],
   doneMsg: '数组和对象是所有程序的数据基础。下一课学调试：程序出错时，怎么一步步找到问题。',
   ED: {
     hello: { t: '一张菜单', c: 'const menu = [\n  { name: "珍珠奶茶", price: 15 },\n  { name: "杨枝甘露", price: 18 },\n  { name: "柠檬茶", price: 12 }\n];\n\nfor (const item of menu) {\n  console.log(`${item.name}：${item.price} 元`);\n}' },

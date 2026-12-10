@@ -29,6 +29,14 @@
   <div class="note"><b>今天要用到的：</b>前五课的全部内容。今天不学新语法，学的是一种做事的方法。</div>
 </div></section>
 
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看前面学的还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。热身不算成绩，放轻松。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
 <section class="band" id="s1" data-nav="两种 bug"><div class="wrap">
   <div class="step">一 · bug 有两种</div>
   <h2>会报错的 bug 好找，不报错的 bug 难找</h2>
@@ -126,6 +134,8 @@
 const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 1e-9;
 window.LESSON = {
   id: 'l6', passQuiz: 6,
+  title: "第 6 课 · 调试",
+  warm: [["const arr = [\"a\", \"b\", \"c\"]; arr[arr.length - 1] 是？", ["a", "b", "c", "undefined"], 2, "最后一个的下标是 length - 1。（第 5 课）"], ["const d = { name: \"奶茶\", price: 15 }; 怎么取价格？", ["d[price]", "d.price", "price.d", "d->price"], 1, "用点取属性。（第 5 课）"], ["[1, 2, 3].filter(n => n > 1) 的结果是？", ["[2, 3]", "[1]", "2", "[1, 2, 3]"], 0, "filter 只留下让箭头函数返回 true 的。（第 5 课）"]],
   doneMsg: '修 bug 的能力会陪你一辈子。下一课是阶段 1 的最后一课：异步，学会“等待”。',
   ED: {
     hello: { t: '算平均分（有 bug）', c: 'const scores = [80, 90, 76];\n\nlet sum = 0;\nfor (let i = 1; i < scores.length; i++) {\n  sum = sum + scores[i];\n}\n\nconsole.log(sum / scores.length);   // 期望 82' },
