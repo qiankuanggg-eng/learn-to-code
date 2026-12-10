@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 读 Studio</title>
+<meta name="claude:search" content="零基础编程阶段 4 第 23 课：用读代码五步法读自己的项目 Game Designer Studio。读 README 和架构、看懂 TypeScript 的类型标注、跟着“跑 1000 场”的数据走过七个文件、读引擎测试、动手运行伤害公式和 Wilson 置信区间。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 4 读别人的代码 · 第 23 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>期末考：读懂你自己的 Game Designer Studio</h1>
+  <p>还记得最开始吗？你说“这是我的项目，但我读不懂”。现在你学完了变量、函数、数组、异步、JSON、Agent、读代码五步法。今天回到起点，用这些本事读一遍它。读完以后，面试官问到这个项目的任何一部分，你都答得上来。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>打开你的仓库，跟着读</h2>
+  <div class="day">
+    <div><b>2 小时</b>跟着五步，在 GitHub 上读你的仓库</div>
+    <div><b>2 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：给 Studio 加一个“还要跑几场”的建议</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note">仓库地址：<a href="https://github.com/qiankuanggg-eng/game-designer-studio">github.com/qiankuanggg-eng/game-designer-studio</a>。编辑器里准备好了从你项目里搬过来的几个函数（去掉了类型标注，逻辑一字不差）：<code>mulberry32</code>、<code>deriveSeed</code>（prng.ts）、<code>effectDamage</code>（damage.ts）、<code>wilson</code>（analysis.ts）。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="README 和架构"><div class="wrap">
+  <div class="step">一 · 第 1 步：README 和架构</div>
+  <h2>你的项目自己是怎么介绍自己的</h2>
+  <p>打开仓库首页的 README。第一句：<b>Design. Simulate. Balance.</b> 一个本地优先的游戏数值设计和战斗平衡工作台：定义角色、技能、装备、遭遇，跑成千上万场带种子的模拟，用统计数据判断平衡。</p>
+  <p>README 里有一段 <b>Architecture（架构）</b>，告诉你每个文件夹管什么：</p>
+  <div class="tw"><table class="t"><thead><tr><th>文件夹</th><th>管什么</th><th>你学过的对应</th></tr></thead><tbody>
+    <tr><td><code>src/domain/</code></td><td>数据长什么样：角色、技能等的类型定义、校验、导入导出</td><td>第 5 课对象、第 14 课校验、第 9 课 JSON</td></tr>
+    <tr><td><code>src/engine/</code></td><td>战斗模拟引擎：随机数、单场战斗、批量对战、统计、平衡建议</td><td>第 1 课骰子课、第 3 课循环、第 18 课统计</td></tr>
+    <tr><td><code>src/persistence/</code></td><td>把数据存进浏览器（IndexedDB），自动保存</td><td>第 1 课里提过的“进度存在浏览器里”</td></tr>
+    <tr><td><code>src/store/</code></td><td>状态层：界面和引擎之间的中间人</td><td>类似第 16 课的工具注册表：统一管理调用</td></tr>
+    <tr><td><code>src/features/</code></td><td>每个页面的界面：角色、战斗实验室、分析……</td><td>你最熟悉的部分：设计稿变成的页面</td></tr>
+  </tbody></table></div>
+  <p>README 还写了设计原则：<b>不编造数字；每个比率都显示样本量和置信区间；平衡建议从不假设目标</b>。记住第二条，第五节会用到。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能说出 Studio 五个主要文件夹各管什么</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="读懂 TypeScript"><div class="wrap">
+  <div class="step">二 · 第 2 步之前：看懂 TypeScript</div>
+  <h2>TypeScript = JavaScript + 类型说明</h2>
+  <p>Studio 用 TypeScript 写的（文件后缀 .ts、.tsx）。别怕：它就是在 JavaScript 上加了“类型说明”，告诉你和电脑每个东西是什么类型。<b>把类型那部分盖住，剩下的就是你学过的 JavaScript</b>。</p>
+  <pre class="show">// damage.ts 里的真实代码
+export function effectDamage(rules: CombatRules, attack: number, multiplier: number, defense: number): number {
+  const raw = attack * multiplier;
+  if (rules.damageFormula === "subtractive") return Math.max(1, raw - defense);
+  const k = rules.ratioK;
+  return Math.max(1, (raw * k) / (k + defense));
+}</pre>
+  <div class="tw"><table class="t"><thead><tr><th>TypeScript 写法</th><th>意思</th></tr></thead><tbody>
+    <tr><td><code>attack: number</code></td><td>参数 attack 是数字</td></tr>
+    <tr><td><code>): number {</code></td><td>这个函数返回一个数字</td></tr>
+    <tr><td><code>rules: CombatRules</code></td><td>rules 是一个“CombatRules 样子”的对象（在 types.ts 里定义了它有哪些属性）</td></tr>
+    <tr><td><code>interface Interval { lo: number; hi: number; }</code></td><td>定义一种对象的样子：有 lo 和 hi 两个数字属性</td></tr>
+    <tr><td><code>import type { … }</code></td><td>只导入类型说明，运行时会被去掉</td></tr>
+    <tr><td><code>.tsx</code></td><td>TypeScript + 界面标签（React），界面文件用这个后缀</td></tr>
+  </tbody></table></div>
+  <p>类型的好处：写错类型时，编辑器会马上标红，不用等运行才发现。这正好对应第 6 课说的“越早发现 bug 越好”。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我能盖住类型标注，读懂 TypeScript 代码</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="跟着数据走"><div class="wrap">
+  <div class="step">三 · 第 2、3 步：找入口，跟着数据走</div>
+  <h2>点下“跑 1000 场”，发生了什么</h2>
+  <p>入口就是用户的动作：在战斗实验室页面点“跑 1000 场”。跟着它走：</p>
+  <div class="tw"><table class="t"><thead><tr><th>顺序</th><th>文件</th><th>做什么</th></tr></thead><tbody>
+    <tr><td>1</td><td><code>features/combat/CombatLabView.tsx</code></td><td>界面：你点的按钮在这里</td></tr>
+    <tr><td>2</td><td><code>store/appStore.ts</code></td><td>状态层：整理好对战双方的数据，调用 <code>startJob({ kind: "duel", … })</code></td></tr>
+    <tr><td>3</td><td><code>engine/client.ts</code></td><td>把任务交给后台线程（Web Worker），这样跑模拟时界面不会卡住</td></tr>
+    <tr><td>4</td><td><code>engine/sim.worker.ts</code></td><td>后台线程：收到任务，调用 <code>runJob</code></td></tr>
+    <tr><td>5</td><td><code>engine/jobs.ts</code></td><td>分批跑，每批报告进度，可以中途取消</td></tr>
+    <tr><td>6</td><td><code>engine/duel.ts</code></td><td>一场一场地跑：每场用 <code>deriveSeed(总种子, 第几场)</code> 得到自己的种子</td></tr>
+    <tr><td>7</td><td><code>engine/battle.ts</code></td><td>打一场：用 <code>mulberry32</code> 做骰子，用 <code>damage.ts</code> 算伤害</td></tr>
+  </tbody></table></div>
+  <p>结果回来以后，<code>analysis.ts</code> 的 <code>summarizeDuel</code> 算胜率和 Wilson 置信区间，<code>hints.ts</code> 的 <code>evaluateBalance</code> 拿区间和目标比较，给出平衡建议。</p>
+  <div class="note y"><b>第 3 步那个 Web Worker 值得在面试里讲：</b>跑一万场战斗要花时间，如果在界面线程里跑，页面会卡死。所以放到后台线程跑，还能显示进度、能取消。这是一个“体验驱动的技术决定”，正好是设计师和工程师交界的地方。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我能按顺序说出“跑 1000 场”经过的七个文件</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="读测试"><div class="wrap">
+  <div class="step">四 · 第 4 步：读测试</div>
+  <h2>你的项目已经有很多测试</h2>
+  <p>打开 <code>src/engine/__tests__/engine.test.ts</code>，你会看到这些测试名（用 vitest 写的，<code>it</code> 和 <code>expect</code>）：</p>
+  <div class="tw"><table class="t"><thead><tr><th>测试名</th><th>它在证明什么</th></tr></thead><tbody>
+    <tr><td>same master seed → identical batch</td><td>同一个总种子，200 场结果完全一样（可复现）</td></tr>
+    <tr><td>different master seed → different batch</td><td>换种子，结果就变</td></tr>
+    <tr><td>any single battle can be replayed alone and matches the batch</td><td>单独重放第 437 场，和批量里的第 437 场一样</td></tr>
+    <tr><td>PRNG is uniform-ish and derived seeds differ</td><td>骰子平均约 0.5；1000 场的种子不重复</td></tr>
+    <tr><td>refuses characters with invalid stats or broken skills</td><td>血量为 0、暴击率 200% 这种坏数据会被拒绝</td></tr>
+  </tbody></table></div>
+  <p>第一条和第 22 课挑战题、第 1 课骰子课说的是同一件事。最后一条就是第 14 课的“校验”。<b>你学的东西，你的项目里全都用上了</b>。</p>
+  <p>在自己电脑上运行这些测试：进入项目文件夹，<code>npm install</code>，再 <code>npx vitest run src/engine/__tests__/engine.test.ts</code>，会看到 19 个测试全部通过。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我知道 Studio 的引擎测试在证明什么，会在自己电脑上运行它们</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="动手"><div class="wrap">
+  <div class="step">五 · 第 5 步：动手改，看后果</div>
+  <h2>伤害公式和置信区间</h2>
+  <p>Studio 有两种伤害公式（在“规则”里选）。先猜结果再运行：</p>
+  <div class="box" data-ed="damage"></div>
+  <p>减法公式里，防御高到超过攻击时，伤害永远是 1（<code>Math.max(1, …)</code> 保证至少 1 点）。比例公式里，防御再高也只是“打折”，不会降到 1。这就是 README 说的“切到 ratio 会去掉固定防御的效果”。</p>
+  <h3>为什么“60% 胜率”还不够</h3>
+  <p>还记得设计原则第二条：“每个比率都显示样本量和置信区间”。100 场赢 60 场，和 10000 场赢 6000 场，胜率都是 60%，但可信程度差很多：</p>
+  <div class="box" data-ed="wilson"></div>
+  <p>Wilson 区间的意思是：真实胜率有 95% 的可能落在 lo 到 hi 之间。100 场时区间很宽（大约 50% 到 69%），你没法确定它到底平不平衡；10000 场时区间很窄。<code>hints.ts</code> 就是拿这个区间和你设定的目标比较：整个区间都在目标里才说“达标”，跨过目标边界就说“还不确定，多跑几场”。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我能解释两种伤害公式的区别，和为什么要看置信区间</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>给 Studio 加一个“还要跑几场”的建议</h2>
+  <p>设计师常问：“我到底要跑多少场才够？”Studio 现在只会说“还不确定，多跑几场”。你来做一个更具体的建议。写：</p>
+  <ul>
+    <li><code>battlesNeeded(p, margin)</code>：胜率大约是 p 时，至少要跑多少场，Wilson 区间的半宽（(hi − lo) / 2）才会小于 margin。从 100 场开始，每次加 100 场试，返回第一个满足的场数</li>
+    <li><code>advice(k, n, min, max)</code>：跑了 n 场赢了 k 场、目标胜率是 min 到 max。达标返回“达标”；高于、低于目标分别返回“高于目标”“低于目标”；跨过边界时返回“还不确定，建议跑到 X 场”，X 用 battlesNeeded 算，margin 取区间到最近的目标边界的距离（至少 0.01）</li>
+  </ul>
+  <p>这是一个真实可以加进你项目的功能，可以写进作品集：“我读懂了自己的统计模块，并在它的基础上设计了一个新建议”。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="22-open-source.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="24-capstone.html">最后一课：毕业项目 →</a></div>
+</div></section>
+
+<script>
+/* 来自 Game Designer Studio（src/engine/prng.ts、damage.ts、analysis.ts），去掉了类型标注 */
+const STUDIO = `
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function deriveSeed(masterSeed, index) { let z = (masterSeed >>> 0) ^ Math.imul(index + 1, 0x9e3779b9); z = Math.imul(z ^ (z >>> 16), 0x85ebca6b); z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35); return (z ^ (z >>> 16)) >>> 0; }
+function effectDamage(rules, attack, multiplier, defense) {
+  const raw = attack * multiplier;
+  if (rules.damageFormula === "subtractive") return Math.max(1, raw - defense);
+  const k = rules.ratioK;
+  return Math.max(1, (raw * k) / (k + defense));
+}
+function wilson(k, n, z = 1.959963984540054) {
+  if (n <= 0) return { lo: 0, hi: 1 };
+  const p = k / n;
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+  return { lo: Math.max(0, center - half), hi: Math.min(1, center + half) };
+}
+`;
+const near = (a, b, e = 1e-6) => typeof a === 'number' && Math.abs(a - b) < e;
+window.LESSON = {
+  id: 'l23', passQuiz: 6,
+  title: '第 23 课 · 读 Game Designer Studio',
+  doneMsg: '你已经读懂了自己的项目，还给它设计了新功能。只剩最后一课：毕业项目。',
+  prelude: STUDIO,
+  warm: [
+    ['开源项目的入口文件写在哪里？', ['README', 'package.json', 'LICENSE', '.gitignore'], 1, '（第 22 课）'],
+    ['同一个种子跑出同样的结果，靠的是？', ['Math.random', '能设种子的伪随机数（mulberry32）', '加密随机数', '运气'], 1, '（第 22 课 / 第 1 课骰子课）'],
+    ['没有测试的代码，读的时候可以？', ['不管它', '自己写几个测试', '直接删掉', '只读注释'], 1, '（第 21 课）']
+  ],
+  ED: {
+    hello: { t: '你项目里的骰子', g: '先猜：两次打印的数字一样吗？', c: 'const seedFor437 = deriveSeed(99, 437);   // 总种子 99，第 437 场\nconsole.log(seedFor437);\n\nconst dice = mulberry32(seedFor437);\nconsole.log(dice(), dice(), dice());\n\nconst again = mulberry32(deriveSeed(99, 437));\nconsole.log(again(), again(), again());' },
+    damage: { t: '两种伤害公式', g: '先猜：防御从 10 涨到 100，两种公式的伤害各怎么变？', c: 'const sub = { damageFormula: "subtractive" };\nconst ratio = { damageFormula: "ratio", ratioK: 100 };\n\nfor (const def of [10, 50, 100]) {\n  console.log(`防御 ${def}：减法 ${effectDamage(sub, 60, 1, def)}，比例 ${effectDamage(ratio, 60, 1, def).toFixed(1)}`);\n}' },
+    wilson: { t: '同样 60%，可信程度不同', c: 'const pct = (x) => (x * 100).toFixed(1) + "%";\n\nfor (const [k, n] of [[60, 100], [600, 1000], [6000, 10000]]) {\n  const ci = wilson(k, n);\n  console.log(`${n} 场赢 ${k} 场：胜率 ${pct(k / n)}，95% 区间 ${pct(ci.lo)} 到 ${pct(ci.hi)}`);\n}' }
+  },
+  EX: [
+    { t: '算一次伤害', d: '攻击 80、倍率 1.5、防御 30。打印减法公式和比例公式（ratioK 是 100）的伤害，两行，比例公式保留 1 位小数（用 .toFixed(1)）。', c: '// 在下面写\n',
+      hints: ['effectDamage(规则, 攻击, 倍率, 防御)。规则是对象：{ damageFormula: "subtractive" } 或 { damageFormula: "ratio", ratioK: 100 }。', '减法：80 × 1.5 − 30 = 90。比例：120 × 100 / 130 ≈ 92.3。'],
+      ans: 'console.log(effectDamage({ damageFormula: "subtractive" }, 80, 1.5, 30));\nconsole.log(effectDamage({ damageFormula: "ratio", ratioK: 100 }, 80, 1.5, 30).toFixed(1));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.join('|') === '90|92.3' || `应该打印 90 和 92.3，你打印了：${r.logs.join(' / ')}` },
+    { t: '盖住类型', d: '把这段 TypeScript 改写成 JavaScript（去掉类型标注），让它能在编辑器里运行：function lineTotal(price: number, count: number): number { return price * count; }', c: 'function lineTotal(price: number, count: number): number {\n  return price * count;\n}\n\nconsole.log(lineTotal(18, 2));',
+      hints: ['先运行看看报什么错：这个编辑器只认 JavaScript。', '去掉三个 : number，变成 function lineTotal(price, count) { … }。'],
+      ans: 'function lineTotal(price, count) {\n  return price * count;\n}\n\nconsole.log(lineTotal(18, 2));',
+      check: ({ r }) => r.err ? '还在报错：' + r.err.message + '。去掉所有的 : number' : r.logs.at(-1) === '36' || '应该打印 36' },
+    { t: '区间有多宽', d: '写 width(k, n)：返回 Wilson 区间的宽度（hi − lo）。然后打印 100 场赢 60 场和 10000 场赢 6000 场的宽度，各保留 3 位小数，两行。', c: '// 在下面写\n', want: ['width(60, 100) > width(6000, 10000)', 'Math.abs(width(60, 100) - (wilson(60, 100).hi - wilson(60, 100).lo)) < 1e-12', 'typeof width'],
+      hints: ['const ci = wilson(k, n); return ci.hi - ci.lo;', 'console.log(width(60, 100).toFixed(3)); console.log(width(6000, 10000).toFixed(3));'],
+      ans: 'function width(k, n) {\n  const ci = wilson(k, n);\n  return ci.hi - ci.lo;\n}\n\nconsole.log(width(60, 100).toFixed(3));\nconsole.log(width(6000, 10000).toFixed(3));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof width'] !== 'function') return '没找到叫 width 的函数'; const v = Object.values(r.vals); if (v[1] !== true) return 'width 应该等于 hi − lo'; return r.logs.join('|') === '0.189|0.019' || `应该打印 0.189 和 0.019，你打印了：${r.logs.join(' / ')}`; } },
+    { t: '平衡建议', d: '照着 hints.ts 的逻辑写 judge(k, n, min, max)：区间整个高于 max 返回“高于目标”；整个低于 min 返回“低于目标”；整个在目标里返回“达标”；否则返回“还不确定”。', c: '// 在下面写\n', want: ['judge(600, 1000, 0.45, 0.55)', 'judge(400, 1000, 0.45, 0.55)', 'judge(5000, 10000, 0.45, 0.55)', 'judge(53, 100, 0.45, 0.55)', 'typeof judge'],
+      hints: ['const { lo, hi } = wilson(k, n); 这种写法是把对象里的 lo、hi 分别取出来，和 const lo = ci.lo 一样。', '顺序和 hints.ts 一样：if (lo > max) …; else if (hi < min) …; else if (lo >= min && hi <= max) …; else …'],
+      ans: 'function judge(k, n, min, max) {\n  const { lo, hi } = wilson(k, n);\n  if (lo > max) return "高于目标";\n  if (hi < min) return "低于目标";\n  if (lo >= min && hi <= max) return "达标";\n  return "还不确定";\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof judge'] !== 'function') return '没找到叫 judge 的函数'; const v = Object.values(r.vals); const w = ['高于目标', '低于目标', '达标', '还不确定']; const n = ['1000 场赢 600', '1000 场赢 400', '10000 场赢 5000', '100 场赢 53']; for (let i = 0; i < 4; i++) if (v[i] !== w[i]) return `${n[i]}、目标 45% 到 55%：应该是“${w[i]}”，你的是“${v[i]}”`; return true; } },
+    { t: '数据流的顺序', d: '写一个数组 flow，按顺序列出点“跑 1000 场”后经过的七个文件名（只写文件名，比如 "duel.ts"）。', c: '// 在下面写 flow\n', want: ['JSON.stringify(flow)'],
+      hints: ['从界面开始，到打一场结束。第三节的表格里有。', '["CombatLabView.tsx", "appStore.ts", "client.ts", "sim.worker.ts", "jobs.ts", "duel.ts", "battle.ts"]'],
+      ans: 'const flow = ["CombatLabView.tsx", "appStore.ts", "client.ts", "sim.worker.ts", "jobs.ts", "duel.ts", "battle.ts"];',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; return String(Object.values(r.vals)[0]) === JSON.stringify(['CombatLabView.tsx', 'appStore.ts', 'client.ts', 'sim.worker.ts', 'jobs.ts', 'duel.ts', 'battle.ts']) || '顺序不对，回第三节看看表格'; } },
+    { t: '自己验证可复现', ch: true, d: '写 replayMatches(master, index)：用 deriveSeed 和 mulberry32 生成“第 index 场”的前 5 个骰子数；再从第 0 场开始，依次为每一场生成种子直到第 index 场，取第 index 场的前 5 个数。两组完全一样返回 true。这就是 engine.test.ts 里“单独重放和批量一致”的那个测试的简化版。', c: '// 在下面写\n', want: ['replayMatches(99, 437)', 'replayMatches(1, 0)', 'typeof replayMatches'],
+      hints: ['单独重放：const d = mulberry32(deriveSeed(master, index)); 取 5 次 d()。', '“批量”：for (let i = 0; i <= index; i++) { const s = deriveSeed(master, i); if (i === index) { 用 s 做骰子取 5 个数 } }。两组数转成 JSON 文字比较。'],
+      ans: 'function five(seed) {\n  const d = mulberry32(seed);\n  return [d(), d(), d(), d(), d()];\n}\n\nfunction replayMatches(master, index) {\n  const alone = five(deriveSeed(master, index));\n  let batch = null;\n  for (let i = 0; i <= index; i++) {\n    const s = deriveSeed(master, i);\n    if (i === index) batch = five(s);\n  }\n  return JSON.stringify(alone) === JSON.stringify(batch);\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof replayMatches'] !== 'function') return '没找到叫 replayMatches 的函数'; const v = Object.values(r.vals); return (v[0] === true && v[1] === true) || '应该返回 true：每场的种子只取决于总种子和场次，所以单独重放和批量里的一样'; } }
+  ],
+  Q: [
+    ['Studio 的 src/engine/ 文件夹管什么？', ['界面', '战斗模拟引擎和统计', '存数据', '样式'], 1, ''],
+    ['function f(a: number): number 里的 : number 是什么？', ['乘法', '类型标注：a 是数字，返回数字', '默认值', '注释'], 1, ''],
+    ['为什么 Studio 把模拟放到 Web Worker（后台线程）里跑？', ['更省电', '跑很多场时界面不会卡，还能显示进度、能取消', '更安全', '必须这样'], 1, '体验驱动的技术决定。'],
+    ['每一场战斗的种子是怎么来的？', ['Math.random', 'deriveSeed(总种子, 第几场)', '时间戳', '用户输入'], 1, ''],
+    ['减法公式下，防御比攻击还高，伤害是？', ['0', '1', '负数', '报错'], 1, 'Math.max(1, …) 保证至少 1 点。'],
+    ['100 场赢 60 场和 10000 场赢 6000 场，区别是？', ['没区别', '胜率一样，但 10000 场的置信区间窄得多，更可信', '100 场更准', '10000 场胜率更高'], 1, ''],
+    ['hints.ts 在什么情况下说“还不确定”？', ['胜率是 50%', '置信区间跨过了目标的边界', '跑了不到 10 场', '没有设目标'], 1, ''],
+    ['面试官问“这个项目里你最想讲的技术决定”，下面哪个最好？', ['用了 React', '每个胜率都配置信区间，平衡建议基于区间而不是单个数字，避免设计师被小样本误导', '代码很多', '界面好看'], 1, '把技术决定和用户（设计师）的体验连起来。']
+  ],
+  P: {
+    t: '还要跑几场（从空白开始）',
+    c: '// 写 battlesNeeded(p, margin) 和 advice(k, n, min, max)\n',
+    steps: [
+      ['半宽', '区间的半宽 = (hi − lo) / 2。\nfunction halfWidth(k, n) { const { lo, hi } = wilson(k, n); return (hi - lo) / 2; }'],
+      ['battlesNeeded', 'function battlesNeeded(p, margin) {\n  for (let n = 100; n <= 1000000; n += 100) {\n    if (halfWidth(Math.round(p * n), n) < margin) return n;\n  }\n  return 1000000;\n}\n胜率约为 p 时，n 场里大约赢 Math.round(p * n) 场。'],
+      ['advice 前三种情况', '和练习 4 的 judge 一样：高于目标、低于目标、达标。'],
+      ['还不确定时给出建议', '区间到最近的边界有多远？\nconst p = k / n;\nconst margin = Math.max(0.01, Math.min(Math.abs(p - min), Math.abs(max - p)));\nreturn `还不确定，建议跑到 ${battlesNeeded(p, margin)} 场`;'],
+      ['试几个', 'console.log(battlesNeeded(0.5, 0.05));      // 大约 400\nconsole.log(advice(53, 100, 0.45, 0.55));     // 还不确定，建议跑到……\nconsole.log(advice(5300, 10000, 0.45, 0.55)); // 达标']
+    ],
+    req: [
+      ['battlesNeeded(0.5, 0.05) 返回的场数满足要求，而且是第一个满足的（按 100 递增）', async ({ run }) => { const v = (await run({}, ['battlesNeeded(0.5, 0.05)'])).vals['battlesNeeded(0.5, 0.05)']; if (typeof v !== 'number' || v % 100 !== 0) return false; const hw = (k, n) => { const c = window.__w(k, n); return (c.hi - c.lo) / 2; }; return hw(Math.round(0.5 * v), v) < 0.05 && (v === 100 || hw(Math.round(0.5 * (v - 100)), v - 100) >= 0.05); }],
+      ['margin 越小，需要的场数越多', async ({ run }) => (await run({}, ['battlesNeeded(0.5, 0.02) > battlesNeeded(0.5, 0.05)'])).vals['battlesNeeded(0.5, 0.02) > battlesNeeded(0.5, 0.05)'] === true],
+      ['advice 能判断达标、高于、低于目标', async ({ run }) => { const v = Object.values((await run({}, ['advice(5000, 10000, 0.45, 0.55)', 'advice(600, 1000, 0.45, 0.55)', 'advice(400, 1000, 0.45, 0.55)'])).vals); return v[0] === '达标' && v[1] === '高于目标' && v[2] === '低于目标'; }],
+      ['还不确定时，建议具体的场数（比现在跑的多）', async ({ run }) => { const v = String(Object.values((await run({}, ['advice(53, 100, 0.45, 0.55)'])).vals)[0]); const m = v.match(/还不确定.*?(\d+)\s*场/); return !!m && Number(m[1]) > 100; }],
+      ['建议的场数真的够：按建议跑完，区间半宽小于到边界的距离', async ({ run }) => { const v = String(Object.values((await run({}, ['advice(53, 100, 0.45, 0.55)'])).vals)[0]); const m = v.match(/(\d+)\s*场/); if (!m) return false; const n = Number(m[1]); const c = window.__w(Math.round(0.53 * n), n); return (c.hi - c.lo) / 2 < 0.02 + 1e-9; }]
+    ]
+  }
+};
+/* 判分用：和编辑器里同一个 wilson */
+window.__w = new Function(STUDIO + '\nreturn wilson;')();
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

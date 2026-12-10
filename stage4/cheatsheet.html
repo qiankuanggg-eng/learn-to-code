@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 4 速查卡</title>
+<meta name="claude:search" content="阶段 4 速查卡：读代码五步法、读开源项目的顺序、TypeScript 类型标注速读、三种随机数、毕业项目检查清单和在电脑上运行 Agent 的命令，一页查完，可以打印。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);break-inside:avoid}
+.card h3{margin:0 0 8px;font-size:18px}
+.card h3 a{text-decoration:none}
+.card pre{margin:6px 0;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.6;overflow-x:auto}
+.card ul{margin:6px 0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.card .bad{color:var(--bad);font-weight:700}
+.wide{max-width:1180px;margin:0 auto}
+@media print{.top,.noprint{display:none}body{font-size:12px}.band{padding:0}.card{border-color:#999}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 4 · 速查卡</div>
+  <h1>阶段 4 速查卡</h1>
+  <p>读陌生代码、做毕业项目时开在旁边。</p>
+</div></header>
+
+<section class="band"><div class="wide">
+<div class="cards">
+
+<div class="card"><h3><a href="21-read-code.html">21 · 读代码五步法</a></h3>
+<ul>
+<li><b>1 它做什么</b>：读 README、跑一遍、看输入输出</li>
+<li><b>2 找入口</b>：用户的动作 / package.json / 被调用最多的函数</li>
+<li><b>3 跟着数据走</b>：一个具体的输入，一路记下它变成了什么</li>
+<li><b>4 读测试</b>：测试名就是作者的承诺；没有测试就自己写几个</li>
+<li><b>5 改一处</b>：先猜后果，再运行</li>
+</ul>
+<pre>console.log(fn.toString());   // 看一个函数的源代码
+console.log("到这里了", x);   // 跟着数据走时随手打印</pre></div>
+
+<div class="card"><h3><a href="22-open-source.html">22 · 读开源项目</a></h3>
+<ul>
+<li>README → package.json 的 <code>exports</code> / <code>main</code> → 入口文件 → test 文件夹</li>
+<li>先读最短的那个文件；不认识的写法查一个就够，不要全查</li>
+<li>看 LICENSE：MIT 可以用，但要保留作者的版权声明</li>
+</ul>
+<pre>(size = 21) => {…}   参数默认值
+size | 0            去掉小数变整数
+while (i-- > 0)      先比较，再减 1
+"abc"[1]             字符串按下标取字符 → "b"
+new Set(arr).size    去重后有几个</pre></div>
+
+<div class="card"><h3>三种随机数</h3>
+<ul>
+<li><b>能设种子</b>（mulberry32）：要能复现 → 游戏模拟、测试</li>
+<li><b>Math.random</b>：随便打乱、抽一个 → 不怕被猜</li>
+<li><b>加密随机数</b>（crypto、nanoid 默认版本）：别人猜到会出事 → 邀请码、重置链接</li>
+</ul></div>
+
+<div class="card"><h3><a href="23-read-studio.html">23 · TypeScript 速读</a></h3>
+<pre>function f(a: number, b: string): boolean { … }
+//          ↑ 参数类型          ↑ 返回值类型
+interface Interval { lo: number; hi: number; }  // 对象的样子
+import type { X } from "./types";               // 只导入类型
+const list: Run[] = [];                         // Run 组成的数组</pre>
+<ul><li>盖住冒号后面的类型，剩下的就是 JavaScript</li>
+<li>.ts 是逻辑，.tsx 是带界面的组件</li></ul></div>
+
+<div class="card"><h3>23 · Studio 地图</h3>
+<pre>界面   features/combat/CombatLabView.tsx
+状态   store/appStore.ts → startJob
+后台   engine/client.ts → sim.worker.ts → jobs.ts
+对战   engine/duel.ts   deriveSeed(总种子, 第几场)
+单场   engine/battle.ts mulberry32 + damage.ts
+统计   engine/analysis.ts  wilson(k, n)
+建议   engine/hints.ts     区间和目标比较</pre></div>
+
+<div class="card"><h3><a href="24-capstone.html">24 · 毕业项目检查清单</a></h3>
+<ul>
+<li>说得出用户是谁、问题是什么</li>
+<li>3 到 5 个工具，description 写清楚，名字小写加下划线</li>
+<li>循环有步数上限；工具出错返回 { error }，不崩</li>
+<li>有后果的动作先确认</li>
+<li>评测 15 道以上，有 "none" 题和关键题，每次改动都重跑</li>
+<li>演示视频 + 案例页 + GitHub（密钥不上传）</li>
+</ul></div>
+
+<div class="card"><h3>在自己电脑上运行</h3>
+<pre>node -v                                  # 要 v18 以上
+export DEEPSEEK_API_KEY=你的密钥          # macOS / Linux
+$env:DEEPSEEK_API_KEY="你的密钥"          # Windows PowerShell
+cd stage4/capstone-starter
+node agent.mjs "北京今天冷吗？"
+node eval.mjs</pre>
+<ul><li><span class="bad">密钥泄露</span>：马上去 DeepSeek 后台删掉，换新的</li></ul></div>
+
+<div class="card"><h3>卡住了怎么办</h3>
+<ul>
+<li>读报错：哪一行、什么类型的错（第 6 课）</li>
+<li>缩小：删到只剩能重现问题的几行</li>
+<li>打印：在出问题前后 console.log 关键变量</li>
+<li>问 AI：贴报错 + 那几行代码 + 你期望的结果（国内可用 DeepSeek、通义千问、Kimi）</li>
+</ul></div>
+
+</div>
+<div class="next noprint"><a href="24-capstone.html">毕业项目</a><a href="../stage3/cheatsheet.html">阶段 3 速查卡</a><a href="../review/wrongbook.html">错题本</a><a class="go" href="../index.html">课程目录</a></div>
+</div></section>
+</body>
+</html>

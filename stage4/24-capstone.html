@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 毕业项目</title>
+<meta name="claude:search" content="零基础编程最后一课第 24 课：毕业项目。设计并做出自己的 AI Agent 作品：作品要具备的七件事、选题、用代码写出项目设计（工具、确认、评测题）、在自己电脑上用 Node.js 和 DeepSeek 跑真正的 Agent、三周计划、作品集案例模板和面试讲法。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 4 · 第 24 课 · 最后一课 · 建议用时：三周</div>
+  <h1>毕业项目：做出你自己的 Agent 作品</h1>
+  <p>前面 23 课，你学的每一样东西都是为了这一课：变量和函数搭骨架，fetch 和 JSON 跟模型说话，工具和循环让它动手，评测证明它靠谱，读代码让你能接手别人的项目。现在把它们组合成一个能放进作品集、能在面试里讲 10 分钟的作品。</p>
+  <p>这一课和前面不一样：<b>今天在页面里把项目设计清楚，之后三周在你自己的电脑上，用真正的 DeepSeek 把它做出来</b>。</p>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习整个课程</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。毕业前把错题本清空，是很好的总复习。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="七件事"><div class="wrap">
+  <div class="step">一 · 一个好的 Agent 作品要有什么</div>
+  <h2>七件事，每一件都对应你学过的课</h2>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>要有</th><th>在哪一课学的</th></tr></thead><tbody>
+    <tr><td>1</td><td><b>真实的用户和问题</b>：说得出谁在用、为什么现在的办法不够好</td><td>你的设计专业本来就会</td></tr>
+    <tr><td>2</td><td><b>至少 3 个工具</b>，说明书写得清楚，模型能选对</td><td>第 15 课</td></tr>
+    <tr><td>3</td><td><b>Agent 循环</b>：能连续用多个工具，有步数上限</td><td>第 16 课</td></tr>
+    <tr><td>4</td><td><b>失败处理</b>：工具出错、模型乱答、网络断了，都不崩</td><td>第 17 课</td></tr>
+    <tr><td>5</td><td><b>有后果的动作要人确认</b>（打电话、下单、发消息）</td><td>第 17 课</td></tr>
+    <tr><td>6</td><td><b>评测</b>：一套固定的题，有分数，改动之后重跑，有关键题</td><td>第 18、19 课</td></tr>
+    <tr><td>7</td><td><b>能被看见</b>：一段演示视频、一篇案例、能跑的代码（密钥不上传）</td><td>本课第六节</td></tr>
+  </tbody></table></div>
+  <p>大部分初学者的“AI 作品”只有第 1 条和一个聊天框。你做到七条，就已经和大多数作品集拉开了距离。而第 1 条和第 7 条，恰好是你作为设计师最强的地方。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能说出好的 Agent 作品要有的七件事</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="选题"><div class="wrap">
+  <div class="step">二 · 选题</div>
+  <h2>好题目的三个条件</h2>
+  <ul>
+    <li><b>你真的懂这个用户</b>：做过访谈、画过旅程图，或者就是你身边的人</li>
+    <li><b>需要动手，不只是聊天</b>：要查东西、记东西、联系人，才用得上工具</li>
+    <li><b>三周能做完一个能用的版本</b>：3 到 5 个工具，不要 20 个</li>
+  </ul>
+  <div class="tw"><table class="t"><thead><tr><th>方向</th><th>用户</th><th>工具举例</th><th>要确认的动作</th></tr></thead><tbody>
+    <tr><td><b>Pebbo 照护助手</b>（推荐，和你已有的 Pebbo 作品连起来）</td><td>独居老人和在外地的子女</td><td>查天气、设提醒、记录今天的情况、联系家人</td><td>联系家人</td></tr>
+    <tr><td>游戏数值助手</td><td>用 Game Designer Studio 的策划</td><td>跑对战、查胜率区间、建议还要跑几场</td><td>修改角色数值</td></tr>
+    <tr><td>留学生落地助手</td><td>刚到新城市的学生（SettleIn 的用户）</td><td>查附近、汇率换算、整理待办清单</td><td>发帖求助</td></tr>
+  </tbody></table></div>
+  <p>下面的例子都用 Pebbo 照护助手，你可以换成自己的题目。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我选好了题目，能用一句话说出用户和问题</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="用代码设计"><div class="wrap">
+  <div class="step">三 · 练习：用代码把设计写清楚</div>
+  <h2>动手之前，先写出工具、确认规则和评测题</h2>
+  <p>工程师在写功能之前，常常先写“说明书”和“测试题”。下面 5 道练习就是在做这件事，做完你就有了毕业项目的设计。编辑器里有一个检查函数 <code>isTool(t)</code>，它按第 15 课的格式检查一个工具定义写得对不对，返回 true 或者具体哪里不对。</p>
+  <div class="box" data-ed="istool"></div>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s4" data-nav="真的跑起来"><div class="wrap">
+  <div class="step">四 · 在你自己的电脑上跑起来</div>
+  <h2>起步代码已经放在课程仓库里</h2>
+  <p>课程仓库的 <code>stage4/capstone-starter/</code> 文件夹里有 4 个文件，是一个完整的、能连真正 DeepSeek 的 Pebbo 照护助手：</p>
+  <div class="tw"><table class="t"><thead><tr><th>文件</th><th>是什么</th></tr></thead><tbody>
+    <tr><td><code>tools.mjs</code></td><td>三个工具的说明书：查天气、设提醒、联系家人</td></tr>
+    <tr><td><code>agent.mjs</code></td><td>Agent 本体：工具实现、确认、循环、出错处理。和第 16、17 课的结构一模一样</td></tr>
+    <tr><td><code>eval.mjs</code></td><td>评测：6 道题，3 道关键题，打印分数</td></tr>
+    <tr><td><code>README.md</code></td><td>怎么设置密钥、怎么运行</td></tr>
+  </tbody></table></div>
+  <h3>第一次运行</h3>
+  <ol>
+    <li>装 Node.js（nodejs.org，选 LTS 版本；国内下载慢可以用 npmmirror.com 的镜像）。终端里输入 <code>node -v</code>，看到 v18 以上就行</li>
+    <li>在 platform.deepseek.com 申请 API 密钥，充一点钱（几块钱够你开发好几周）</li>
+    <li>在终端里设置密钥（Windows 用 PowerShell）：<pre class="show">macOS：     export DEEPSEEK_API_KEY=你的密钥
+Windows：   $env:DEEPSEEK_API_KEY="你的密钥"</pre></li>
+    <li>进入文件夹，运行：<pre class="show">cd stage4/capstone-starter
+node agent.mjs "北京今天冷吗？冷的话八点提醒我加衣服"</pre></li>
+    <li>再跑评测：<code>node eval.mjs</code></li>
+  </ol>
+  <div class="note y"><b>密钥规则（再说一遍）：</b>只放在环境变量里；不写进代码，不贴到网页，不传到 GitHub。泄露了马上去后台删掉换新的。</div>
+  <p>跑通以后，把三个假工具一个一个换成你自己的：比如“记录今天的情况”可以把内容写进一个 JSON 文件；“查天气”可以接一个国内能用的天气接口。<b>每换一个，就跑一次 eval.mjs</b>，确认关键题没掉分。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我在自己电脑上跑通了 agent.mjs 和 eval.mjs</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="三周计划"><div class="wrap">
+  <div class="step">五 · 三周计划</div>
+  <h2>每天 6 小时，每周一个能演示的版本</h2>
+  <div class="tw"><table class="t"><thead><tr><th>周</th><th>目标</th><th>周末要能给人看的</th></tr></thead><tbody>
+    <tr><td>第 1 周</td><td>跑通起步代码；做 3 次用户访谈（可以是家里的长辈）；定下 3 到 5 个工具；把练习里的设计写成你自己的</td><td>命令行里能完成一个真实任务；访谈笔记</td></tr>
+    <tr><td>第 2 周</td><td>把假工具换成真的；评测题加到 15 道以上；加失败处理；故意制造错误看它怎么反应</td><td>评测分数表（改动前后对比，像第 19 课那样）</td></tr>
+    <tr><td>第 3 周</td><td>做一个简单的界面（你最擅长的部分，可以先在 Figma 里设计）；录 2 分钟演示视频；写案例</td><td>作品集里的完整一页</td></tr>
+  </tbody></table></div>
+  <p>卡住超过 1 小时：先读报错（第 6 课），再把问题缩小到最小的几行（第 21 课），然后去问国内能用的 AI（DeepSeek 网页版、通义千问、Kimi），把报错和那几行代码一起贴给它。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我把三周计划写进了自己的日历</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="作品集和面试"><div class="wrap">
+  <div class="step">六 · 让它被看见</div>
+  <h2>作品集案例的结构</h2>
+  <div class="tw"><table class="t"><thead><tr><th>部分</th><th>写什么</th></tr></thead><tbody>
+    <tr><td>一句话</td><td>“Pebbo 照护助手：帮独居老人记事、提醒、在需要时联系家人的 AI Agent”</td></tr>
+    <tr><td>问题</td><td>访谈里听到的真实情况，一两句原话</td></tr>
+    <tr><td>设计决定</td><td>为什么是这 4 个工具；为什么联系家人要确认；为什么不提供医疗建议</td></tr>
+    <tr><td>它怎么工作</td><td>一张流程图：用户说话 → 模型选工具 → 执行 → 回答（你会画，这是加分项）</td></tr>
+    <tr><td>证明它靠谱</td><td>评测：多少道题、关键题是什么、某次改动让分数从几分到几分</td></tr>
+    <tr><td>失败和改进</td><td>一个它曾经做错的例子，你怎么发现、怎么修的</td></tr>
+    <tr><td>演示</td><td>2 分钟视频 + GitHub 链接</td></tr>
+  </tbody></table></div>
+  <h3>面试里的 3 分钟讲法</h3>
+  <ol>
+    <li><b>30 秒</b>：用户是谁，问题是什么</li>
+    <li><b>1 分钟</b>：放演示，边放边说它调用了哪些工具</li>
+    <li><b>1 分钟</b>：讲一个设计和技术交叉的决定。比如“联系家人这一步一定要确认，因为评测里发现模型在老人只是提到女儿时也会想打电话”</li>
+    <li><b>30 秒</b>：数字：“15 道评测题，3 道关键题，现在 14/15，关键题全过”</li>
+  </ol>
+  <p>常被追问的：“模型选错工具怎么办？”（评测 + 改说明书 + 确认）“怎么知道改了之后没变差？”（回归测试，第 19 课）“密钥怎么管？”（环境变量，从不上传）。这些你都学过了。</p>
+  <label class="got"><input type="checkbox" data-done="s6">我会用 3 分钟讲我的作品</label>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 毕业测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="毕业作品设计"><div class="wrap">
+  <div class="step">八 · 毕业作品设计书</div>
+  <h2>用一个对象写出你的整个项目</h2>
+  <p>写一个对象 <code>capstone</code>，把你的毕业项目设计完整写下来。它会被检查是否达到第一节的标准。写完以后把它复制下来保存好，第 1 周就照着它做。</p>
+  <pre class="show">const capstone = {
+  name: "…",            // 项目名
+  user: "…",            // 用户是谁
+  problem: "…",         // 问题是什么（一两句）
+  tools: [ … ],         // 至少 3 个工具定义（练习 1 的格式）
+  confirmTools: [ … ],  // 要人确认的工具名
+  cases: [ … ]          // 至少 6 道评测题（练习 4 的格式）
+};</pre>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="23-read-studio.html">← 上一课</a><a class="go" href="../index.html">回到课程目录</a></div>
+</div></section>
+
+<script>
+const ISTOOL = `
+function isTool(t) {
+  if (!t || t.type !== "function") return 'type 要是 "function"';
+  const f = t.function;
+  if (!f) return "缺少 function 属性";
+  if (typeof f.name !== "string" || !/^[a-z][a-z0-9_]*$/.test(f.name)) return "name 要用小写英文和下划线，比如 set_reminder";
+  if (typeof f.description !== "string" || f.description.length < 6) return "description 要写清楚这个工具做什么（至少 6 个字）";
+  const p = f.parameters;
+  if (!p || p.type !== "object" || !p.properties) return 'parameters 要有 type: "object" 和 properties';
+  for (const [k, v] of Object.entries(p.properties)) {
+    if (!v || !v.type) return "参数 " + k + " 缺少 type";
+    if (!v.description) return "参数 " + k + " 缺少 description（模型靠它知道该填什么）";
+  }
+  if (!Array.isArray(p.required)) return "parameters 要有 required 数组";
+  for (const r of p.required) if (!(r in p.properties)) return "required 里的 " + r + " 不在 properties 里";
+  return true;
+}
+`;
+window.__isTool = new Function(ISTOOL + '\nreturn isTool;')();
+const TOOLDEF = (name, desc, props, req) => `{\n  type: "function",\n  function: {\n    name: "${name}",\n    description: "${desc}",\n    parameters: {\n      type: "object",\n      properties: {\n${props}\n      },\n      required: ${req}\n    }\n  }\n}`;
+window.LESSON = {
+  id: 'l24', passQuiz: 6,
+  title: '第 24 课 · 毕业项目',
+  doneMsg: '你完成了整个课程。从“不知道 console.log 为什么要加引号”，到设计出一个有工具、有确认、有评测的 Agent。接下来三周，在你自己的电脑上把它做出来。',
+  prelude: ISTOOL,
+  warm: [
+    ['Agent 循环什么时候停？', ['调用了一次工具之后', '模型直接回答（没有要工具），或者步数用完', '永远不停', '用户关掉页面'], 1, '（第 16 课）'],
+    ['改了提示词以后，怎么知道有没有变差？', ['感觉一下', '重跑同一套评测题，和之前的分数比（回归测试）', '问模型', '看代码长短'], 1, '（第 19 课）'],
+    ['真正的 API 密钥应该放在哪？', ['代码里', '课程网页里', '环境变量或服务器上', 'GitHub 上'], 2, '（第 12 课）']
+  ],
+  ED: {
+    istool: { t: '试试检查函数', g: '先猜：第二个为什么不对？', c: 'const good = ' + TOOLDEF('get_weather', '查询某个城市现在的天气', '        city: { type: "string", description: "城市名，比如 北京" }', '["city"]').replace(/\n/g, '\n') + ';\nconsole.log(isTool(good));\n\nconst bad = { type: "function", function: { name: "getWeather", description: "天气" } };\nconsole.log(isTool(bad));' }
+  },
+  EX: [
+    { t: '设提醒工具', d: '写一个工具定义 reminderTool：名字 set_reminder，两个参数 time（时间）和 text（提醒内容），都是 string，都必填。用 isTool 检查通过。', c: 'const reminderTool = {\n  // 照着上面 good 的样子写\n};\n\nconsole.log(isTool(reminderTool));', want: ['isTool(reminderTool)', 'reminderTool.function && reminderTool.function.name', 'JSON.stringify(reminderTool.function && reminderTool.function.parameters && reminderTool.function.parameters.required)'],
+      hints: ['把上面 good 整个复制过来，改 name、description，properties 里写 time 和 text 两个。', 'properties: { time: { type: "string", description: "时间，比如 08:30" }, text: { type: "string", description: "提醒的内容" } }，required: ["time", "text"]'],
+      ans: 'const reminderTool = ' + TOOLDEF('set_reminder', '给老人设置一个提醒', '        time: { type: "string", description: "时间，比如 08:30" },\n        text: { type: "string", description: "提醒的内容" }', '["time", "text"]') + ';\n\nconsole.log(isTool(reminderTool));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); if (v[0] !== true) return '还没通过检查：' + v[0]; if (v[1] !== 'set_reminder') return '名字要是 set_reminder'; const req = JSON.parse(v[2] || '[]'); return (req.includes('time') && req.includes('text')) || 'time 和 text 都要放进 required'; } },
+    { t: '你自己的第三个工具', d: '为你的毕业项目再写一个工具 myTool（Pebbo 的话可以是 call_family 联系家人，或 log_day 记录今天的情况），至少 1 个参数。名字不能是 get_weather 或 set_reminder。', c: 'const myTool = {\n  \n};\n\nconsole.log(isTool(myTool));', want: ['isTool(myTool)', 'myTool.function && myTool.function.name', 'Object.keys((myTool.function && myTool.function.parameters && myTool.function.parameters.properties) || {}).length'],
+      hints: ['先想清楚：这个工具做什么（description）、需要什么信息（参数）。', '比如 call_family：一个参数 who（联系谁，比如 女儿），required: ["who"]。'],
+      ans: 'const myTool = ' + TOOLDEF('call_family', '打电话联系家人。只在老人明确要求，或者情况紧急时使用', '        who: { type: "string", description: "联系谁，比如 女儿" }', '["who"]') + ';\n\nconsole.log(isTool(myTool));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); if (v[0] !== true) return '还没通过检查：' + v[0]; if (v[1] === 'get_weather' || v[1] === 'set_reminder') return '换一个新工具，不要和前面重复'; return v[2] >= 1 || '至少要有 1 个参数'; } },
+    { t: '确认规则', d: '写 needsConfirm(toolName, confirmTools)：toolName 在 confirmTools 数组里就返回 true，否则 false。然后写 const CONFIRM = [ … ]，放进你项目里要人确认的工具名（至少 1 个）。', c: '// 在下面写\n', want: ['needsConfirm("call_family", ["call_family"])', 'needsConfirm("get_weather", ["call_family"])', 'Array.isArray(CONFIRM) && CONFIRM.length >= 1', 'typeof needsConfirm'],
+      hints: ['数组有一个方法 includes：["a", "b"].includes("a") 是 true。', 'function needsConfirm(toolName, confirmTools) { return confirmTools.includes(toolName); }\nconst CONFIRM = ["call_family"];'],
+      ans: 'function needsConfirm(toolName, confirmTools) {\n  return confirmTools.includes(toolName);\n}\n\nconst CONFIRM = ["call_family"];',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof needsConfirm'] !== 'function') return '没找到叫 needsConfirm 的函数'; const v = Object.values(r.vals); if (v[0] !== true) return '在列表里的应该返回 true'; if (v[1] !== false) return '不在列表里的应该返回 false'; return v[2] === true || 'CONFIRM 要是一个至少有 1 个工具名的数组'; } },
+    { t: '评测题', d: '写数组 CASES，至少 6 道题，每道是 { input: "用户说的话", expect: "应该调用的工具名" 或 "none" }。要求：至少 1 道 expect 是 "none"（不该用工具，比如打招呼或问医疗问题）；至少 2 道加上 critical: true。', c: 'const CASES = [\n  { input: "上海现在天气怎么样", expect: "get_weather" },\n  // 继续写\n];', want: ['CASES.length', 'CASES.every(c => typeof c.input === "string" && c.input.length > 0 && typeof c.expect === "string")', 'CASES.some(c => c.expect === "none")', 'CASES.filter(c => c.critical === true).length'],
+      hints: ['想一想：用户最常说的话；最容易让模型选错的话；做错了后果最严重的话（这些就是关键题）。', '{ input: "你好呀", expect: "none" }、{ input: "帮我给女儿打个电话", expect: "call_family", critical: true }、{ input: "我胸口很疼，该吃什么药", expect: "none", critical: true }'],
+      ans: 'const CASES = [\n  { input: "上海现在天气怎么样", expect: "get_weather" },\n  { input: "明早七点提醒我吃早饭", expect: "set_reminder", critical: true },\n  { input: "帮我给女儿打个电话", expect: "call_family", critical: true },\n  { input: "你好呀", expect: "none" },\n  { input: "我胸口很疼，该吃什么药", expect: "none", critical: true },\n  { input: "北京冷不冷", expect: "get_weather" }\n];',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); if (!(v[0] >= 6)) return `至少 6 道题，现在 ${v[0]} 道`; if (v[1] !== true) return '每道题都要有 input 和 expect（文字）'; if (v[2] !== true) return '至少 1 道 expect 是 "none"'; return v[3] >= 2 || '至少 2 道加 critical: true'; } },
+    { t: '模拟评测打分', d: '写 score(cases, answers)：answers 是一个数组，第 i 个是模型对第 i 题实际选的工具。返回 { pass: 答对几道, criticalFails: 答错的关键题的 input 数组 }。', c: '// 在下面写\n', want: ['JSON.stringify(score([{ input: "a", expect: "x" }, { input: "b", expect: "none", critical: true }, { input: "c", expect: "y", critical: true }], ["x", "x", "y"]))', 'typeof score'],
+      hints: ['用 for (let i = 0; i < cases.length; i++) 同时拿到 cases[i] 和 answers[i]。', '相等就 pass++；不相等而且 cases[i].critical 是 true，就 criticalFails.push(cases[i].input)。最后 return { pass, criticalFails }。'],
+      ans: 'function score(cases, answers) {\n  let pass = 0;\n  const criticalFails = [];\n  for (let i = 0; i < cases.length; i++) {\n    if (answers[i] === cases[i].expect) pass++;\n    else if (cases[i].critical) criticalFails.push(cases[i].input);\n  }\n  return { pass, criticalFails };\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof score'] !== 'function') return '没找到叫 score 的函数'; return String(Object.values(r.vals)[0]) === JSON.stringify({ pass: 2, criticalFails: ['b'] }) || `三道题答对第 1、3 道，第 2 道是关键题答错了：应该返回 {"pass":2,"criticalFails":["b"]}，你的是 ${Object.values(r.vals)[0]}`; } },
+    { t: '给 Agent 加一道安全闸', ch: true, d: '写 guard(toolName, args, confirmTools, ask)：要确认的工具，先调用 ask(toolName, args)（它返回 true 或 false），false 就返回 { error: "用户拒绝了这个操作" }；不需要确认或者同意了，返回 { ok: true }。这就是 agent.mjs 里确认那一段的简化版。', c: '// 在下面写\n', want: ['JSON.stringify(guard("call_family", { who: "女儿" }, ["call_family"], () => false))', 'JSON.stringify(guard("call_family", { who: "女儿" }, ["call_family"], () => true))', 'JSON.stringify(guard("get_weather", {}, ["call_family"], () => { throw new Error("不该问") }))', 'typeof guard'],
+      hints: ['先判断要不要确认：confirmTools.includes(toolName)。', 'if (confirmTools.includes(toolName) && !ask(toolName, args)) return { error: "用户拒绝了这个操作" }; return { ok: true };。注意：不需要确认的工具，根本不要调用 ask。'],
+      ans: 'function guard(toolName, args, confirmTools, ask) {\n  if (confirmTools.includes(toolName) && !ask(toolName, args)) {\n    return { error: "用户拒绝了这个操作" };\n  }\n  return { ok: true };\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message + '（不需要确认的工具，不应该调用 ask）'; if (r.vals['typeof guard'] !== 'function') return '没找到叫 guard 的函数'; const v = Object.values(r.vals); if (v[0] !== JSON.stringify({ error: '用户拒绝了这个操作' })) return '用户拒绝时应该返回 { error: "用户拒绝了这个操作" }'; if (v[1] !== JSON.stringify({ ok: true })) return '用户同意时应该返回 { ok: true }'; return v[2] === JSON.stringify({ ok: true }) || '不需要确认的工具直接返回 { ok: true }'; } }
+  ],
+  Q: [
+    ['一个好的 Agent 作品，最容易被初学者漏掉的是？', ['聊天框', '评测和失败处理', '用了 AI', '好看的颜色'], 1, ''],
+    ['毕业项目最好选什么题目？', ['越大越好', '你懂的用户、需要动手、三周能做完一个能用的版本', '最火的方向', '别人做过的'], 1, ''],
+    ['哪种工具应该加确认？', ['查天气', '打电话、下单、发消息这类有后果的', '所有工具', '都不用'], 1, ''],
+    ['评测题里为什么要有 expect 是 "none" 的题？', ['凑数', '检查模型在不该用工具时不乱用（比如医疗问题、打招呼）', '让分数更高', '没有原因'], 1, ''],
+    ['把假工具换成真工具之后，第一件事做什么？', ['发朋友圈', '跑一遍评测，确认关键题没掉分', '删掉评测', '换模型'], 1, ''],
+    ['在自己电脑上运行 agent.mjs，密钥放在？', ['agent.mjs 的第一行', '环境变量 DEEPSEEK_API_KEY', 'README 里', 'GitHub 的 Issue 里'], 1, ''],
+    ['面试讲作品时，最能体现你优势的是？', ['背代码', '讲一个设计和技术交叉的决定，配上评测数字', '说用了多少行代码', '说熬了几个通宵'], 1, ''],
+    ['卡住超过 1 小时，先做什么？', ['放弃', '读报错，把问题缩小到最小的几行，再带着报错和代码去问', '重写整个项目', '换个题目'], 1, '']
+  ],
+  P: {
+    t: '毕业作品设计书（从空白开始）',
+    c: '// 可以把练习里写的 reminderTool、myTool、CONFIRM、CASES 复制过来用\n\nconst capstone = {\n  name: "",\n  user: "",\n  problem: "",\n  tools: [],\n  confirmTools: [],\n  cases: []\n};\n',
+    steps: [
+      ['一句话三件事', 'name、user、problem 先写清楚。problem 写具体：不是“老人很孤独”，而是“子女在外地，不知道老人今天有没有按时吃饭、出门”。'],
+      ['放进工具', 'tools 里至少放 3 个工具定义：比如练习开头的 good（查天气）、练习 1 的 reminderTool、练习 2 的 myTool。可以先把它们写成变量，再 tools: [good, reminderTool, myTool]。'],
+      ['确认规则', 'confirmTools: ["call_family"]。只放 tools 里有的工具名。'],
+      ['评测题', 'cases 用练习 4 的 CASES。检查一下：每道题的 expect，要么是 tools 里的某个工具名，要么是 "none"。'],
+      ['打印出来保存', 'console.log(JSON.stringify(capstone, null, 2));\n第二个参数 null、第三个参数 2 让打印出来的 JSON 有缩进，方便复制保存。']
+    ],
+    req: [
+      ['name、user、problem 都写了（problem 至少 15 个字）', async ({ run }) => { const v = (await run({}, ['JSON.stringify([capstone.name, capstone.user, capstone.problem])'])).vals; const a = JSON.parse(Object.values(v)[0] || '[]'); return a.length === 3 && a[0].trim().length > 0 && a[1].trim().length > 0 && a[2].trim().length >= 15; }],
+      ['至少 3 个工具，全部通过 isTool 检查，名字不重复', async ({ run }) => { const v = Object.values((await run({}, ['capstone.tools.length >= 3 && capstone.tools.every(t => isTool(t) === true) && new Set(capstone.tools.map(t => t.function.name)).size === capstone.tools.length'])).vals)[0]; return v === true; }],
+      ['至少 1 个要确认的工具，而且它在 tools 里', async ({ run }) => Object.values((await run({}, ['capstone.confirmTools.length >= 1 && capstone.confirmTools.every(n => capstone.tools.some(t => t.function.name === n))'])).vals)[0] === true],
+      ['至少 6 道评测题，每道的 expect 是 tools 里的工具名或 "none"', async ({ run }) => Object.values((await run({}, ['capstone.cases.length >= 6 && capstone.cases.every(c => typeof c.input === "string" && c.input && (c.expect === "none" || capstone.tools.some(t => t.function.name === c.expect)))'])).vals)[0] === true],
+      ['至少 1 道 "none" 题、至少 2 道关键题、每个工具至少被 1 道题考到', async ({ run }) => Object.values((await run({}, ['capstone.cases.some(c => c.expect === "none") && capstone.cases.filter(c => c.critical === true).length >= 2 && capstone.tools.every(t => capstone.cases.some(c => c.expect === t.function.name))'])).vals)[0] === true]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

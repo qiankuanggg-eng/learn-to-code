@@ -13,22 +13,56 @@
 
 | 阶段 | 内容 | 课数 |
 |---|---|---|
-| 1 编程基础 | 变量、条件、循环、函数、数组和对象、调试、异步 | 7 |
-| 2 和外部打交道 | 网络请求、JSON、调用 API、调用大模型 | 约 4 |
-| 3 AI Agent | 工具调用、结构化输出、失败处理、评测、回归测试 | 约 6 |
-| 4 读别人的代码 | 读代码五步法、读开源项目、读自己的项目 | 约 3 |
+| 1 编程基础 | 变量、条件、循环、函数、数组和对象、调试、异步 | 7 + 复习 |
+| 2 和外部打交道 | JSON、网络请求、发送数据、调用大模型 | 4 + 复习 |
+| 3 AI Agent | 结构化输出、工具调用、Agent 循环、失败处理、评测、回归测试 | 6 + 复习 |
+| 4 读别人的代码和毕业 | 读代码五步法、读开源项目、读自己的项目、毕业项目 | 4 |
 
-## 已完成
+## 全部课程（已完成）
 
-- [x] 阶段 1 · 第 1 课：[变量和数据类型](stage1/01-variables.html)
-- [x] 阶段 1 · 第 2 课：[条件判断](stage1/02-conditions.html)
-- [x] 阶段 1 · 第 3 课：[循环](stage1/03-loops.html)
-- [x] 阶段 1 · 第 4 课：[函数](stage1/04-functions.html)
-- [x] 阶段 1 · 第 5 课：[数组和对象](stage1/05-arrays-objects.html)
-- [x] 阶段 1 · 第 6 课：[调试](stage1/06-debugging.html)
-- [x] 阶段 1 · 第 7 课：[异步](stage1/07-async.html)
+**阶段 1**
 
-阶段 1 完成。阶段 2（和外部打交道、调用大模型）制作中。
+- [变量和数据类型](stage1/01-variables.html)
+- [条件判断](stage1/02-conditions.html)
+- [循环](stage1/03-loops.html)
+- [函数](stage1/04-functions.html)
+- [数组和对象](stage1/05-arrays-objects.html)
+- [调试](stage1/06-debugging.html)
+- [异步](stage1/07-async.html)
+- [复习课：日结报表](stage1/08-review.html)
+- [阶段 1 速查卡](stage1/cheatsheet.html)
+
+**阶段 2**
+
+- [JSON](stage2/09-json.html)
+- [网络请求](stage2/10-fetch.html)
+- [发送数据](stage2/11-post.html)
+- [调用大模型](stage2/12-llm.html)
+- [复习课：智能前台](stage2/13-review.html)
+- [阶段 2 速查卡](stage2/cheatsheet.html)
+
+**阶段 3**
+
+- [结构化输出](stage3/14-structured.html)
+- [工具调用](stage3/15-tools.html)
+- [Agent 循环](stage3/16-agent-loop.html)
+- [失败处理](stage3/17-failures.html)
+- [评测](stage3/18-evals.html)
+- [回归测试](stage3/19-regression.html)
+- [复习课：天气 Agent](stage3/20-review.html)
+- [阶段 3 速查卡](stage3/cheatsheet.html)
+
+**阶段 4**
+
+- [读代码五步法](stage4/21-read-code.html)
+- [读一个开源项目](stage4/22-open-source.html)
+- [读 Game Designer Studio](stage4/23-read-studio.html)
+- [毕业项目](stage4/24-capstone.html)
+- [阶段 4 速查卡](stage4/cheatsheet.html)
+
+**复习工具**：[错题本](review/wrongbook.html)（每课答错的题会自动收进来）
+
+**毕业项目起步代码**：[stage4/capstone-starter](stage4/capstone-starter/)，在自己电脑上用 Node.js 连真正的 DeepSeek 运行，说明见里面的 README。
 
 ## 每一课都有
 

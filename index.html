@@ -84,7 +84,7 @@ code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padd
   <p class="lead">学新的，也别忘了旧的。</p>
   <div class="how">
     <div><b><a href="review/wrongbook.html">错题本</a></b><br>所有课的测验和热身题里答错的题，自动收集在这里，可以反复重做。</div>
-    <div><b>速查卡</b><br><a href="stage1/cheatsheet.html">阶段 1</a> · <a href="stage2/cheatsheet.html">阶段 2</a> · <a href="stage3/cheatsheet.html">阶段 3</a><br>每个阶段的语法和常见错误，一页查完，可以打印。</div>
+    <div><b>速查卡</b><br><a href="stage1/cheatsheet.html">阶段 1</a> · <a href="stage2/cheatsheet.html">阶段 2</a> · <a href="stage3/cheatsheet.html">阶段 3</a> · <a href="stage4/cheatsheet.html">阶段 4</a><br>每个阶段的语法和常见错误，一页查完，可以打印。</div>
     <div><b>每课开头的热身题</b><br>从第 2 课起，每课开头 3 道题考前面的内容。</div>
     <div><b>阶段复习课</b><br>每个阶段学完，有一课把内容混在一起练，再做一个综合小作品。</div>
   </div>
@@ -106,7 +106,7 @@ const C={
  s1:[['stage1/01-variables','l1','变量和数据类型','盒子、let 和 const、数字和字符串、模板字符串、读报错'],['stage1/02-conditions','l2','条件判断','比较、if / else、else if、且或非'],['stage1/03-loops','l3','循环','for、累加、while、break 和 continue'],['stage1/04-functions','l4','函数','参数、return、箭头函数、作用域'],['stage1/05-arrays-objects','l5','数组和对象','下标、遍历、对象、对象数组、map / filter / find'],['stage1/06-debugging','l6','调试','读报错、打印中间值、缩小范围、问对问题'],['stage1/07-async','l7','异步','等待、Promise、async / await、处理失败、Promise.all'],['stage1/08-review','r1','阶段 1 复习','知识地图、综合练习、混合测验、奶茶店日结报表',1]],
  s2:[['stage2/09-json','l9','JSON','程序之间交换数据的格式'],['stage2/10-fetch','l10','网络请求和 fetch','浏览器和服务器怎么对话、拿数据、状态码'],['stage2/11-post','l11','POST 和 API Key','发送数据、身份验证、保护你的 Key'],['stage2/12-llm','l12','调用大模型','messages、多轮对话、系统提示词'],['stage2/13-review','r2','阶段 2 复习','知识地图、综合练习、混合测验、智能点单前台',1]],
  s3:[['stage3/14-structured','l14','提示词和结构化输出','让模型按固定格式回答，并检查它'],['stage3/15-tools','l15','工具调用','让模型调用你写的函数'],['stage3/16-agent-loop','l16','Agent 循环','一步步调用工具，直到完成任务'],['stage3/17-failures','l17','失败处理','超时、出错、重试、关键操作先确认'],['stage3/18-evals','l18','评测','怎么知道 Agent 做得好不好'],['stage3/19-regression','l19','回归测试和迭代','改好一处没改坏另一处'],['stage3/20-review','r3','阶段 3 复习','知识地图、综合练习、混合测验、天气助手 Agent + 评测集',1]],
- s4:[['stage4/21-read-code','l21','读代码五步法','揭开模拟大模型的真面目，在别人的代码里找 bug'],['stage4/22-open-source','l22','读一个开源项目','nanoid：README、package.json、源代码、测试、三种随机数'],['','l23','读 Game Designer Studio','用自己的项目做期末考'],['','l24','毕业项目','设计并做出你自己的 Agent 作品']]
+ s4:[['stage4/21-read-code','l21','读代码五步法','揭开模拟大模型的真面目，在别人的代码里找 bug'],['stage4/22-open-source','l22','读一个开源项目','nanoid：README、package.json、源代码、测试、三种随机数'],['stage4/23-read-studio','l23','读 Game Designer Studio','TypeScript 速读、跟着数据走过七个文件、伤害公式和置信区间'],['stage4/24-capstone','l24','毕业项目','设计书、起步代码、三周计划、作品集和面试讲法']]
 };
 const done=k=>{try{if(JSON.parse(localStorage.getItem('zero-'+k+'-complete')||'false'))return true;const d=JSON.parse(localStorage.getItem('zero-'+k+'-done')||'{}');return k==='l1'&&Object.values(d).filter(Boolean).length>=5}catch(e){return false}};
 let n=0;
