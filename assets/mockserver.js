@@ -199,4 +199,5 @@ window.MOCK_SERVER = async (url, o = {}) => {
   return null;
 };
 window.MOCK_DATA = { MENU };
+window.MOCK_INTERNAL = { findDrink, findCount, findSweet, intents, pickTool, describeTool, think, shop, deepseek };
 }

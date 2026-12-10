@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 读代码五步法</title>
+<meta name="claude:search" content="零基础编程阶段 4 第 21 课：读代码五步法。用课程里的模拟大模型做阅读材料：先知道它做什么、找入口、跟着数据走、读测试或自己写测试、改一个地方看后果；在别人的代码里找出真实的 bug。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.viewer{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0}
+.viewer .tabs{display:flex;gap:4px;overflow-x:auto;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.viewer .tabs button{flex:none;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:14px}
+.viewer .tabs button.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.viewer pre{margin:0;padding:12px 14px;max-height:460px;overflow:auto;font-size:13.5px;line-height:1.65;background:var(--bg)}
+.viewer .cap{padding:8px 14px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 4 读别人的代码 · 第 21 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>读代码五步法：揭开“模拟大模型”的真面目</h1>
+  <p>整个阶段 3，你都在和一个“模拟大模型”说话。它真的懂你吗？其实它只是一段几百行的规则代码，是课程作者写的，你从来没看过。今天就用它来练习：<b>读一段不是你写的代码</b>，弄懂它怎么工作，还要在里面找出真实存在的 bug。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>欢迎来到阶段 4：从“会写”到“会读”</h2>
+  <div class="day">
+    <div><b>2 小时</b>读第一到第五节，跟着五步读一遍模拟大模型</div>
+    <div><b>2 小时</b>5 道练习 + 1 道挑战题，其中两道是找真实的 bug</div>
+    <div><b>1.5 小时</b>小作品：一份读码报告</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note">编辑器里可以用 <code>MOCK_INTERNAL</code> 直接调用模拟大模型内部的函数，比如 <code>MOCK_INTERNAL.findCount("来两杯")</code>。下面的代码查看器显示的就是这些函数的真实源代码。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="第 1 步"><div class="wrap">
+  <div class="step">一 · 第 1 步：先知道它是干什么的</div>
+  <h2>读代码之前，先当它的“用户”</h2>
+  <p>第 6 课讲过五步法。读陌生代码难，是因为“它要干什么”和“它怎么做到的”两件事都不懂。所以第一步只解决前一件：<b>先别看代码</b>，看说明、看它的表现。</p>
+  <p>模拟大模型你已经用了很久，回想一下它的表现：</p>
+  <ul>
+    <li>你说“芝士葡萄还有吗”，它会调用 check_stock</li>
+    <li>你说“来一杯”但没说哪款，它会问“你想要哪一款饮料呢？”</li>
+    <li>你要求 JSON，它会把 JSON 包在 <code>```json</code> 里</li>
+    <li>温度调到 1.5 以上，它有时会偷懒不调用工具</li>
+  </ul>
+  <p>文件开头的注释也写了它是什么：“模拟大模型：格式和 DeepSeek 官方一致，用规则模拟回答”。带着这些“已知的表现”去读代码，你就是在找“这个表现是哪几行造成的”，目标清楚多了。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我会在读代码前先弄清楚它的表现</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="第 2 步"><div class="wrap">
+  <div class="step">二 · 第 2 步：找入口</div>
+  <h2>请求是从哪一行进来的？</h2>
+  <p>每段程序都有一个“门”：外面的东西从这里进来。找到门，才知道从哪里开始读。模拟服务器的门是 <code>MOCK_SERVER</code>：课程编辑器里的 <code>fetch</code> 会先把请求交给它。</p>
+  <pre class="show">window.MOCK_SERVER = async (url, o = {}) =&gt; {
+  let u; try { u = new URL(url); } catch (e) { return null; }
+  if (u.host === 'api.naicha.shop') return shop(u, o);         // 奶茶店
+  if (u.host === 'api.weather.mock') return weather(u);         // 天气
+  if (u.host === 'api.deepseek.com' &amp;&amp; …) return deepseek(u, o); // 大模型
+  return null;                                                  // 都不是：交给真实网络
+};</pre>
+  <p>只看这几行，整体结构就清楚了：<b>按网址的域名分发</b>给三个函数。想研究大模型，下一步就去读 <code>deepseek</code>。找入口的常见办法：看文件最后导出了什么、看 package.json 里写的入口文件（下一课会用到）、搜索“谁调用了它”。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会先找入口，从入口看出整体结构</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="第 3 步"><div class="wrap">
+  <div class="step">三 · 第 3 步：跟着数据走</div>
+  <h2>一个请求，经过了哪些函数</h2>
+  <p>点下面的标签看真实源代码（压缩成了一行一行，空格少一点，但内容一样）。<b>不要从第一行逐字读到最后一行</b>，先看“骨架”：有几个大的 if？每一段的注释说了什么？</p>
+  <div class="viewer" id="viewer"></div>
+  <p>跟着“芝士葡萄还有吗？有的话来一杯”走一遍：</p>
+  <ol>
+    <li><code>deepseek</code>：检查 Key、模型名、messages，等一会儿（假装在思考），然后交给 <code>think</code></li>
+    <li><code>think</code> 第 2 段（“有工具可用”）：调用 <code>intents</code> 判断意图，得到 stock 和 order 都是 true；<code>findDrink</code> 找到“芝士葡萄”</li>
+    <li>因为 stock 为 true，先用 <code>pickTool</code> 找名字里有 stock 的工具，返回一个 check_stock 的调用</li>
+    <li>你执行工具后再请求，<code>think</code> 进入第 1 段（“刚收到工具结果”）：库存是 0，不下单，用 <code>describeTool</code> 生成“已经卖完了”</li>
+  </ol>
+  <p>你在第 16 课看到的“先查库存、卖完了就不下单”，原来是这几行规则造成的。<b>真的大模型不是这样工作的</b>，它靠的是从海量文字里学到的能力，而不是写死的规则。但读懂这段代码，你就知道了“为什么课程里它表现得这么稳定”。</p>
+  <div class="note y"><b>读不懂的时候：</b>把一个函数复制给 AI，让它解释每一行，这完全可以。但读完要<b>自己运行验证</b>：调用这个函数，看结果和你理解的是否一致。下面的编辑器就是干这个用的。</div>
+  <div class="box" data-ed="trace"></div>
+  <label class="got"><input type="checkbox" data-done="s3">我能说出一个请求依次经过了哪些函数</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="第 4 步"><div class="wrap">
+  <div class="step">四 · 第 4 步：读测试，没有测试就自己写</div>
+  <h2>测试是“这段代码承诺了什么”的说明书</h2>
+  <p>有测试的项目，读测试最快：每个测试都在说“输入这个，应该得到那个”（下一课的开源项目就有）。模拟大模型<b>没有写测试</b>，这在真实项目里也很常见。那就自己写：列出几个你认为它该有的表现，跑一遍，看对不对。</p>
+  <div class="box" data-ed="tests"></div>
+  <p>看到了吗？“十二杯”被认成了 2 杯，“芝士奶盖”被认成了“芝士葡萄”。这是两个<b>真实存在的 bug</b>，课程作者写的时候没想到。只看代码很难发现，写几个测试就暴露了。练习 3、4 会让你修它。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会给没有测试的代码自己写测试</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="第 5 步"><div class="wrap">
+  <div class="step">五 · 第 5 步：改一个地方，看后果</div>
+  <h2>猜对了后果，才算真懂</h2>
+  <p>最后一步：改一处代码，<b>先猜</b>会发生什么，再运行验证。我们没法直接改模拟服务器的文件，但可以“包一层”：写一个新函数，调用原来的函数，只改你想改的部分。这也是真实工作里常用的办法：不动别人的代码，在外面加一层。</p>
+  <div class="box" data-ed="wrap"></div>
+  <h3>五步法总结</h3>
+  <div class="tw"><table class="t"><thead><tr><th>步骤</th><th>问自己</th><th>常用办法</th></tr></thead><tbody>
+    <tr><td>1 它做什么</td><td>这段代码对外表现是什么？</td><td>读 README、注释，自己用一用</td></tr>
+    <tr><td>2 找入口</td><td>外面的东西从哪进来？</td><td>看导出、package.json、谁调用它</td></tr>
+    <tr><td>3 跟着数据走</td><td>一个具体的输入经过了哪些函数？</td><td>先看骨架，挑一个例子一路跟下去</td></tr>
+    <tr><td>4 读测试</td><td>它承诺了什么？</td><td>读测试；没有就自己写几个</td></tr>
+    <tr><td>5 改一处</td><td>我真的懂了吗？</td><td>先猜后果，再运行验证</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s5">我能说出五步法，每一步问什么</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>一份读码报告：findDrink</h2>
+  <p>真实工作里，读懂一段代码后常常要写一份简短的说明，交给同事。写一个 <code>report</code> 对象和两个函数：</p>
+  <ul>
+    <li><code>report</code>：<code>{ purpose, input, output, bugs }</code>，用你自己的话写：这个函数做什么、输入是什么、输出是什么；bugs 是一个数组，写出你发现的问题（至少 1 条）</li>
+    <li><code>testFindDrink(fn)</code>：自己设计至少 5 个测试，对传进来的函数逐个检查，返回没通过的个数</li>
+    <li><code>betterFindDrink(text)</code>：修好的版本，只在完整说出菜单上的饮料名时才认出来</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="../stage3/20-review.html">← 阶段 3 复习</a><a href="../index.html">课程目录</a><a class="go" href="22-open-source.html">下一课：读一个开源项目 →</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l21', passQuiz: 6,
+  title: '第 21 课 · 读代码五步法',
+  doneMsg: '你已经能读懂、测试、修复别人写的代码了。下一课：读一个真正的开源项目。',
+  warm: [
+    ['调试时，结果不对的第一步是？', ['重写', '打印中间值', '换电脑', '问 AI 要答案'], 1, '（第 6 课）'],
+    ['第 16 课的 Agent 遇到“芝士葡萄还有吗？有的话来一杯”，为什么不下单？', ['模型坏了', '查到库存是 0，模型就没有再请求下单', '没有下单工具', '网络错误'], 1, '今天你会看到这是哪几行代码造成的。（第 16 课）'],
+    ['发现一个新问题，修之前应该先？', ['改代码', '写成一道测试题', '换模型', '删掉相关功能'], 1, '（第 19 课）']
+  ],
+  ED: {
+    hello: { t: '直接调用模拟大模型的内部函数', g: '先猜：三行分别打印什么？', c: 'console.log(MOCK_INTERNAL.findDrink("来两杯杨枝甘露"));\nconsole.log(MOCK_INTERNAL.findCount("来两杯杨枝甘露"));\nconsole.log(MOCK_INTERNAL.intents("来两杯杨枝甘露"));' },
+    trace: { t: '跟着一个例子走', c: 'const text = "芝士葡萄还有吗？有的话来一杯";\n\nconsole.log("意图：", MOCK_INTERNAL.intents(text));\nconsole.log("饮料：", MOCK_INTERNAL.findDrink(text));\nconsole.log("杯数：", MOCK_INTERNAL.findCount(text));\n\nconst tools = [{ type: "function", function: { name: "check_stock" } }, { type: "function", function: { name: "place_order" } }];\nconsole.log("先选的工具：", MOCK_INTERNAL.pickTool(tools, "stock"));\nconsole.log("库存是 0 时怎么描述：", MOCK_INTERNAL.describeTool("check_stock", \'{"drink":"芝士葡萄","stock":0}\'));' },
+    tests: { t: '自己写测试', c: 'const tests = [\n  ["来两杯", 2],\n  ["要3杯", 3],\n  ["来一杯", 1],\n  ["十二杯", 12],\n  ["随便看看", null]\n];\nfor (const [input, want] of tests) {\n  const got = MOCK_INTERNAL.findCount(input);\n  console.log(`${got === want ? "✓" : "✗"} findCount("${input}") 期望 ${want}，实际 ${got}`);\n}\n\nconst drinkTests = [["一杯柠檬茶", "柠檬茶"], ["芝士奶盖", null], ["来杯可乐", null]];\nfor (const [input, want] of drinkTests) {\n  const got = MOCK_INTERNAL.findDrink(input);\n  console.log(`${got === want ? "✓" : "✗"} findDrink("${input}") 期望 ${want}，实际 ${got}`);\n}' },
+    wrap: { t: '包一层，改表现', g: '先猜：两次打印分别是什么？', c: '// 原来的描述\nconsole.log(MOCK_INTERNAL.describeTool("check_stock", \'{"drink":"杨枝甘露","stock":5}\'));\n\n// 包一层：库存少于等于 5 杯时，多提醒一句\nfunction myDescribe(name, content) {\n  const text = MOCK_INTERNAL.describeTool(name, content);\n  const data = JSON.parse(content);\n  if (name === "check_stock" && data.stock > 0 && data.stock <= 5) {\n    return text + "数量不多了，要的话尽快哦。";\n  }\n  return text;\n}\nconsole.log(myDescribe("check_stock", \'{"drink":"杨枝甘露","stock":5}\'));' }
+  },
+  EX: [
+    { t: '先猜再跑', d: '依次打印 MOCK_INTERNAL.findDrink 对这三句话的结果："两杯椰椰拿铁"、"珍珠奶茶少糖"、"来杯咖啡"。', c: '// 在下面写\n',
+      hints: ['三行 console.log，每行调用一次 MOCK_INTERNAL.findDrink(…)。', '先猜结果写在注释里，再运行对比。最后一句菜单上没有，结果是 null。'],
+      ans: 'console.log(MOCK_INTERNAL.findDrink("两杯椰椰拿铁"));\nconsole.log(MOCK_INTERNAL.findDrink("珍珠奶茶少糖"));\nconsole.log(MOCK_INTERNAL.findDrink("来杯咖啡"));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.join('|') === '椰椰拿铁|珍珠奶茶|null' || `应该依次打印 椰椰拿铁、珍珠奶茶、null，你打印了：${r.logs.join(' / ')}` },
+    { t: '意图判断', d: 'MOCK_INTERNAL.intents(text) 返回一个对象，说明这句话里有哪些意图。写函数 activeIntents(text)：返回值为 true 的意图名字组成的数组。比如 "柠檬茶多少钱？" 返回 ["price"]。', c: '// 在下面写\n', want: ['activeIntents("柠檬茶多少钱？")', 'activeIntents("芝士葡萄还有吗？有的话来一杯")', 'activeIntents("你好")', 'typeof activeIntents'],
+      hints: ['const it = MOCK_INTERNAL.intents(text); 然后遍历它的属性名：for (const k in it)（第 14 课见过）。', '值是 true 的就 push 进结果数组：if (it[k]) result.push(k);'],
+      ans: 'function activeIntents(text) {\n  const it = MOCK_INTERNAL.intents(text);\n  const result = [];\n  for (const k in it) {\n    if (it[k]) result.push(k);\n  }\n  return result;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof activeIntents'] !== 'function') return '没找到叫 activeIntents 的函数'; const v = Object.values(r.vals).map(x => JSON.stringify(x)); if (v[0] !== '["price"]') return `"柠檬茶多少钱？" 应该是 ["price"]，你的是 ${v[0]}`; if (v[1] !== '["stock","order"]') return `应该是 ["stock","order"]，你的是 ${v[1]}`; return v[2] === '[]' || '"你好" 没有任何意图，应该是 []'; } },
+    { t: '修 bug：十二杯', d: 'findCount("十二杯") 返回 2，这是 bug。写 fixCount(text)：能认出阿拉伯数字（"3杯"）、一到九（"两杯"）、十（"十杯"）、十几（"十二杯"），没说杯数但有“来一”“要一”返回 1，其他返回 null。可以先读一下原来的 findCount（第三节的查看器里有）。', c: '// 在下面写\n', want: ['fixCount("十二杯")', 'fixCount("十杯")', 'fixCount("两杯")', 'fixCount("要3杯")', 'fixCount("12杯")', 'fixCount("来一杯")', 'fixCount("随便看看")', 'typeof fixCount'],
+      hints: ['先处理阿拉伯数字：const m = text.match(/(\\d+)\\s*杯/); if (m) return Number(m[1]); 再处理中文。', '中文：const CN = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }; 用 text.match(/(十)?([一两二三四五六七八九])?\\s*杯/) 匹配，有“十”就加 10，有个位就加上个位；都没有返回 null。最后别忘了“来一”“要一”。'],
+      ans: 'function fixCount(text) {\n  const m = text.match(/(\\d+)\\s*杯/);\n  if (m) return Number(m[1]);\n  const CN = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };\n  const c = text.match(/(十)?([一两二三四五六七八九])?\\s*杯/);\n  if (c && (c[1] || c[2])) {\n    return (c[1] ? 10 : 0) + (c[2] ? CN[c[2]] : 0);\n  }\n  if (/来一|要一/.test(text)) return 1;\n  return null;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof fixCount'] !== 'function') return '没找到叫 fixCount 的函数'; const v = Object.values(r.vals); const w = [12, 10, 2, 3, 12, 1, null]; const n = ['十二杯', '十杯', '两杯', '要3杯', '12杯', '来一杯', '随便看看']; for (let i = 0; i < 7; i++) if (v[i] !== w[i]) return `fixCount("${n[i]}") 应该是 ${w[i]}，你的是 ${v[i]}`; return true; } },
+    { t: '写测试找 bug', d: '写 testDrink(fn)：自己设计至少 5 个测试 [输入, 期望]，用 fn 逐个跑，打印 ✓ / ✗，返回没通过的个数。用 MOCK_INTERNAL.findDrink 跑一遍，你的测试要能抓到至少一个 bug。', c: '// 在下面写\n', want: ['testDrink(MOCK_INTERNAL.findDrink)', 'testDrink((t) => ["珍珠奶茶", "杨枝甘露", "柠檬茶", "芝士葡萄", "椰椰拿铁"].find(d => t.includes(d)) || null)', 'typeof testDrink'],
+      hints: ['参考第四节的例子。测试里要有正常的（"两杯柠檬茶" → "柠檬茶"），也要有菜单上没有、但名字很像的（"芝士奶盖"、"柠檬水"）。', 'let failed = 0; for (const [input, want] of tests) { const got = fn(input); if (got !== want) failed++; console.log(…); } return failed;'],
+      ans: 'function testDrink(fn) {\n  const tests = [\n    ["两杯柠檬茶", "柠檬茶"],\n    ["珍珠奶茶少糖", "珍珠奶茶"],\n    ["来杯可乐", null],\n    ["芝士奶盖", null],\n    ["柠檬水", null]\n  ];\n  let failed = 0;\n  for (const [input, want] of tests) {\n    const got = fn(input);\n    if (got !== want) failed++;\n    console.log(`${got === want ? "✓" : "✗"} ${input}：期望 ${want}，实际 ${got}`);\n  }\n  return failed;\n}',
+      check: ({ r, code }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof testDrink'] !== 'function') return '没找到叫 testDrink 的函数'; const v = Object.values(r.vals); if ((code.match(/\[\s*["'][^"']*["']\s*,/g) || []).length < 5) return '至少要设计 5 个测试'; if (!(v[0] >= 1)) return '你的测试没有抓到 MOCK_INTERNAL.findDrink 的 bug。试试菜单上没有、但前两个字和菜单上某款一样的饮料'; return v[1] === 0 || `换成一个正确的函数，你的测试应该全部通过（返回 0），现在返回 ${v[1]}。检查一下期望写得对不对`; } },
+    { t: '包一层', d: '写 friendlyDescribe(name, content)：调用 MOCK_INTERNAL.describeTool 得到原来的描述；如果是 check_stock 并且库存是 0，在后面加上“可以试试杨枝甘露。”；其他情况原样返回。', c: '// 在下面写\n', want: ['friendlyDescribe("check_stock", \'{"drink":"芝士葡萄","stock":0}\')', 'friendlyDescribe("check_stock", \'{"drink":"柠檬茶","stock":30}\')', 'typeof friendlyDescribe'],
+      hints: ['参考第五节的 myDescribe。', 'const text = MOCK_INTERNAL.describeTool(name, content); const data = JSON.parse(content); if (name === "check_stock" && data.stock === 0) return text + "可以试试杨枝甘露。"; return text;'],
+      ans: 'function friendlyDescribe(name, content) {\n  const text = MOCK_INTERNAL.describeTool(name, content);\n  const data = JSON.parse(content);\n  if (name === "check_stock" && data.stock === 0) {\n    return text + "可以试试杨枝甘露。";\n  }\n  return text;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof friendlyDescribe'] !== 'function') return '没找到叫 friendlyDescribe 的函数'; const v = Object.values(r.vals); if (!String(v[0]).endsWith('可以试试杨枝甘露。') || !String(v[0]).includes('卖完')) return `卖完时应该在原来的描述后面加上建议，你的是：${v[0]}`; return v[1] === '柠檬茶还有 30 杯。' || '有库存时应该原样返回'; } },
+    { t: '画出数据流', ch: true, d: '一次天气请求“北京天气怎么样？”（带 get_weather 工具），在模拟服务器里依次经过了哪些函数？写一个数组 flow，按顺序列出函数名，从 MOCK_SERVER 开始。读第三节查看器里的 think 和 deepseek 来回答。', c: '// 在下面写 flow\n', want: ['JSON.stringify(flow)'],
+      hints: ['入口是 MOCK_SERVER，它按域名交给了谁？那个函数又把请求交给了谁？', '顺序是：MOCK_SERVER → deepseek → think → intents（判断出 weather）→ pickTool（找到 get_weather）→ toolCall（生成调用）。'],
+      ans: 'const flow = ["MOCK_SERVER", "deepseek", "think", "intents", "pickTool", "toolCall"];',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = String(Object.values(r.vals)[0]); return v === JSON.stringify(['MOCK_SERVER', 'deepseek', 'think', 'intents', 'pickTool', 'toolCall']) || `顺序不太对，你的是 ${v}。从 MOCK_SERVER 开始，跟着 api.deepseek.com 的请求走`; } }
+  ],
+  Q: [
+    ['读一段陌生代码，第一步最好是？', ['从第一行逐字读', '先弄清楚它对外表现是什么', '直接改它', '先删掉注释'], 1, ''],
+    ['“找入口”是指？', ['找文件夹', '找外面的输入从哪里进入这段程序', '找最长的函数', '找注释'], 1, ''],
+    ['跟着数据走时，最好的办法是？', ['同时看所有分支', '挑一个具体的输入，一路跟下去', '只看函数名', '只看最后一行'], 1, ''],
+    ['代码没有测试，应该？', ['不读了', '自己写几个测试，看它的表现是否和预期一样', '假设它是对的', '删掉它'], 1, ''],
+    ['模拟大模型为什么在课程里表现得这么稳定？', ['它是最强的模型', '它是写死的规则，相同的输入总是走相同的分支', '它联网了', '运气好'], 1, '真的大模型不是这样工作的。'],
+    ['不能改别人的代码，又想改它的表现，可以？', ['复制粘贴整个文件改', '写一个新函数“包一层”，调用原来的，只改需要的部分', '没办法', '让作者改'], 1, ''],
+    ['让 AI 帮你解释一段代码，读完之后应该？', ['完全相信', '自己运行验证，看结果和理解是否一致', '把解释删掉', '不用再看了'], 1, ''],
+    ['findDrink("芝士奶盖") 返回“芝士葡萄”，问题出在？', ['菜单写错了', '它用名字的前两个字去匹配，太宽松了', 'JSON 错了', '网络问题'], 1, '读源代码能看到 d.slice(0, 2) 这一段。']
+  ],
+  P: {
+    t: '读码报告（从空白开始）',
+    c: '// 写 report、testFindDrink(fn)、betterFindDrink(text)\n',
+    steps: [
+      ['读 findDrink 的源代码', '在第三节的查看器里点 findDrink。它先找完整名字（d），找不到再用前两个字（d.slice(0, 2)）找。slice(0, 2) 是取字符串的前两个字。'],
+      ['写 report', 'const report = {\n  purpose: "从一句话里找出顾客要的饮料名",\n  input: "……",\n  output: "……",\n  bugs: ["……"]\n};\n用你自己的话写，bugs 里写清楚什么输入会出错。'],
+      ['写测试', 'function testFindDrink(fn) {\n  const tests = [ ["两杯柠檬茶", "柠檬茶"], … ];   // 至少 5 个\n  let failed = 0;\n  …\n  return failed;\n}'],
+      ['修好它', 'function betterFindDrink(text) {\n  const names = ["珍珠奶茶", "杨枝甘露", "柠檬茶", "芝士葡萄", "椰椰拿铁"];\n  return names.find(d => text.includes(d)) || null;\n}\n就是去掉“前两个字”那一步，只认完整的名字。'],
+      ['对比', 'console.log(testFindDrink(MOCK_INTERNAL.findDrink));  // 原来的：有失败\nconsole.log(testFindDrink(betterFindDrink));          // 修好的：0']
+    ],
+    req: [
+      ['report 有 purpose、input、output 三段文字', async ({ run }) => (await run({}, ['["purpose", "input", "output"].every(k => typeof report[k] === "string" && report[k].length >= 4)'])).vals['["purpose", "input", "output"].every(k => typeof report[k] === "string" && report[k].length >= 4)'] === true],
+      ['report.bugs 至少写了 1 条问题', async ({ run }) => (await run({}, ['Array.isArray(report.bugs) && report.bugs.length >= 1 && report.bugs.every(b => String(b).length >= 4)'])).vals['Array.isArray(report.bugs) && report.bugs.length >= 1 && report.bugs.every(b => String(b).length >= 4)'] === true],
+      ['testFindDrink 至少 5 个测试，能抓到原来函数的 bug', async ({ run, code }) => { const v = (await run({}, ['testFindDrink(MOCK_INTERNAL.findDrink)'])).vals['testFindDrink(MOCK_INTERNAL.findDrink)']; return (code.match(/\[\s*["'][^"']*["']\s*,/g) || []).length >= 5 && v >= 1; }],
+      ['betterFindDrink 通过你自己的全部测试', async ({ run }) => (await run({}, ['testFindDrink(betterFindDrink)'])).vals['testFindDrink(betterFindDrink)'] === 0],
+      ['betterFindDrink 不会把“芝士奶盖”“柠檬水”认成菜单上的饮料，正常的照样认', async ({ run }) => { const v = Object.values((await run({}, ['betterFindDrink("芝士奶盖")', 'betterFindDrink("柠檬水")', 'betterFindDrink("两杯杨枝甘露")'])).vals); return v[0] === null && v[1] === null && v[2] === '杨枝甘露'; }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+<script>
+{
+  const M = window.MOCK_INTERNAL;
+  const files = [
+    ['deepseek', '收到大模型请求：检查 Key、模型名、messages，然后交给 think'],
+    ['think', '“大脑”：四段规则。1 刚收到工具结果 2 有工具可用 3 要求 JSON 4 普通聊天'],
+    ['intents', '用关键词判断一句话里有哪些意图'],
+    ['findDrink', '从一句话里找饮料名'],
+    ['findCount', '从一句话里找杯数'],
+    ['pickTool', '按意图在你给的工具里找名字对得上的'],
+    ['describeTool', '把工具结果变成一句人话']
+  ];
+  const v = document.getElementById('viewer');
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const show = i => {
+    const [name, cap] = files[i];
+    v.querySelectorAll('.tabs button').forEach((b, j) => b.classList.toggle('on', i === j));
+    v.querySelector('pre').innerHTML = esc(M[name].toString());
+    v.querySelector('.cap').textContent = name + '：' + cap;
+  };
+  v.innerHTML = `<div class="tabs">${files.map((f, i) => `<button data-i="${i}">${f[0]}</button>`).join('')}</div><pre></pre><div class="cap"></div>`;
+  v.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  show(1);
+}
+</script>
+</body>
+</html>
