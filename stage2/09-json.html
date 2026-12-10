@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · JSON</title>
+<meta name="claude:search" content="零基础编程阶段 2 第 9 课：JSON。JSON 是什么、书写规则、JSON.stringify 和 JSON.parse、解析失败的处理、从大模型回复里提取 JSON。可运行的代码编辑器、自动判分练习、分层提示、测验和小作品。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 和外部打交道 · 第 9 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>JSON：程序之间说话用的格式</h1>
+  <p>你的程序要和服务器说话，要和大模型说话。它们可能是用别的语言写的，在地球另一边的电脑上运行。大家约定用同一种格式交换数据，这就是 JSON。阶段 2、3 里你收发的每一条数据，几乎都是 JSON。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>欢迎来到阶段 2</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，每个编辑器先猜再运行</div>
+    <div><b>2.5 小时</b>第六节 5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：订单导入导出</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>对象和数组（第 5 课）、try / catch（第 7 课）。JSON 长得和第 5 课的对象几乎一样，所以今天会比较轻松。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题，看看阶段 1 还记得吗</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="JSON 是什么"><div class="wrap">
+  <div class="step">一 · JSON 是什么</div>
+  <h2>一种写成文字的数据</h2>
+  <p>JSON 的全称是 JavaScript Object Notation（JavaScript 对象写法）。它借用了 JavaScript 对象和数组的样子，但有一个关键区别：<b>JSON 是一段文字（字符串）</b>，不是程序里的对象。</p>
+  <p>为什么要变成文字？因为网络上只能传文字。你的对象要发给服务器，得先“写成文字”寄过去；服务器发回来的文字，你要“读回成对象”才能用。就像寄快递要先打包，收到后再拆包。</p>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>JavaScript 对象</th><th>JSON</th></tr></thead><tbody>
+    <tr><td>是什么</td><td>程序里的数据，可以直接用 <code>.price</code> 取值</td><td>一段文字，要先解析才能用</td></tr>
+    <tr><td>样子</td><td><code>{ name: "奶茶", price: 15 }</code></td><td><code>'{"name":"奶茶","price":15}'</code></td></tr>
+    <tr><td>用在哪</td><td>程序内部</td><td>程序之间：网络请求、保存文件、调用大模型</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s1">我知道 JSON 是一段文字，为什么要用它</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="书写规则"><div class="wrap">
+  <div class="step">二 · JSON 的规则</div>
+  <h2>比 JavaScript 对象更严格</h2>
+  <div class="tw"><table class="t"><thead><tr><th>规则</th><th>对</th><th>错</th></tr></thead><tbody>
+    <tr><td>属性名必须加<b>双</b>引号</td><td><code>{"price": 15}</code></td><td><code>{price: 15}</code></td></tr>
+    <tr><td>字符串只能用<b>双</b>引号</td><td><code>{"name": "奶茶"}</code></td><td><code>{"name": '奶茶'}</code></td></tr>
+    <tr><td>最后一项后面不能有逗号</td><td><code>[1, 2, 3]</code></td><td><code>[1, 2, 3,]</code></td></tr>
+    <tr><td>不能写注释</td><td></td><td><code>{"a": 1 // 注释}</code></td></tr>
+    <tr><td>只能放这几种值</td><td colspan="2">字符串、数字、<code>true</code> / <code>false</code>、<code>null</code>（表示“空”）、对象、数组。<b>不能放函数和 undefined。</b></td></tr>
+  </tbody></table></div>
+  <p>对象和数组可以互相嵌套，想嵌几层都行：</p>
+  <pre class="show">{
+  "shop": "小茶奶茶店",
+  "open": true,
+  "menu": [
+    { "name": "珍珠奶茶", "price": 15, "tags": ["经典"] },
+    { "name": "杨枝甘露", "price": 18, "tags": ["新品", "推荐"] }
+  ],
+  "manager": null
+}</pre>
+  <label class="got"><input type="checkbox" data-done="s2">我记住了 JSON 的五条规则</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="stringify"><div class="wrap">
+  <div class="step">三 · JSON.stringify</div>
+  <h2>对象 → 文字：JSON.stringify</h2>
+  <p><code>JSON.stringify(对象)</code> 把对象“打包”成 JSON 文字。发给服务器之前都要做这一步。</p>
+  <div class="box" data-ed="stringify"></div>
+  <p>第二种写法 <code>JSON.stringify(order, null, 2)</code> 会加上换行和缩进（2 个空格），给人看的时候更清楚。中间那个 <code>null</code> 先不用管，照抄就行。</p>
+  <label class="got"><input type="checkbox" data-done="s3">我会用 JSON.stringify，也会排成好看的格式</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="parse"><div class="wrap">
+  <div class="step">四 · JSON.parse</div>
+  <h2>文字 → 对象：JSON.parse</h2>
+  <p><code>JSON.parse(文字)</code> 把 JSON 文字“拆包”成对象，然后就能用 <code>.属性</code> 取值了。服务器、大模型发回来的东西，都要做这一步。</p>
+  <div class="box" data-ed="parse"></div>
+  <p>注意前两行：<code>text.drink</code> 是 undefined，因为 text 只是一段文字，文字没有 drink 属性。parse 之后才是对象。</p>
+  <h3>嵌套的数据，一层一层取</h3>
+  <div class="box" data-ed="nested"></div>
+  <p>读 <code>data.menu[1].tags[0]</code>：data 的 menu（一个数组）→ 第 1 号（第二个）→ 它的 tags（又一个数组）→ 第 0 号。从左往右一层一层往里走。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会用 JSON.parse，会一层一层取嵌套的数据</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="解析失败"><div class="wrap">
+  <div class="step">五 · 解析失败</div>
+  <h2>不是合法的 JSON，parse 会报错</h2>
+  <div class="box" data-ed="bad"></div>
+  <p>JSON 往往来自外面（服务器、用户、大模型），你控制不了它对不对。所以<b>解析外来的 JSON 要用 try / catch</b>，解析失败时程序不能崩。</p>
+  <div class="box" data-ed="safe"></div>
+  <h3>预告：大模型回复里的 JSON</h3>
+  <p>阶段 3 你会让大模型“用 JSON 格式回答”。但它经常会在 JSON 前后加几句话，或者用 <code>```json</code> 包起来，直接 parse 会失败。今天的挑战题就教你怎么把真正的 JSON 从一段话里“抠”出来。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道解析外来的 JSON 要用 try / catch</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>订单导入导出</h2>
+  <p>奶茶店要把订单存成文件，第二天再读回来。写两个函数：</p>
+  <ul>
+    <li><code>exportOrders(orders)</code>：把订单数组变成排版好的 JSON 文字（缩进 2 格）并返回</li>
+    <li><code>importOrders(text)</code>：把 JSON 文字读回成数组并返回。文字坏了就返回空数组 <code>[]</code>，不能崩；数组里缺 drink 或 count 不是数字的订单要跳过，并打印“跳过了 X 条坏订单”</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="../stage1/08-review.html">← 阶段 1 复习</a><a href="../index.html">课程目录</a><a class="go" href="10-fetch.html">下一课：网络请求和 fetch →</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l9', passQuiz: 6,
+  title: '第 9 课 · JSON',
+  doneMsg: 'JSON 会伴随你之后的每一课。下一课：用 fetch 真正从服务器拿数据。',
+  warm: [
+    ['const cart = [{ name: "奶茶", price: 15 }]; 怎么取到 15？', ['cart.price', 'cart[0].price', 'cart[1].price', 'cart.0.price'], 1, '先取数组第 0 个（一个对象），再取它的 price。（第 5 课）'],
+    ['外来的数据可能出错，想让程序不崩，用什么接住错误？', ['if / else', 'try / catch', 'for 循环', 'return'], 1, 'try 里放可能出错的代码，catch 里处理错误。（第 7 课）'],
+    ['function f(x) { return x * 2; } const y = f(f(3)); y 是？', ['6', '12', '9', '报错'], 1, 'f(3) 是 6，f(6) 是 12。一个函数的结果可以直接当另一个的参数。（第 4 课）']
+  ],
+  ED: {
+    hello: { t: '对象和 JSON 互相转换', c: 'const order = { drink: "杨枝甘露", count: 2, member: true };\n\nconst text = JSON.stringify(order);   // 打包成文字\nconsole.log(text);\nconsole.log(typeof text);\n\nconst back = JSON.parse(text);        // 拆包回对象\nconsole.log(back.drink);' },
+    stringify: { t: 'JSON.stringify', g: '先猜：两种写法打印出来有什么不同？', c: 'const order = {\n  drink: "珍珠奶茶",\n  count: 2,\n  sweet: "少糖",\n  toppings: ["珍珠", "椰果"]\n};\n\nconsole.log(JSON.stringify(order));\nconsole.log(JSON.stringify(order, null, 2));' },
+    parse: { t: 'JSON.parse', g: '先猜：第一行和第三行分别打印什么？', c: 'const text = \'{"drink":"柠檬茶","count":3,"price":12}\';\n\nconsole.log(text.drink);          // text 还只是文字\n\nconst order = JSON.parse(text);\nconsole.log(order.drink);\nconsole.log(order.count * order.price);' },
+    nested: { t: '嵌套的数据', g: '先猜：最后一行打印什么？', c: 'const text = \'{"shop":"小茶奶茶店","menu":[{"name":"珍珠奶茶","price":15,"tags":["经典"]},{"name":"杨枝甘露","price":18,"tags":["新品","推荐"]}]}\';\n\nconst data = JSON.parse(text);\nconsole.log(data.shop);\nconsole.log(data.menu.length);\nconsole.log(data.menu[1].name);\nconsole.log(data.menu[1].tags[0]);' },
+    bad: { t: '不合法的 JSON', g: '先猜：这段 JSON 错在哪？', c: "const text = \"{name: '奶茶', price: 15,}\";\nconst data = JSON.parse(text);\nconsole.log(data.name);" },
+    safe: { t: '用 try / catch 接住', c: "function safeParse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    console.log('解析失败：' + error.message);\n    return null;\n  }\n}\n\nconsole.log(safeParse('{\"ok\": true}'));\nconsole.log(safeParse(\"{ok: true}\"));\nconsole.log('程序没有崩，继续运行');" }
+  },
+  EX: [
+    { t: '打包', d: '把 order 变成 JSON 文字，打印出来（一行，不要缩进）。', c: 'const order = { drink: "芝士葡萄", count: 1, sweet: "半糖" };\n\n// 在下面写\n',
+      hints: ['对象 → 文字，用 JSON.stringify。', 'console.log(JSON.stringify(order));'],
+      ans: 'const order = { drink: "芝士葡萄", count: 1, sweet: "半糖" };\n\nconsole.log(JSON.stringify(order));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '{"drink":"芝士葡萄","count":1,"sweet":"半糖"}' || `应该打印 {"drink":"芝士葡萄","count":1,"sweet":"半糖"}，你打印了：${r.logs.at(-1)}${r.logs.at(-1) && r.logs.at(-1).includes('\n') ? '（不要缩进，只用一个参数）' : ''}` },
+    { t: '拆包', d: 'text 是服务器发回来的 JSON。解析它，打印“珍珠奶茶 30 元”（名字 + 空格 + 数量乘以单价 + 空格 + 元）。', c: 'const text = \'{"drink":"珍珠奶茶","count":2,"price":15}\';\n\n// 在下面写\n',
+      hints: ['先 const order = JSON.parse(text); 再取 order.drink、order.count、order.price。', 'console.log(`${order.drink} ${order.count * order.price} 元`);'],
+      ans: 'const text = \'{"drink":"珍珠奶茶","count":2,"price":15}\';\n\nconst order = JSON.parse(text);\nconsole.log(`${order.drink} ${order.count * order.price} 元`);',
+      check: async ({ r, run }) => { if (r.err) return '运行出错：' + r.err.message; if (r.logs.at(-1) !== '珍珠奶茶 30 元') return `应该打印“珍珠奶茶 30 元”，你打印了“${r.logs.at(-1)}”`; const r2 = await run({ text: '{"drink":"柠檬茶","count":3,"price":12}' }); return r2.logs.at(-1) === '柠檬茶 36 元' || '换了数据就不对了，名字、数量、单价都要从解析出来的对象里取'; } },
+    { t: '修好坏 JSON', d: '这段 JSON 有 3 处不合规矩，parse 会报错。只改 text 那一行的内容，让程序打印“柠檬茶”。', c: "const text = \"{name: '柠檬茶', price: 12,}\";\n\nconst data = JSON.parse(text);\nconsole.log(data.name);",
+      hints: ['对照第二节的规则表：属性名、字符串、最后的逗号。', '改成：const text = \'{"name": "柠檬茶", "price": 12}\'; 外面用单引号包住，里面全用双引号，去掉最后的逗号。'],
+      ans: "const text = '{\"name\": \"柠檬茶\", \"price\": 12}';\n\nconst data = JSON.parse(text);\nconsole.log(data.name);",
+      check: ({ r, code }) => r.err ? '还是解析失败：' + r.err.message : !/JSON\.parse\(text\)/.test(code) ? '下面两行不要改，只改 text 的内容' : r.logs.at(-1) === '柠檬茶' || `应该打印“柠檬茶”，你打印了“${r.logs.at(-1)}”` },
+    { t: '安全解析', d: '写函数 safeParse(text)：能解析就返回解析结果，解析失败返回 null，不能报错。', c: '// 在下面写\n', want: ['safeParse(\'{"a": 1}\')', 'safeParse("{a: 1}")', 'safeParse("[1, 2]")', 'safeParse("")', 'typeof safeParse'],
+      hints: ['在函数里用 try / catch：try 里 return JSON.parse(text)，catch 里 return null。', 'function safeParse(text) { try { return JSON.parse(text); } catch (e) { return null; } }'],
+      ans: 'function safeParse(text) {\n  try {\n    return JSON.parse(text);\n  } catch (error) {\n    return null;\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof safeParse'] !== 'function') return '没找到叫 safeParse 的函数'; const v = Object.values(r.vals); if (!v[0] || v[0].a !== 1) return `safeParse('{"a": 1}') 应该返回 {a: 1}，你的返回了 ${JSON.stringify(v[0])}`; if (v[1] !== null) return `坏的 JSON 应该返回 null，你的返回了 ${JSON.stringify(v[1])}`; if (JSON.stringify(v[2]) !== '[1,2]') return '数组也是合法的 JSON，应该正常解析'; return v[3] === null || '空字符串也不是合法 JSON，应该返回 null'; } },
+    { t: '算总价', d: 'text 是一张订单，里面有一个 items 数组。解析后算出总价（每项 price × count 加起来），只打印总价数字。', c: 'const text = \'{"orderId":1001,"items":[{"name":"珍珠奶茶","price":15,"count":2},{"name":"柠檬茶","price":12,"count":1}]}\';\n\n// 在下面写\n',
+      hints: ['先 parse，然后 data.items 就是一个对象数组，和第 5 课的购物车一模一样。', 'let total = 0; for (const item of data.items) { total = total + item.price * item.count; } console.log(total);'],
+      ans: 'const text = \'{"orderId":1001,"items":[{"name":"珍珠奶茶","price":15,"count":2},{"name":"柠檬茶","price":12,"count":1}]}\';\n\nconst data = JSON.parse(text);\nlet total = 0;\nfor (const item of data.items) {\n  total = total + item.price * item.count;\n}\nconsole.log(total);',
+      check: async ({ r, run }) => { if (r.err) return '运行出错：' + r.err.message; if (r.logs.at(-1) !== '42') return `应该打印 42，你打印了 ${r.logs.at(-1)}`; const r2 = await run({ text: '{"orderId":1002,"items":[{"name":"芝士葡萄","price":22,"count":3}]}' }); return r2.logs.at(-1) === '66' || '换了订单就不对了，要遍历 items 计算，不能写死'; } },
+    { t: '从一段话里抠出 JSON', ch: true, d: '大模型的回复经常像 reply 这样：JSON 前后有说明文字。写函数 extractJson(text)：找到第一个 { 和最后一个 }，取出中间这段（包括两个大括号）再解析返回；找不到或解析失败就返回 null。会用到两个新的字符串方法，看提示 1。', c: 'const reply = "好的，这是提取结果：\\n```json\\n{\\"drink\\": \\"杨枝甘露\\", \\"count\\": 2}\\n```\\n希望对你有帮助！";\n\n// 在下面写 extractJson\n', want: ['extractJson("好的：```json\\n{\\"drink\\": \\"杨枝甘露\\", \\"count\\": 2}\\n``` 完毕")', 'extractJson("没有 JSON")', 'extractJson("坏的 {drink: 1}")', 'typeof extractJson'],
+      hints: ['两个新方法：text.indexOf("{") 返回第一个 { 的位置（找不到是 -1）；text.lastIndexOf("}") 返回最后一个 } 的位置。text.slice(开始, 结束) 取出一段，结束位置那个字符不包括在内，所以要写 end + 1。', 'const start = text.indexOf("{"); const end = text.lastIndexOf("}"); 如果有一个是 -1 就 return null；否则在 try 里 return JSON.parse(text.slice(start, end + 1))，catch 里 return null。'],
+      ans: 'function extractJson(text) {\n  const start = text.indexOf("{");\n  const end = text.lastIndexOf("}");\n  if (start === -1 || end === -1) {\n    return null;\n  }\n  try {\n    return JSON.parse(text.slice(start, end + 1));\n  } catch (error) {\n    return null;\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof extractJson'] !== 'function') return '没找到叫 extractJson 的函数'; const v = Object.values(r.vals); if (!v[0] || v[0].drink !== '杨枝甘露' || v[0].count !== 2) return `应该提取出 {"drink":"杨枝甘露","count":2}，你的返回了 ${JSON.stringify(v[0])}`; if (v[1] !== null) return '没有 { } 的时候应该返回 null'; return v[2] === null || '大括号里不是合法 JSON 时应该返回 null'; } }
+  ],
+  Q: [
+    ['JSON 本质上是？', ['一种编程语言', '一段文字（字符串）', '一个函数', '一种数据库'], 1, 'JSON 是文字，要 parse 之后才能当对象用。'],
+    ['下面哪个是合法的 JSON？', ["{name: '奶茶'}", '{"name": "奶茶"}', "{'name': '奶茶'}", '{"name": "奶茶",}'], 1, '属性名和字符串都要双引号，最后不能有逗号。'],
+    ['想把对象发给服务器，先用？', ['JSON.parse', 'JSON.stringify', 'Number()', 'console.log'], 1, '对象 → 文字，用 stringify。'],
+    ['服务器发回一段 JSON 文字，想取里面的属性，先用？', ['JSON.parse', 'JSON.stringify', 'typeof', '.json'], 0, '文字 → 对象，用 parse。'],
+    ['const t = \'{"a":1}\'; console.log(t.a) 打印什么？', ['1', 'undefined', '报错', '"a"'], 1, 't 还只是文字，文字没有 a 属性。'],
+    ['JSON 里不能放哪种值？', ['null', 'true', '函数', '数组'], 2, 'JSON 只能放字符串、数字、布尔、null、对象、数组。'],
+    ['JSON.parse("{a: 1}") 会怎样？', ['返回 {a: 1}', '报错：不是合法的 JSON', '返回 null', '返回 "a"'], 1, '属性名没有双引号。外来的 JSON 要用 try / catch 接住。'],
+    ['JSON.stringify(obj, null, 2) 里的 2 是什么意思？', ['只转换前 2 个属性', '缩进 2 个空格，排版更好看', '转换 2 次', '保留 2 位小数'], 1, '第三个参数是缩进的空格数。']
+  ],
+  P: {
+    t: '订单导入导出（从空白开始）',
+    c: '// 写 exportOrders(orders) 和 importOrders(text)\n',
+    steps: [
+      ['先写 exportOrders', '一行就够：\nfunction exportOrders(orders) {\n  return JSON.stringify(orders, null, 2);\n}'],
+      ['importOrders：先解析', 'function importOrders(text) {\n  let data;\n  try {\n    data = JSON.parse(text);\n  } catch (error) {\n    return [];\n  }\n  // 下一步\n}'],
+      ['确认解析出来的是数组', '解析成功也不一定是数组（可能是 {"a":1}）。可以用 Array.isArray(data) 判断，不是数组就 return [];\nArray.isArray 是新东西：它回答“这是不是数组”，返回 true 或 false。'],
+      ['过滤坏订单', '好订单的条件：有 drink，并且 count 是数字：\nconst good = data.filter(o => o.drink && typeof o.count === "number");\n坏订单的数量就是 data.length - good.length。'],
+      ['打印并返回', '如果有坏订单：console.log(`跳过了 ${bad} 条坏订单`);\n最后 return good;']
+    ],
+    req: [
+      ['exportOrders 返回缩进 2 格的 JSON 文字', async ({ run }) => { const v = (await run({}, ['exportOrders([{ drink: "奶茶", count: 1 }])'])).vals['exportOrders([{ drink: "奶茶", count: 1 }])']; return v === JSON.stringify([{ drink: '奶茶', count: 1 }], null, 2); }],
+      ['导出再导入，数据一模一样', async ({ run }) => { const v = Object.values((await run({}, ['importOrders(exportOrders([{ drink: "奶茶", count: 2 }, { drink: "柠檬茶", count: 1 }]))'])).vals)[0]; return JSON.stringify(v) === JSON.stringify([{ drink: '奶茶', count: 2 }, { drink: '柠檬茶', count: 1 }]); }],
+      ['文字坏了返回 []，不报错', async ({ run }) => { const r = await run({}, ['importOrders("这不是 JSON")']); return !r.err && JSON.stringify(Object.values(r.vals)[0]) === '[]'; }],
+      ['跳过坏订单：缺 drink 或 count 不是数字的不要', async ({ run }) => { const v = Object.values((await run({}, ['importOrders(\'[{"drink":"奶茶","count":1},{"count":2},{"drink":"果茶","count":"三"}]\')'])).vals)[0]; return JSON.stringify(v) === JSON.stringify([{ drink: '奶茶', count: 1 }]); }],
+      ['跳过时打印“跳过了 2 条坏订单”', async ({ run }) => { const r = await run({}, ['importOrders(\'[{"drink":"奶茶","count":1},{"count":2},{"drink":"果茶","count":"三"}]\')']); return r.logs.some(l => /跳过了\s*2\s*条/.test(l)); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

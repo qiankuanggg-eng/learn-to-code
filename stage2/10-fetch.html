@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 网络请求</title>
+<meta name="claude:search" content="零基础编程阶段 2 第 10 课：网络请求和 fetch。客户端和服务器、网址的组成、fetch 和 response.json、状态码、查询参数、网络失败和重试。内置模拟奶茶店服务器，可离线练习。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 和外部打交道 · 第 10 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>网络请求：从服务器拿数据</h1>
+  <p>到现在为止，你的程序用的数据都是自己写死的。今天开始，它要去网上“问”别人要数据。这一课准备了一个模拟的奶茶店服务器，不用联网也能练。点运行，看看服务器给了你什么。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天的程序第一次和“外面”说话</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：菜单看板</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>async / await 和 try / catch（第 7 课）、JSON（第 9 课）、对象数组（第 5 课）。</div>
+  <h3>本课的模拟奶茶店服务器</h3>
+  <div class="tw"><table class="t"><thead><tr><th>网址</th><th>返回什么</th></tr></thead><tbody>
+    <tr><td><code>https://api.naicha.shop/menu</code></td><td>整张菜单（5 款饮料，有 id、name、price、stock）</td></tr>
+    <tr><td><code>https://api.naicha.shop/menu/2</code></td><td>编号为 2 的饮料；没有这个编号会返回 404</td></tr>
+    <tr><td><code>https://api.naicha.shop/search?q=茶</code></td><td>名字里包含“茶”的饮料</td></tr>
+    <tr><td><code>https://api.naicha.shop/stock?drink=柠檬茶</code></td><td>某款饮料还剩几杯；没有这款返回 404</td></tr>
+    <tr><td><code>https://api.naicha.shop/slow</code></td><td>要等 3 秒才回复</td></tr>
+    <tr><td><code>https://api.naicha.shop/flaky?id=任意文字</code></td><td>时好时坏：每个 id 的第 1 次请求会失败（500），重试就好</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="客户端和服务器"><div class="wrap">
+  <div class="step">一 · 客户端和服务器</div>
+  <h2>一次网络请求，就是一次点单和出餐</h2>
+  <div class="tw"><table class="t"><thead><tr><th>奶茶店</th><th>网络</th></tr></thead><tbody>
+    <tr><td>顾客</td><td><b>客户端</b>：你的程序、浏览器、手机 App</td></tr>
+    <tr><td>店里的后厨</td><td><b>服务器</b>：另一台电脑上一直开着的程序</td></tr>
+    <tr><td>点单</td><td><b>请求</b>（request）：“我要菜单”</td></tr>
+    <tr><td>出餐</td><td><b>响应</b>（response）：一份 JSON 数据，加上一个状态码</td></tr>
+  </tbody></table></div>
+  <h3>网址的组成</h3>
+  <pre class="show">https://api.naicha.shop/search?q=茶
+└─┬─┘   └──────┬──────┘└──┬──┘└─┬─┘
+协议        域名         路径   查询参数
+（怎么连） （找哪家店）  （要什么）（附加条件）</pre>
+  <p>这种专门给程序用、返回数据而不是网页的地址，叫做 <b>API</b>（应用程序接口）。“调用一个 API”就是向这种地址发请求。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我知道请求、响应、API 是什么，看得懂网址的组成</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="fetch"><div class="wrap">
+  <div class="step">二 · fetch</div>
+  <h2>fetch：发请求，等回复</h2>
+  <pre class="show">const res = await fetch(网址);     // 第 1 次等：等服务器回复
+const data = await res.json();    // 第 2 次等：等内容读完并解析成对象</pre>
+  <p>为什么要等两次？第一次 <code>await fetch()</code> 等到的是“回复到了”，里面有状态码等信息（叫 response）；内容可能很大，要第二次 <code>await res.json()</code> 才读完，并且顺便帮你做了 <code>JSON.parse</code>。</p>
+  <div class="box" data-ed="two"></div>
+  <p>两次 await 少一次，打印出来就会是 Promise。这是用 fetch 最常见的错误，和第 7 课一样。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会用 fetch 和 res.json()，知道为什么要两次 await</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="状态码"><div class="wrap">
+  <div class="step">三 · 状态码</div>
+  <h2>服务器用一个数字告诉你结果如何</h2>
+  <div class="tw"><table class="t"><thead><tr><th>状态码</th><th>意思</th><th>奶茶店</th></tr></thead><tbody>
+    <tr><td><b>200</b> OK</td><td>成功</td><td>给你，奶茶好了</td></tr>
+    <tr><td><b>201</b> Created</td><td>成功创建了新东西</td><td>订单已创建</td></tr>
+    <tr><td><b>400</b> Bad Request</td><td>你的请求有问题</td><td>你点的东西写得看不懂</td></tr>
+    <tr><td><b>401</b> Unauthorized</td><td>没有身份验证</td><td>请先出示会员卡</td></tr>
+    <tr><td><b>404</b> Not Found</td><td>找不到</td><td>我们没有这款</td></tr>
+    <tr><td><b>500</b> Server Error</td><td>服务器自己出错了</td><td>后厨机器坏了</td></tr>
+  </tbody></table></div>
+  <p>记个大概：<b>2 开头是成功，4 开头是你的问题，5 开头是服务器的问题</b>。</p>
+  <div class="box" data-ed="status"></div>
+  <div class="note y"><b>最容易踩的坑：</b>服务器回了 404，<code>fetch</code> <b>并不会报错</b>！它照样“成功”拿到了一个回复，只是回复说“没找到”。所以用数据之前，一定要先检查 <code>res.ok</code>（状态码是 2 开头时为 true）。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我知道常见状态码，会先检查 res.ok</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="查询参数"><div class="wrap">
+  <div class="step">四 · 查询参数</div>
+  <h2>在网址后面加条件</h2>
+  <p>问号 <code>?</code> 后面是查询参数，格式是 <code>名字=值</code>，多个用 <code>&amp;</code> 连起来，比如 <code>?drink=柠檬茶&amp;size=大杯</code>。用模板字符串拼进去：</p>
+  <div class="box" data-ed="query"></div>
+  <p><code>encodeURIComponent</code> 把中文和特殊符号转成网址能安全传输的样子。名字里有空格、&amp;、中文的时候都需要它。真实项目里养成习惯：拼进网址的值都包一层。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会在网址里加查询参数</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="网络会失败"><div class="wrap">
+  <div class="step">五 · 网络会失败</div>
+  <h2>两种失败，要分别处理</h2>
+  <div class="tw"><table class="t"><thead><tr><th>失败的样子</th><th>例子</th><th>fetch 会报错吗</th><th>怎么处理</th></tr></thead><tbody>
+    <tr><td>服务器回复了，但说失败</td><td>404、401、500</td><td><b>不会</b></td><td>检查 <code>res.ok</code> 和 <code>res.status</code></td></tr>
+    <tr><td>根本没收到回复</td><td>断网、网址打错、对方不让访问</td><td><b>会</b></td><td><code>try / catch</code></td></tr>
+  </tbody></table></div>
+  <div class="box" data-ed="fail"></div>
+  <h3>时好时坏：重试</h3>
+  <p>真实的服务器偶尔会出错（500），过一会儿再试就好了。最简单的办法是失败了再试几次：</p>
+  <div class="box" data-ed="retry"></div>
+  <div class="note y"><b>Agent 每天都在面对这些。</b>调用大模型、调用工具，都是网络请求，都会遇到慢、失败、偶尔出错。今天的检查 res.ok、try / catch、重试，阶段 3 会天天用。</div>
+  <label class="got"><input type="checkbox" data-done="s5">我分得清两种失败，会写简单的重试</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>网址都在本课开头的表格里。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>菜单看板</h2>
+  <p>奶茶店门口要挂一块电子菜单。写 <code>async function showMenu()</code>：</p>
+  <ul>
+    <li>从 <code>MENU_URL</code> 这个变量里的地址拿菜单（检查时会换成一个错的地址）</li>
+    <li>每款饮料打印一行：<code>珍珠奶茶 15 元（剩 20 杯）</code>；卖完的打印 <code>芝士葡萄 22 元（卖完了）</code></li>
+    <li>返回还能买的饮料有几款</li>
+    <li>拿菜单失败（状态码不对，或者请求出错）时，打印“菜单加载失败”，返回 0，不能崩</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="09-json.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="11-post.html">下一课：POST 和 API Key →</a></div>
+</div></section>
+
+<script>
+window.LESSON = {
+  id: 'l10', passQuiz: 6,
+  title: '第 10 课 · 网络请求和 fetch',
+  doneMsg: '你的程序已经能从服务器拿数据了。下一课学怎么“发”数据，还有怎么证明你是谁。',
+  warm: [
+    ['JSON.parse 的作用是？', ['对象变文字', '文字变对象', '检查 JSON 对不对', '打印 JSON'], 1, '文字 → 对象用 parse，对象 → 文字用 stringify。（第 9 课）'],
+    ['const x = orderTea("奶茶"); console.log(x); 打印出 Promise，最可能的原因？', ['orderTea 写错了', '忘了 await', '应该用 let', 'x 名字不好'], 1, '没有 await，拿到的是取餐号。（第 7 课）'],
+    ['data.menu[0].name 是什么意思？', ['data 的第 0 个 menu 的 name', 'data 的 menu 数组里第 0 个对象的 name', 'menu 函数的返回值', '语法错误'], 1, '从左往右一层一层往里取。（第 5、9 课）']
+  ],
+  ED: {
+    hello: { t: '第一次网络请求', c: 'const res = await fetch("https://api.naicha.shop/menu");\nconst menu = await res.json();\n\nfor (const item of menu) {\n  console.log(`${item.name} ${item.price} 元`);\n}' },
+    two: { t: '两次 await', g: '先猜：三行分别打印什么？', c: 'const res = await fetch("https://api.naicha.shop/menu/1");\nconsole.log(res.status);\n\nconst data = await res.json();\nconsole.log(data);\nconsole.log(data.name);' },
+    status: { t: '检查状态码', g: '先猜：编号 99 的饮料存在吗？会打印什么？', c: 'const res = await fetch("https://api.naicha.shop/menu/99");\nconsole.log(res.status, res.ok);\n\nconst data = await res.json();\nif (res.ok) {\n  console.log(`找到了：${data.name}`);\n} else {\n  console.log(`出错了：${data.error}`);\n}' },
+    query: { t: '查询参数', c: 'const name = "柠檬茶";\nconst url = `https://api.naicha.shop/stock?drink=${encodeURIComponent(name)}`;\nconsole.log(url);\n\nconst res = await fetch(url);\nconst data = await res.json();\nconsole.log(`${data.drink} 还剩 ${data.stock} 杯`);' },
+    fail: { t: '两种失败', c: '// 失败一：服务器回复了 404，fetch 不报错\nconst r1 = await fetch("https://api.naicha.shop/no-such-page");\nconsole.log("第一个请求的状态码：", r1.status);\n\n// 失败二：根本连不上，fetch 报错\ntry {\n  await fetch("https://这个网址不存在.invalid/");\n} catch (error) {\n  console.log("第二个请求报错了：", error.message);\n}' },
+    retry: { t: '失败了就重试', c: 'async function getWithRetry(url) {\n  for (let i = 1; i <= 3; i++) {\n    const res = await fetch(url);\n    if (res.ok) {\n      return await res.json();\n    }\n    console.log(`第 ${i} 次失败（${res.status}），再试一次`);\n  }\n  return null;\n}\n\nconst data = await getWithRetry("https://api.naicha.shop/flaky?id=demo" + Date.now());\nconsole.log(data);' }
+  },
+  EX: [
+    { t: '菜单有几款', d: '从 https://api.naicha.shop/menu 拿到菜单，打印一共有几款饮料（只打印一个数字）。', c: '// 在下面写\n',
+      hints: ['两次 await：先 fetch，再 res.json()。拿到的 menu 是一个数组。', 'const res = await fetch("https://api.naicha.shop/menu"); const menu = await res.json(); console.log(menu.length);'],
+      ans: 'const res = await fetch("https://api.naicha.shop/menu");\nconst menu = await res.json();\nconsole.log(menu.length);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '5' || `应该打印 5，你打印了 ${r.logs.at(-1)}${String(r.logs.at(-1)).includes('Promise') ? '（是不是少了一个 await？）' : ''}` },
+    { t: '查一款', d: '从 https://api.naicha.shop/menu/2 拿编号 2 的饮料，打印“杨枝甘露 18 元”。名字和价格都要从返回的数据里取。', c: '// 在下面写\n',
+      hints: ['和练习 1 一样两次 await，这次拿到的是一个对象。', 'console.log(`${data.name} ${data.price} 元`);'],
+      ans: 'const res = await fetch("https://api.naicha.shop/menu/2");\nconst data = await res.json();\nconsole.log(`${data.name} ${data.price} 元`);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : /杨枝甘露/.test(code.replace(/\/\/.*$/gm, '')) ? '名字不要写死，要从 data.name 取' : r.logs.at(-1) === '杨枝甘露 18 元' || `应该打印“杨枝甘露 18 元”，你打印了“${r.logs.at(-1)}”` },
+    { t: '找不到要处理', d: '写 async function getDrink(id)：返回编号为 id 的饮料对象；如果服务器说找不到（状态码不是 2 开头），返回 null。', c: '// 在下面写\n', want: ['(await getDrink(1)).name', 'await getDrink(99)', 'typeof getDrink'],
+      hints: ['网址用模板字符串拼：`https://api.naicha.shop/menu/${id}`。', 'fetch 之后先 if (!res.ok) { return null; }，再 return await res.json();'],
+      ans: 'async function getDrink(id) {\n  const res = await fetch(`https://api.naicha.shop/menu/${id}`);\n  if (!res.ok) {\n    return null;\n  }\n  return await res.json();\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof getDrink'] !== 'function') return '没找到叫 getDrink 的函数'; if (r.vals['(await getDrink(1)).name'] !== '珍珠奶茶') return 'getDrink(1) 应该返回珍珠奶茶的对象'; const v = r.vals['await getDrink(99)']; return v === null || `getDrink(99) 找不到，应该返回 null，你的返回了 ${JSON.stringify(v)}（是不是没检查 res.ok？）`; } },
+    { t: '查库存', d: '写 async function checkStock(name)：返回这款饮料还剩几杯（数字）；没有这款饮料（404）返回 -1。', c: '// 在下面写\n', want: ['await checkStock("柠檬茶")', 'await checkStock("芝士葡萄")', 'await checkStock("可乐")', 'typeof checkStock'],
+      hints: ['网址：`https://api.naicha.shop/stock?drink=${encodeURIComponent(name)}`', '不 ok 就 return -1；ok 就 const data = await res.json(); return data.stock;'],
+      ans: 'async function checkStock(name) {\n  const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(name)}`);\n  if (!res.ok) {\n    return -1;\n  }\n  const data = await res.json();\n  return data.stock;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof checkStock'] !== 'function') return '没找到叫 checkStock 的函数'; const v = Object.values(r.vals); if (v[0] !== 30) return `柠檬茶应该是 30，你的返回了 ${v[0]}`; if (v[1] !== 0) return `芝士葡萄卖完了，应该是 0，你的返回了 ${v[1]}`; return v[2] === -1 || `没有“可乐”，应该返回 -1，你的返回了 ${v[2]}`; } },
+    { t: '搜索', d: '用 https://api.naicha.shop/search?q=茶 搜出名字里有“茶”的饮料，把名字用顿号连起来打印成一行：珍珠奶茶、柠檬茶', c: '// 在下面写\n',
+      hints: ['拿到的是数组，先用 map 取出名字：const names = data.map(x => x.name);', '新方法 join 能把数组连成一段文字：names.join("、")。然后打印它。'],
+      ans: 'const res = await fetch(`https://api.naicha.shop/search?q=${encodeURIComponent("茶")}`);\nconst data = await res.json();\nconst names = data.map(x => x.name);\nconsole.log(names.join("、"));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '珍珠奶茶、柠檬茶' || `应该打印“珍珠奶茶、柠檬茶”，你打印了“${r.logs.at(-1)}”` },
+    { t: '重试', ch: true, d: '写 async function fetchWithRetry(url, times)：最多请求 times 次，成功（res.ok）就返回解析好的数据；全部失败返回 null。/flaky 接口每个新 id 的第一次请求一定失败。', c: '// 在下面写\n', want: ['(await fetchWithRetry("https://api.naicha.shop/flaky?id=t" + Date.now(), 3)).message', 'await fetchWithRetry("https://api.naicha.shop/menu/99", 2)', 'typeof fetchWithRetry'],
+      hints: ['用 for 循环跑 times 次，每次 fetch，ok 就 return await res.json()。', '循环结束都没 return，说明全失败了，最后 return null。和第五节的例子几乎一样，只是次数换成参数。'],
+      ans: 'async function fetchWithRetry(url, times) {\n  for (let i = 1; i <= times; i++) {\n    const res = await fetch(url);\n    if (res.ok) {\n      return await res.json();\n    }\n  }\n  return null;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof fetchWithRetry'] !== 'function') return '没找到叫 fetchWithRetry 的函数'; const v = Object.values(r.vals); if (typeof v[0] !== 'string' || !v[0].includes('成功')) return `对 /flaky 重试应该最终成功，你的得到 ${JSON.stringify(v[0])}`; return v[1] === null || '一直失败（404）时应该返回 null'; } }
+  ],
+  Q: [
+    ['客户端和服务器，哪个是“顾客”？', ['服务器', '客户端', '都是', '都不是'], 1, '客户端发请求，服务器回应。'],
+    ['https://api.naicha.shop/search?q=茶 中，q=茶 叫什么？', ['域名', '路径', '查询参数', '协议'], 2, '问号后面是查询参数。'],
+    ['const data = await fetch(url); 之后直接用 data.name 会怎样？', ['正常', '拿不到：fetch 返回的是 response，还要 await res.json()', '报错：fetch 不能 await', '得到状态码'], 1, '要两次 await。'],
+    ['状态码 404 表示？', ['成功', '找不到', '服务器坏了', '没有身份验证'], 1, '4 开头是请求方的问题，404 是找不到。'],
+    ['服务器回复 404 时，fetch 会报错吗？', ['会', '不会，要自己检查 res.ok', '有时会', '会返回 null'], 1, '只要收到了回复，fetch 就算“成功”。'],
+    ['断网时 fetch 会怎样？', ['返回 404', '报错，要用 try / catch 接住', '返回空数组', '一直等'], 1, '根本没收到回复，fetch 会报错。'],
+    ['500 开头的状态码通常是谁的问题？', ['你的请求写错了', '服务器自己出错了', '网络断了', '浏览器'], 1, '5 开头是服务器的问题，可以过一会儿重试。'],
+    ['往网址里拼中文名字，最好先用？', ['JSON.stringify', 'encodeURIComponent', 'Number', 'typeof'], 1, '把中文和特殊符号转成网址能安全传输的样子。']
+  ],
+  P: {
+    t: '菜单看板（从空白开始）',
+    c: 'const MENU_URL = "https://api.naicha.shop/menu";\n\n// 写 async function showMenu()\n',
+    steps: [
+      ['骨架和 try / catch', 'async function showMenu() {\n  try {\n    // 请求放这里\n  } catch (error) {\n    console.log("菜单加载失败");\n    return 0;\n  }\n}'],
+      ['请求并检查状态码', '在 try 里：\nconst res = await fetch(MENU_URL);\nif (!res.ok) {\n  console.log("菜单加载失败");\n  return 0;\n}\nconst menu = await res.json();'],
+      ['打印每一行', 'for (const item of menu) {\n  if (item.stock > 0) {\n    console.log(`${item.name} ${item.price} 元（剩 ${item.stock} 杯）`);\n  } else {\n    console.log(`${item.name} ${item.price} 元（卖完了）`);\n  }\n}'],
+      ['数还能买的', '可以在循环里用一个 count 累加，也可以用 filter：\nreturn menu.filter(item => item.stock > 0).length;'],
+      ['调用', '最后在外面写：await showMenu();\n应该打印 5 行，其中芝士葡萄是“卖完了”，返回 4。']
+    ],
+    req: [
+      ['有 async 函数 showMenu，用 MENU_URL 请求', async ({ run, code }) => /fetch\s*\(\s*MENU_URL/.test(code) && (await run({}, ['typeof showMenu'])).vals['typeof showMenu'] === 'function'],
+      ['返回还能买的款数：4', async ({ run }) => (await run({}, ['await showMenu()'])).vals['await showMenu()'] === 4],
+      ['有库存的打印“珍珠奶茶 15 元（剩 20 杯）”这样的格式', async ({ run }) => { const r = await run({}, ['await showMenu()']); return r.logs.some(l => l.replace(/\s/g, '') === '珍珠奶茶15元（剩20杯）'); }],
+      ['卖完的打印“芝士葡萄 22 元（卖完了）”', async ({ run }) => { const r = await run({}, ['await showMenu()']); return r.logs.some(l => l.replace(/\s/g, '') === '芝士葡萄22元（卖完了）'); }],
+      ['地址错了（404）：打印“菜单加载失败”，返回 0，不崩', async ({ run }) => { const r = await run({ MENU_URL: 'https://api.naicha.shop/menuu' }, ['await showMenu()']); return !r.err && r.vals['await showMenu()'] === 0 && r.logs.some(l => l.includes('菜单加载失败')); }],
+      ['连不上服务器：同样处理，不崩', async ({ run }) => { const r = await run({ MENU_URL: 'https://连不上.invalid/menu' }, ['await showMenu()']); return !r.err && r.vals['await showMenu()'] === 0 && r.logs.some(l => l.includes('菜单加载失败')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>
