@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 阶段 3 复习</title>
+<meta name="claude:search" content="零基础编程阶段 3 复习课：结构化输出、工具调用、Agent 循环、失败处理、评测和回归混合练习。综合小作品是从零做一个天气助手 Agent 并配上评测集。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 AI Agent · 复习课 · 建议用时：一天（约 6 小时）</div>
+  <h1>阶段 3 复习：换一个领域，从零做一个 Agent</h1>
+  <p>阶段 3 一直在做奶茶店。真正学会了，换个领域也能做。今天做一个<b>天气助手</b>：同样的工具调用、同样的循环、同样的失败处理和评测，只是工具换了。如果你能不看前面的课做出来，说明这些东西真的是你的了。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>尽量不看前面的课</h2>
+  <div class="day">
+    <div><b>1 小时</b>对着知识地图自查；过一遍<a href="../review/wrongbook.html">错题本</a></div>
+    <div><b>2.5 小时</b>5 道综合练习 + 1 道挑战题</div>
+    <div><b>2 小时</b>综合小作品：天气助手 Agent + 评测集</div>
+    <div><b>0.5 小时</b>10 道混合测验</div>
+  </div>
+  <div class="note">准备好的东西：<code>callLLM</code>、<code>API_KEY</code>、<code>wait</code>。天气接口：<code>https://api.weather.mock/now?city=城市</code>，有北京、上海、广州、深圳、杭州、成都、吉隆坡，查不到的城市返回 404 和 <code>{ error }</code>。卡住了先看<a href="cheatsheet.html">阶段 3 速查卡</a>，再看提示。</div>
+</div></section>
+
+<section class="band" id="map" data-nav="知识地图"><div class="wrap">
+  <div class="step">一 · 知识地图</div>
+  <h2>六课学了什么，你能做到吗</h2>
+  <div class="tw"><table class="t"><thead><tr><th>课</th><th>核心</th><th>我能做到</th></tr></thead><tbody>
+    <tr><td><a href="14-structured.html">14 结构化输出</a></td><td>提示词、JSON 模式、校验、反馈重试</td><td>让模型交出 JSON，并且检查它</td></tr>
+    <tr><td><a href="15-tools.html">15 工具调用</a></td><td>tools 定义、tool_calls、role: "tool" 回传</td><td>说出工具调用的五个步骤</td></tr>
+    <tr><td><a href="16-agent-loop.html">16 Agent 循环</a></td><td>循环、注册表、步数上限、轨迹</td><td>写出 Agent 循环</td></tr>
+    <tr><td><a href="17-failures.html">17 失败处理</a></td><td>错误当结果、超时、重试、校验、确认</td><td>说出哪些操作要先让人确认</td></tr>
+    <tr><td><a href="18-evals.html">18 评测</a></td><td>测试用例、两种检查、通过率、跑多次</td><td>给 Agent 写一套评测集</td></tr>
+    <tr><td><a href="19-regression.html">19 回归</a></td><td>基线、逐题比较、关键用例、迭代循环</td><td>判断一个新版本能不能上线</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="map">六行我都过了一遍，不熟的已经回去看过</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="综合练习"><div class="wrap">
+  <div class="step">二 · 综合练习</div>
+  <h2>一步步搭起天气助手</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="混合测验"><div class="wrap">
+  <div class="step">三 · 混合测验</div>
+  <h2>10 道题，对 8 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 10</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="综合小作品"><div class="wrap">
+  <div class="step">四 · 综合小作品</div>
+  <h2>天气助手 Agent + 评测集</h2>
+  <p>从空白开始，写出：</p>
+  <ul>
+    <li><code>async function weatherAgent(text)</code>：带 get_weather 工具的 Agent，最多 5 步，工具错误不崩，返回 <code>{ answer, steps }</code></li>
+    <li><code>cases</code>：至少 5 道题，要有一道“没说城市”（应该反问，不调用工具）、一道“同时问两个城市”</li>
+    <li><code>async function evaluate()</code>：用 cases 考 weatherAgent，打印 ✓ / ✗，返回 <code>{ passed, total }</code>。你的 Agent 应该全部通过</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="cheatsheet.html">阶段 3 速查卡</a><a href="../index.html">课程目录</a><a class="go" href="../stage4/21-read-code.html">进入阶段 4：读别人的代码 →</a></div>
+</div></section>
+
+<script src="../assets/stage3.js"></script>
+<script>
+const WDEF = 'const tools = [\n  {\n    type: "function",\n    function: {\n      name: "get_weather",\n      description: "查询某个城市现在的天气和气温",\n      parameters: { type: "object", properties: { city: { type: "string", description: "城市名" } }, required: ["city"] }\n    }\n  }\n];\n';
+const WFN = 'async function get_weather(args) {\n  const res = await fetch(`https://api.weather.mock/now?city=${encodeURIComponent(args.city)}`);\n  return await res.json();\n}\n';
+const WAGENT = 'async function weatherAgent(text) {\n  const messages = [\n    { role: "system", content: "你是天气助手。用 get_weather 查天气，没说城市就先问。" },\n    { role: "user", content: text }\n  ];\n  const steps = [];\n  for (let i = 0; i < 5; i++) {\n    const msg = await callLLM(messages, { tools });\n    messages.push(msg);\n    if (!msg.tool_calls) return { answer: msg.content, steps };\n    for (const call of msg.tool_calls) {\n      steps.push(call.function.name);\n      let result;\n      try {\n        result = call.function.name === "get_weather" ? await get_weather(JSON.parse(call.function.arguments)) : { error: "没有这个工具" };\n      } catch (e) {\n        result = { error: e.message };\n      }\n      messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\n    }\n  }\n  return { answer: "步骤太多，已停止", steps };\n}\n';
+window.LESSON = {
+  id: 'r3', passQuiz: 8,
+  title: '阶段 3 复习',
+  doneMsg: '阶段 3 毕业！你已经能独立做出一个带评测的 Agent 了。阶段 4：读别人的代码，然后是毕业项目。',
+  prelude: S3.base,
+  ED: {
+    hello: { t: '换个领域，同一套方法', c: WDEF + WFN + WAGENT + '\nconst r = await weatherAgent("北京和吉隆坡现在天气怎么样？");\nconsole.log(r.steps);\nconsole.log(r.answer);' }
+  },
+  EX: [
+    { t: '定义工具', d: '定义 get_weather 工具（参数 city，字符串，必填），用户问“杭州天气怎么样？”，打印模型请求的工具名和参数里的 city，两行。（第 15 课）', c: '// 在下面写\n',
+      hints: ['工具定义：{ type: "function", function: { name, description, parameters: { type: "object", properties: { city: { type: "string" } }, required: ["city"] } } }', 'const msg = await callLLM([{ role: "user", content: "杭州天气怎么样？" }], { tools }); 然后打印 msg.tool_calls[0].function.name 和 JSON.parse(…arguments).city。'],
+      ans: WDEF + '\nconst msg = await callLLM([{ role: "user", content: "杭州天气怎么样？" }], { tools });\nconsole.log(msg.tool_calls[0].function.name);\nconsole.log(JSON.parse(msg.tool_calls[0].function.arguments).city);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.join('|') === 'get_weather|杭州' || `应该打印 get_weather 和 杭州，你打印了：${r.logs.join(' / ')}` },
+    { t: '走一轮', d: '用 get_weather 工具（定义和函数已经给你），问“吉隆坡天气怎么样？”，执行、回传、再问一次，打印最后的回答。（第 15 课）', c: WDEF + WFN + '\n// 在下面写\n',
+      hints: ['五步：问 → 取 tool_calls → 执行 → push 模型消息和 role: "tool" 结果 → 再问。', 'messages.push(msg); messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) }); const final = await callLLM(messages, { tools });'],
+      ans: WDEF + WFN + '\nconst messages = [{ role: "user", content: "吉隆坡天气怎么样？" }];\nconst msg = await callLLM(messages, { tools });\nconst call = msg.tool_calls[0];\nconst result = await get_weather(JSON.parse(call.function.arguments));\nmessages.push(msg);\nmessages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(result) });\nconst final = await callLLM(messages, { tools });\nconsole.log(final.content);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : /吉隆坡.*31/.test(r.logs.at(-1) || '') || `回答应该说吉隆坡 31°C，你打印了：${r.logs.at(-1)}` },
+    { t: 'Agent 循环', d: '写 weatherAgent(text)：最多 5 步，返回 { answer, steps }。用户问“北京和上海天气怎么样？”时，steps 应该是两个 get_weather。（第 16 课）', c: WDEF + WFN + '\n// 在下面写 weatherAgent\n', want: ['JSON.stringify((await weatherAgent("北京和上海天气怎么样？")).steps)', '(await weatherAgent("北京和上海天气怎么样？")).answer', 'typeof weatherAgent'],
+      hints: ['第 16 课的循环，工具只有一个：执行时直接调用 get_weather。', '每个 call 都要 steps.push(call.function.name)，并且各自回传一条 role: "tool" 的结果。'],
+      ans: WDEF + WFN + WAGENT,
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof weatherAgent'] !== 'function') return '没找到叫 weatherAgent 的函数'; const v = Object.values(r.vals); if (v[0] !== '["get_weather","get_weather"]') return `steps 应该是两个 get_weather，你的是 ${v[0]}`; return (String(v[1]).includes('北京') && String(v[1]).includes('上海')) || '回答里要同时说到北京和上海'; } },
+    { t: '没说城市', d: '用你的 weatherAgent（复制练习 3），问“今天天气怎么样？”，打印 steps 和回答两行。观察：没说城市时，Agent 应该反问，而不是乱猜一个城市。（第 14、17 课）', c: WDEF + WFN + '\n// 在下面写\n',
+      hints: ['把练习 3 的 weatherAgent 复制过来调用。', 'const r = await weatherAgent("今天天气怎么样？"); console.log(r.steps); console.log(r.answer);'],
+      ans: WDEF + WFN + WAGENT + '\nconst r = await weatherAgent("今天天气怎么样？");\nconsole.log(r.steps);\nconsole.log(r.answer);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : (r.logs[0] === '[]' && (r.logs[1] || '').includes('哪个城市')) || `steps 应该是 []，回答应该问你想查哪个城市，你打印了：${r.logs.join(' / ')}` },
+    { t: '给它出题', d: '写 3 道题的 cases（查一个城市、同时查两个、没说城市），再写 runEval(cases) 用 weatherAgent 跑，返回 { passed, total }。checkAnswer、checkTools 也要自己写。（第 18 课）', c: WDEF + WFN + WAGENT + '\n// 在下面写 cases、checkAnswer、checkTools、runEval\n', want: ['Array.isArray(cases) && cases.length >= 3', 'await runEval(cases)', 'typeof runEval'],
+      hints: ['题目例子：{ name: "查北京", input: "北京天气怎么样？", expectTools: ["get_weather"], expectIncludes: ["北京"] }；没说城市的：expectTools: []，expectIncludes: ["哪个城市"]。', 'runEval 里遍历 cases，r = await weatherAgent(c.input)，两种检查都过就 passed++，最后 return { passed, total: cases.length }。'],
+      ans: WDEF + WFN + WAGENT + '\nconst cases = [\n  { name: "查北京", input: "北京天气怎么样？", expectTools: ["get_weather"], expectIncludes: ["北京"] },\n  { name: "查两个城市", input: "广州和深圳天气怎么样？", expectTools: ["get_weather", "get_weather"], expectIncludes: ["广州", "深圳"] },\n  { name: "没说城市", input: "今天天气怎么样？", expectTools: [], expectIncludes: ["哪个城市"] }\n];\n\nfunction checkAnswer(a, w) { return w.every(x => String(a).includes(x)); }\nfunction checkTools(s, w) { return JSON.stringify(s) === JSON.stringify(w); }\n\nasync function runEval(cases) {\n  let passed = 0;\n  for (const c of cases) {\n    const r = await weatherAgent(c.input);\n    if (checkAnswer(r.answer, c.expectIncludes) && checkTools(r.steps, c.expectTools)) passed++;\n  }\n  return { passed, total: cases.length };\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const v = Object.values(r.vals); if (v[0] !== true) return '要有至少 3 道题的 cases'; if (r.vals['typeof runEval'] !== 'function') return '没找到叫 runEval 的函数'; return (v[1] && v[1].total >= 3 && v[1].passed === v[1].total) || `你的 Agent 应该全部通过你的题目，现在是 ${JSON.stringify(v[1])}。检查一下期望写得对不对`; } },
+    { t: '查不到的城市', ch: true, d: '天气接口查不到某个城市时会返回 404 和 { error }。写 async function safeWeather(args)：限时 2 秒；成功返回数据；状态码不是 2 开头返回 { error: 服务器给的原因 }；超时或者其他异常返回 { error: "天气服务暂时不可用" }。（第 10、17 课）', c: '// 在下面写\n', want: ['(await safeWeather({ city: "成都" })).temp', '(await safeWeather({ city: "火星" })).error', '(await safeWeather({})).error !== undefined', 'typeof safeWeather'],
+      hints: ['结构：try { const res = await withTimeout(fetch(…), 2000); const data = await res.json(); if (!res.ok) return { error: data.error }; return data; } catch (e) { return { error: "天气服务暂时不可用" }; }', 'withTimeout 是第 17 课写过的 Promise.race 版本，复制过来。args.city 是 undefined 时，接口会说查不到，同样返回 error。'],
+      ans: 'async function withTimeout(promise, ms) {\n  const timer = new Promise((resolve, reject) => setTimeout(() => reject(new Error("超时")), ms));\n  return Promise.race([promise, timer]);\n}\n\nasync function safeWeather(args) {\n  try {\n    const res = await withTimeout(fetch(`https://api.weather.mock/now?city=${encodeURIComponent(args.city)}`), 2000);\n    const data = await res.json();\n    if (!res.ok) return { error: data.error };\n    return data;\n  } catch (e) {\n    return { error: "天气服务暂时不可用" };\n  }\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof safeWeather'] !== 'function') return '没找到叫 safeWeather 的函数'; const v = Object.values(r.vals); if (v[0] !== 7) return '成都应该能查到，7°C'; if (typeof v[1] !== 'string' || !v[1].includes('火星')) return `查“火星”应该返回服务器给的 error（里面有“火星”两个字），你的得到 ${JSON.stringify(v[1])}`; return v[2] === true || '没有 city 时也要返回 error，不能崩'; } }
+  ],
+  Q: [
+    ['JSON 输出模式下，为什么还要校验？', ['不用校验', 'JSON 合法不代表内容合理', '为了更快', '为了省钱'], 1, '（第 14 课）'],
+    ['工具调用中，真正执行函数的是？', ['模型', '你的代码', '浏览器', '天气服务器'], 1, '（第 15 课）'],
+    ['tool_calls[0].function.arguments 要先？', ['Number()', 'JSON.parse', 'JSON.stringify', 'encodeURIComponent'], 1, '（第 15 课）'],
+    ['Agent 循环里，什么情况说明任务完成了？', ['工具执行完', '模型回复里没有 tool_calls', '循环了 3 次', '用户说谢谢'], 1, '（第 16 课）'],
+    ['为什么 Agent 循环要有步数上限？', ['让回答更短', '防止死循环一直花钱', '规定', '让模型更聪明'], 1, '（第 16 课）'],
+    ['工具抛出异常，最好怎么处理？', ['让 Agent 崩溃', '接住，变成 { error } 回传给模型', '假装成功', '重试 100 次'], 1, '（第 17 课）'],
+    ['下面哪个操作最需要先让用户确认？', ['查天气', '查菜单', '帮用户转账', '查库存'], 2, '（第 17 课）'],
+    ['评测时为什么要检查工具调用过程？', ['不用检查', '回答对可能是蒙的，过程能看出 Agent 是不是按规矩做事', '更快', '省钱'], 1, '（第 18 课）'],
+    ['新版本总分更高，但有一道关键用例没过，能上线吗？', ['能', '不能', '看总分高多少', '先上线再说'], 1, '（第 19 课）'],
+    ['发现一个新问题，修之前应该先？', ['改代码', '把它写成一道测试题', '换模型', '告诉老板'], 1, '（第 19 课）']
+  ],
+  P: {
+    t: '天气助手 Agent + 评测集（从空白开始）',
+    c: '// 写 tools、get_weather、weatherAgent、cases、evaluate\n',
+    steps: [
+      ['工具', '定义 get_weather（参数 city），写 get_weather 函数。想更稳的话，用挑战题的 safeWeather。'],
+      ['Agent', 'weatherAgent(text)：系统提示词说清楚“你是天气助手，没说城市就先问”。循环最多 5 步，执行工具时用 try / catch 包住，返回 { answer, steps }。'],
+      ['出题', '至少 5 道：查一个城市（几个不同城市）、同时查两个、没说城市（expectTools: []，expectIncludes: ["哪个城市"]）、打个招呼（不该调用工具）。'],
+      ['评测', 'checkAnswer、checkTools、evaluate()：遍历 cases，打印 ✓ / ✗，最后打印通过率，return { passed, total }。'],
+      ['全部通过', 'await evaluate(); 没通过的题，先判断是 Agent 的问题还是题目期望写错了。']
+    ],
+    req: [
+      ['weatherAgent 返回 { answer, steps }，查一个城市时 steps 是 ["get_weather"]', async ({ run }) => { const v = Object.values((await run({}, ['await weatherAgent("杭州天气怎么样？")'])).vals)[0]; return v && JSON.stringify(v.steps) === '["get_weather"]' && String(v.answer).includes('杭州'); }],
+      ['同时问两个城市，两个都查了', async ({ run }) => { const v = Object.values((await run({}, ['await weatherAgent("成都和深圳天气怎么样？")'])).vals)[0]; return v && v.steps.length === 2 && String(v.answer).includes('成都') && String(v.answer).includes('深圳'); }],
+      ['没说城市：不调用工具，反问城市', async ({ run }) => { const v = Object.values((await run({}, ['await weatherAgent("天气怎么样？")'])).vals)[0]; return v && v.steps.length === 0 && String(v.answer).includes('哪个城市'); }],
+      ['cases 至少 5 道，包含一道 expectTools 为 [] 的和一道查两个城市的', async ({ run }) => (await run({}, ['Array.isArray(cases) && cases.length >= 5 && cases.some(c => c.expectTools.length === 0) && cases.some(c => c.expectTools.length === 2)'])).vals['Array.isArray(cases) && cases.length >= 5 && cases.some(c => c.expectTools.length === 0) && cases.some(c => c.expectTools.length === 2)'] === true],
+      ['evaluate() 返回 { passed, total }，全部通过', async ({ run }) => { const v = Object.values((await run({}, ['await evaluate()'])).vals)[0]; return v && v.total >= 5 && v.passed === v.total; }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

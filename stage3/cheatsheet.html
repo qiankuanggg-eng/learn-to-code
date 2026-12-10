@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 3 速查卡</title>
+<meta name="claude:search" content="阶段 3 速查卡：结构化输出、工具调用、Agent 循环、失败处理、评测和回归测试的代码模板和检查清单，一页查完，可以打印。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);break-inside:avoid}
+.card h3{margin:0 0 8px;font-size:18px}
+.card h3 a{text-decoration:none}
+.card pre{margin:6px 0;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.6;overflow-x:auto}
+.card ul{margin:6px 0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.card .bad{color:var(--bad);font-weight:700}
+.wide{max-width:1180px;margin:0 auto}
+@media print{.top,.noprint{display:none}body{font-size:12px}.band{padding:0}.card{border-color:#999}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 3 · 速查卡</div>
+  <h1>阶段 3 速查卡</h1>
+  <p>做一个靠谱 Agent 需要的全部代码模板和检查清单。做毕业项目时开在旁边。</p>
+</div></header>
+
+<section class="band"><div class="wide">
+<div class="cards">
+
+<div class="card"><h3><a href="14-structured.html">14 · 结构化输出</a></h3>
+<pre>const msg = await callLLM(
+  [{ role: "system", content: "……只输出 JSON，例如 {…}" },
+   { role: "user", content: text }],
+  { response_format: { type: "json_object" } }
+);
+let data;
+try { data = JSON.parse(msg.content); } catch (e) { data = null; }
+const problems = validate(data);   // [] 才算合格</pre>
+<ul><li>提示词：任务、格式、例子、规矩、<b>不确定时怎么办</b></li><li>JSON 模式要求提示词里有 “json”；content 可能是空格</li><li>不合格：把错在哪发回去，限次重试</li></ul></div>
+
+<div class="card"><h3><a href="15-tools.html">15 · 工具定义和回传</a></h3>
+<pre>{ type: "function", function: {
+    name: "check_stock",
+    description: "查询某款饮料还剩几杯",
+    parameters: { type: "object",
+      properties: { drink: { type: "string" } },
+      required: ["drink"] } } }
+
+// 回传
+messages.push(msg);   // 先放模型的请求
+messages.push({ role: "tool", tool_call_id: call.id,
+                content: JSON.stringify(result) });</pre>
+<ul><li>description 决定模型什么时候用它</li><li><span class="bad">arguments 是 JSON 文字</span>，先 JSON.parse</li><li>模型只请求，执行权在你</li></ul></div>
+
+<div class="card"><h3><a href="16-agent-loop.html">16 · Agent 循环</a></h3>
+<pre>const steps = [];
+for (let i = 0; i < 6; i++) {
+  const msg = await callLLM(messages, { tools });
+  messages.push(msg);
+  if (!msg.tool_calls) return { answer: msg.content, steps };
+  for (const call of msg.tool_calls) {
+    steps.push(call.function.name);
+    const result = await safeRun(call);
+    messages.push({ role: "tool", tool_call_id: call.id,
+                    content: JSON.stringify(result) });
+  }
+}
+return { answer: "步骤太多，已停止", steps };</pre></div>
+
+<div class="card"><h3><a href="17-failures.html">17 · 失败处理</a></h3>
+<pre>async function safeRun(call) {
+  try {
+    const fn = IMPL[call.function.name];
+    if (!fn) return { error: "没有这个工具" };
+    const args = JSON.parse(call.function.arguments);
+    const problem = checkArgs(call.function.name, args);
+    if (problem) return { error: problem };
+    if (needsConfirm(call) && !(await confirm(args)))
+      return { error: "用户取消了" };
+    return await withTimeout(fn(args), 3000);
+  } catch (e) {
+    return { error: e.message };
+  }
+}</pre>
+<ul><li>查询可以重试（等待翻倍）；<span class="bad">下单、付款不要随便重试</span></li><li>花钱、发送、删除、撤不回的 → 先确认</li><li>确认文案：用户的语言、具体内容和后果、取消一样容易</li></ul></div>
+
+<div class="card"><h3><a href="18-evals.html">18 · 评测</a></h3>
+<pre>{ name, category, input,
+  expectTools: ["check_stock"],
+  expectIncludes: ["卖完"],
+  critical: true }
+
+pass = checkAnswer(r.answer, c.expectIncludes)
+    && checkTools(r.steps, c.expectTools);</pre>
+<ul><li>三类题：正常、边界、不该做的</li><li>结果和过程分开查</li><li>同一题跑多次看稳定性；Agent 用低温度</li><li>期望写“应该怎样”，不是“它现在怎样”</li></ul></div>
+
+<div class="card"><h3><a href="19-regression.html">19 · 回归和迭代</a></h3>
+<ul>
+<li>每次改动，<b>全部题目重跑</b></li>
+<li>和基线逐题比：修好了 / 改坏了 / 一直好 / 一直坏</li>
+<li>关键用例一道没过就不能上线</li>
+<li>发现问题 → <b>先加题</b> → 修改 → 全部重跑 → 比较 → 写更新记录</li>
+</ul>
+<pre>v2  加了查价格，去掉查库存。
+    4/7，修好 1、改坏 3（含关键用例），不上线</pre></div>
+
+<div class="card"><h3>Agent 体验设计检查清单</h3>
+<ul>
+<li>用户能看到 Agent 做了哪些步骤吗？</li>
+<li>工具失败、超时、查不到时，用户看到的是人话吗？</li>
+<li>没听懂、信息不全时，它会问而不是猜吗？</li>
+<li>花钱和撤不回的操作，先确认了吗？取消后如实告知了吗？</li>
+<li>它会说“我不确定”吗？</li>
+<li>关键用例是不是覆盖了最伤信任的情况？</li>
+</ul></div>
+
+</div>
+<div class="next noprint"><a href="20-review.html">阶段 3 复习课</a><a href="../stage2/cheatsheet.html">阶段 2 速查卡</a><a href="../review/wrongbook.html">错题本</a><a class="go" href="../index.html">课程目录</a></div>
+</div></section>
+</body>
+</html>
