@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · POST 和 API Key</title>
+<meta name="claude:search" content="零基础编程阶段 2 第 11 课：POST 请求和 API Key。GET 和 POST 的区别、method / headers / body、发送 JSON、Authorization 身份验证、保护 API Key、读懂接口文档。内置模拟奶茶店服务器。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 和外部打交道 · 第 11 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>POST 和 API Key：发送数据，证明你是谁</h1>
+  <p>上一课只会“拿”数据。今天学“送”数据：下单、提交表单、给大模型发问题，都是把数据送给服务器。而且服务器要知道是谁在请求，这就要用到 API Key。下一课调用大模型，用的正是今天这一套。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>今天学的东西，下一课马上要用</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节，第四节一定要认真读</div>
+    <div><b>2.5 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：下单小助手</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>fetch、状态码、res.ok（第 10 课）、JSON.stringify（第 9 课）、Promise.all（第 7 课）。本课用的 API Key 是课程专用的假 Key <code>sk-course-demo</code>，只能用在模拟服务器上。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="GET 和 POST"><div class="wrap">
+  <div class="step">一 · GET 和 POST</div>
+  <h2>GET 是“拿”，POST 是“送”</h2>
+  <div class="tw"><table class="t"><thead><tr><th></th><th>GET</th><th>POST</th></tr></thead><tbody>
+    <tr><td>做什么</td><td>拿数据</td><td>送数据，让服务器做点什么</td></tr>
+    <tr><td>例子</td><td>看菜单、查库存</td><td>下单、注册、给大模型发消息</td></tr>
+    <tr><td>数据放在哪</td><td>网址的查询参数里</td><td>请求的 <b>body</b>（正文）里</td></tr>
+    <tr><td>fetch 怎么写</td><td><code>fetch(url)</code>（默认就是 GET）</td><td><code>fetch(url, { method: "POST", … })</code></td></tr>
+  </tbody></table></div>
+  <p>fetch 的第二个参数是一个对象，叫<b>选项</b>（options），里面最常用三项：</p>
+  <pre class="show">fetch(url, {
+  method: "POST",                          // 请求方式
+  headers: { "Content-Type": "application/json" },   // 附加信息
+  body: JSON.stringify({ drink: "柠檬茶", count: 2 }) // 送过去的数据
+});</pre>
+  <label class="got"><input type="checkbox" data-done="s1">我知道 GET 和 POST 的区别，认得 method、headers、body</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="发送 JSON"><div class="wrap">
+  <div class="step">二 · 发送 JSON</div>
+  <h2>body 里放 JSON 文字，headers 里说明它是 JSON</h2>
+  <ul>
+    <li><b>body</b> 只能放文字，所以对象要先 <code>JSON.stringify()</code>。忘了这一步是最常见的错误</li>
+    <li><b>headers</b> 是附加在请求上的“便签”。<code>"Content-Type": "application/json"</code> 是告诉服务器“我送的是 JSON”</li>
+    <li>headers 里的名字带横线，所以要用引号包起来：<code>"Content-Type"</code></li>
+  </ul>
+  <div class="box" data-ed="nostr"></div>
+  <p>把 <code>body: order</code> 改成 <code>body: JSON.stringify(order)</code> 再运行，看状态码的变化。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会发送 JSON，记得用 JSON.stringify</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="API Key"><div class="wrap">
+  <div class="step">三 · API Key</div>
+  <h2>API Key：给程序用的“会员卡”</h2>
+  <p>下单要花钱，所以服务器得知道是谁下的单。网页上你用账号密码登录；程序之间则用 <b>API Key</b>：一串很长的密码，通常以 <code>sk-</code> 开头。</p>
+  <p>它放在 headers 的 <code>Authorization</code>（授权）里，前面加上 <code>Bearer </code>（持有者，注意后面有个空格）：</p>
+  <pre class="show">headers: {
+  "Content-Type": "application/json",
+  "Authorization": `Bearer ${API_KEY}`
+}</pre>
+  <div class="box" data-ed="nokey"></div>
+  <p>状态码 <b>401</b> 就是“我不知道你是谁”。把注释掉的那一行打开再运行试试。</p>
+  <label class="got"><input type="checkbox" data-done="s3">我会在 headers 里带上 API Key，认得 401</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="保护 Key"><div class="wrap">
+  <div class="step">四 · 保护你的 Key（一定要读）</div>
+  <h2>API Key 就是钱，泄露了别人就能花你的钱</h2>
+  <p>调用大模型是按用量收费的。别人拿到你的 Key，就能用你的账户无限调用，账单记在你头上。真的有人专门写程序，在 GitHub 上扫别人不小心传上去的 Key。</p>
+  <div class="tw"><table class="t"><thead><tr><th>千万不要</th><th>应该这样</th></tr></thead><tbody>
+    <tr><td>把 Key 直接写在代码里，再传到 GitHub</td><td>Key 放在“环境变量”或单独的配置文件里，并且不上传这个文件（下一课教你怎么做）</td></tr>
+    <tr><td>把 Key 写进公开的网页（任何人打开网页都能看到源代码）</td><td>真实产品里，Key 只放在<b>服务器</b>上：网页请求你自己的服务器，你的服务器再带着 Key 去调用大模型</td></tr>
+    <tr><td>截图、聊天时把 Key 发出去</td><td>发截图前把 Key 打码</td></tr>
+    <tr><td>发现泄露后什么都不做</td><td>马上去平台把这个 Key 删除（作废），再新建一个</td></tr>
+  </tbody></table></div>
+  <div class="note y"><b>这门课里的约定：</b>页面里的练习只用假 Key <code>sk-course-demo</code>，所以写在代码里没关系。下一课在你自己电脑上用真 Key 时，会教你用环境变量，让 Key 不出现在代码里。<b>永远不要把真 Key 粘贴进课程网页。</b></div>
+  <label class="got"><input type="checkbox" data-done="s4">我知道 Key 泄露的后果，知道哪些事绝对不能做</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="读接口文档"><div class="wrap">
+  <div class="step">五 · 读接口文档</div>
+  <h2>把文档翻译成代码</h2>
+  <p>每个 API 都有一份文档，告诉你怎么调用。学会读文档，换任何服务都能自己接上。文档一般长这样：</p>
+  <div class="tw"><table class="t"><tbody>
+    <tr><th>接口</th><td>创建订单</td></tr>
+    <tr><th>请求</th><td><code>POST https://api.naicha.shop/orders</code></td></tr>
+    <tr><th>Headers</th><td><code>Content-Type: application/json</code><br><code>Authorization: Bearer 你的 API Key</code></td></tr>
+    <tr><th>Body</th><td><code>drink</code>（字符串，必填）：饮料名字<br><code>count</code>（正整数，选填，默认 1）：杯数</td></tr>
+    <tr><th>成功</th><td>201，返回 <code>{ orderId, drink, count, total, status }</code></td></tr>
+    <tr><th>失败</th><td>400 参数错误 · 401 没有 Key · 409 库存不够，都返回 <code>{ error: "原因" }</code></td></tr>
+  </tbody></table></div>
+  <p>对照着看开头那段代码：每一行都能在文档里找到对应。以后接 DeepSeek、天气、地图的 API，都是这样“对着文档写”。</p>
+  <div class="box" data-ed="doc"></div>
+  <label class="got"><input type="checkbox" data-done="s5">我能对照接口文档写出请求</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">六 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>都对照第五节的接口文档来写。API Key 用 <code>sk-course-demo</code>。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">七 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">八 · 小作品</div>
+  <h2>下单小助手</h2>
+  <p>写 <code>async function orderDrink(name, count)</code>，像一个靠谱的店员那样下单：</p>
+  <ul>
+    <li><b>先在本地检查</b>：count 不是正整数时，打印“数量要是正整数”，返回 null，<b>不发请求</b></li>
+    <li><b>再查库存</b>：用 GET /stock 查；没有这款饮料打印“没有这款饮料”；库存不够打印“库存不够，只剩 X 杯”；这两种都返回 null</li>
+    <li><b>最后下单</b>：POST /orders，成功打印“下单成功：柠檬茶 2 杯，共 24 元”，返回订单对象</li>
+  </ul>
+  <p>先在本地检查、再查库存、最后才做“花钱”的操作，这个顺序在阶段 3 做 Agent 时非常重要。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="10-fetch.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="12-llm.html">下一课：调用大模型 →</a></div>
+</div></section>
+
+<script>
+const ORDER_HEAD = 'const API_KEY = "sk-course-demo";\n';
+window.LESSON = {
+  id: 'l11', passQuiz: 6,
+  title: '第 11 课 · POST 和 API Key',
+  doneMsg: '你已经会发送数据、带上身份了。下一课，用同样的方法和大模型对话。',
+  warm: [
+    ['服务器回复 404，fetch 会报错吗？', ['会', '不会，要检查 res.ok', '会返回 null', '会自动重试'], 1, '收到回复就算 fetch 成功，状态码要自己检查。（第 10 课）'],
+    ['对象要放进请求里发出去，先要？', ['JSON.parse', 'JSON.stringify', 'encodeURIComponent', 'Number'], 1, '网络上只能传文字。（第 9 课）'],
+    ['两个请求互不相关，想同时发出去，用？', ['两个 await 依次写', 'Promise.all', 'setTimeout', 'while 循环'], 1, '同时开始，等全部完成。（第 7 课）']
+  ],
+  ED: {
+    hello: { t: '第一次下单', c: 'const API_KEY = "sk-course-demo";   // 课程专用的假 Key\n\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    "Authorization": `Bearer ${API_KEY}`\n  },\n  body: JSON.stringify({ drink: "柠檬茶", count: 2 })\n});\n\nconsole.log(res.status);\nconsole.log(await res.json());' },
+    nostr: { t: '忘了 JSON.stringify', g: '先猜：状态码是多少？', c: 'const API_KEY = "sk-course-demo";\nconst order = { drink: "珍珠奶茶", count: 1 };\n\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: order\n});\nconsole.log(res.status, await res.json());' },
+    nokey: { t: '没带 Key', g: '先猜：状态码是多少？', c: 'const API_KEY = "sk-course-demo";\n\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    // "Authorization": `Bearer ${API_KEY}`,\n  },\n  body: JSON.stringify({ drink: "珍珠奶茶" })\n});\nconsole.log(res.status, await res.json());' },
+    doc: { t: '按文档处理每种结果', c: 'const API_KEY = "sk-course-demo";\n\nasync function order(drink, count) {\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ drink, count })\n  });\n  const data = await res.json();\n  if (res.status === 201) {\n    console.log(`成功：订单 ${data.orderId}，${data.total} 元`);\n  } else {\n    console.log(`失败（${res.status}）：${data.error}`);\n  }\n}\n\nawait order("椰椰拿铁", 1);\nawait order("芝士葡萄", 1);\nawait order("杨枝甘露", 10);\nawait order("可乐", 1);' }
+  },
+  EX: [
+    { t: '下一单', d: '下单 3 杯珍珠奶茶，打印返回的 total（只打印一个数字）。', c: ORDER_HEAD + '\n// 在下面写\n',
+      hints: ['照着开头的例子，把 drink 和 count 改掉。', '最后：const data = await res.json(); console.log(data.total); 应该是 45。'],
+      ans: ORDER_HEAD + '\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ drink: "珍珠奶茶", count: 3 })\n});\nconst data = await res.json();\nconsole.log(data.total);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/method\s*:\s*["']POST["']/.test(code) ? '要用 method: "POST"' : r.logs.at(-1) === '45' || `应该打印 45，你打印了 ${r.logs.at(-1)}` },
+    { t: '修 bug：400', d: '这段代码返回 400。找到原因修好，让它打印 201。', c: ORDER_HEAD + '\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: { drink: "柠檬茶", count: 1 }\n});\nconsole.log(res.status);',
+      hints: ['看看返回的 error 说了什么：把 await res.json() 打印出来。', 'body 只能放文字：body: JSON.stringify({ drink: "柠檬茶", count: 1 })'],
+      ans: ORDER_HEAD + '\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ drink: "柠檬茶", count: 1 })\n});\nconsole.log(res.status);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '201' || `应该打印 201，现在是 ${r.logs.at(-1)}` },
+    { t: '修 bug：401', d: '这段代码返回 401。修好它，让它打印 201。注意：Key 要用上面的 API_KEY 变量，不要另外写。', c: ORDER_HEAD + '\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify({ drink: "柠檬茶", count: 1 })\n});\nconsole.log(res.status);',
+      hints: ['401 是“不知道你是谁”。headers 里少了什么？', '在 headers 里加上 "Authorization": `Bearer ${API_KEY}`，注意 Bearer 后面有空格，两项之间用逗号隔开。'],
+      ans: ORDER_HEAD + '\nconst res = await fetch("https://api.naicha.shop/orders", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ drink: "柠檬茶", count: 1 })\n});\nconsole.log(res.status);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/\$\{\s*API_KEY\s*\}/.test(code) ? '要用 ${API_KEY} 这个变量，不要把 Key 再写一遍' : r.logs.at(-1) === '201' || `应该打印 201，现在是 ${r.logs.at(-1)}` },
+    { t: '下单函数', d: '写 async function placeOrder(drink, count)：成功（201）返回订单对象；失败时打印服务器给的 error，返回 null。', c: ORDER_HEAD + '\n// 在下面写\n', want: ['(await placeOrder("柠檬茶", 1)).total', 'await placeOrder("芝士葡萄", 1)', 'typeof placeOrder'],
+      hints: ['把练习 1 包进函数，drink 和 count 用参数。body: JSON.stringify({ drink, count })。', 'const data = await res.json(); if (!res.ok) { console.log(data.error); return null; } return data;'],
+      ans: ORDER_HEAD + '\nasync function placeOrder(drink, count) {\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ drink, count })\n  });\n  const data = await res.json();\n  if (!res.ok) {\n    console.log(data.error);\n    return null;\n  }\n  return data;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof placeOrder'] !== 'function') return '没找到叫 placeOrder 的函数'; if (r.vals['(await placeOrder("柠檬茶", 1)).total'] !== 12) return '下 1 杯柠檬茶，返回的订单 total 应该是 12'; if (r.vals['await placeOrder("芝士葡萄", 1)'] !== null) return '芝士葡萄卖完了，应该返回 null'; return r.logs.some(l => l.includes('芝士葡萄卖完了')) || '失败时要打印服务器给的 error（“芝士葡萄卖完了”）'; } },
+    { t: '同时下两单', d: '同时（用 Promise.all）下两单：1 杯珍珠奶茶、2 杯柠檬茶，打印两单 total 的和（39）。可以先写一个小函数再调用两次。', c: ORDER_HEAD + '\n// 在下面写\n',
+      hints: ['先写一个 async function order(drink, count)，返回 await res.json()。', 'const [a, b] = await Promise.all([order("珍珠奶茶", 1), order("柠檬茶", 2)]); console.log(a.total + b.total); 这里的 [a, b] 是把数组里的两个结果分别放进 a 和 b，是个方便的简写。'],
+      ans: ORDER_HEAD + '\nasync function order(drink, count) {\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ drink, count })\n  });\n  return await res.json();\n}\n\nconst results = await Promise.all([order("珍珠奶茶", 1), order("柠檬茶", 2)]);\nconsole.log(results[0].total + results[1].total);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/Promise\.all/.test(code) ? '这题要用 Promise.all 同时下单' : r.logs.at(-1) === '39' || `应该打印 39，你打印了 ${r.logs.at(-1)}` },
+    { t: '库存不够就少买点', ch: true, d: '写 async function orderAsMany(drink, count)：先按 count 下单；如果返回 409（库存不够），就查一下库存，按剩下的数量重新下单；库存是 0 就返回 null。成功返回订单对象。', c: ORDER_HEAD + '\n// 在下面写\n', want: ['(await orderAsMany("杨枝甘露", 8)).count', '(await orderAsMany("柠檬茶", 2)).count', 'await orderAsMany("芝士葡萄", 1)', 'typeof orderAsMany'],
+      hints: ['先写一个 post(drink, count) 小函数，返回 { status: res.status, data: await res.json() }，这样状态码和数据都拿得到。', '第一次 post 的 status 是 409 时：GET /stock?drink=… 拿到 stock；stock 是 0 就 return null；否则再 post(drink, stock)，返回它的 data。'],
+      ans: ORDER_HEAD + '\nasync function post(drink, count) {\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ drink, count })\n  });\n  return { status: res.status, data: await res.json() };\n}\n\nasync function orderAsMany(drink, count) {\n  const first = await post(drink, count);\n  if (first.status !== 409) {\n    return first.status === 201 ? first.data : null;\n  }\n  const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(drink)}`);\n  const s = await res.json();\n  if (s.stock === 0) {\n    return null;\n  }\n  const second = await post(drink, s.stock);\n  return second.data;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof orderAsMany'] !== 'function') return '没找到叫 orderAsMany 的函数'; const v = Object.values(r.vals); if (v[0] !== 5) return `杨枝甘露只剩 5 杯，要 8 杯时应该改成下 5 杯，你的结果 count 是 ${v[0]}`; if (v[1] !== 2) return '库存够的时候应该照常下单'; return v[2] === null || '芝士葡萄库存是 0，应该返回 null'; } }
+  ],
+  Q: [
+    ['下单应该用哪种请求？', ['GET', 'POST', '都行', 'DELETE'], 1, '送数据、让服务器做事，用 POST。'],
+    ['POST 请求的数据放在哪？', ['网址的查询参数', 'body', 'headers', 'method'], 1, 'GET 的条件放在网址，POST 的数据放在 body。'],
+    ['body: { drink: "奶茶" }（没有 stringify）会怎样？', ['正常', '服务器收不到正确的 JSON，通常返回 400', '自动转换', '报 SyntaxError'], 1, 'body 只能放文字，对象要先 JSON.stringify。'],
+    ['API Key 放在请求的哪里？', ['body', 'headers 的 Authorization', '网址', 'method'], 1, '"Authorization": `Bearer ${API_KEY}`'],
+    ['状态码 401 表示？', ['找不到', '没有身份验证 / Key 不对', '库存不够', '服务器坏了'], 1, '401 Unauthorized：不知道你是谁。'],
+    ['发现自己的 API Key 被传到了 GitHub 上，应该？', ['删掉那个文件就行', '马上去平台把这个 Key 作废，再新建一个', '没关系', '改一下文件名'], 1, 'GitHub 有历史记录，删文件不够，Key 必须作废。'],
+    ['为什么真实产品里 Key 不能写在网页的代码里？', ['网页跑不了', '任何人都能看到网页的源代码，Key 会泄露', '会变慢', '浏览器不允许'], 1, 'Key 应该放在服务器上。'],
+    ['"Content-Type": "application/json" 的作用是？', ['加密数据', '告诉服务器 body 是 JSON', '让请求更快', '自动 stringify'], 1, '它是一张“便签”，说明送过去的是什么格式。']
+  ],
+  P: {
+    t: '下单小助手（从空白开始）',
+    c: 'const API_KEY = "sk-course-demo";\n\n// 写 async function orderDrink(name, count)\n',
+    steps: [
+      ['先在本地检查数量', 'if (!Number.isInteger(count) || count < 1) {\n  console.log("数量要是正整数");\n  return null;\n}\nNumber.isInteger(x) 是新东西：判断 x 是不是整数。这一步不发任何请求，又快又省钱。'],
+      ['查库存', 'const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(name)}`);\nif (!res.ok) { console.log("没有这款饮料"); return null; }\nconst s = await res.json();'],
+      ['库存够不够', 'if (s.stock < count) {\n  console.log(`库存不够，只剩 ${s.stock} 杯`);\n  return null;\n}'],
+      ['下单', '照第五节的文档 POST /orders，记得 headers 里带 Content-Type 和 Authorization，body 用 JSON.stringify({ drink: name, count })。'],
+      ['打印并返回', 'const order = await res2.json();\nconsole.log(`下单成功：${order.drink} ${order.count} 杯，共 ${order.total} 元`);\nreturn order;']
+    ],
+    req: [
+      ['正常下单：柠檬茶 2 杯，返回订单，total 是 24', async ({ run }) => (await run({}, ['(await orderDrink("柠檬茶", 2)).total'])).vals['(await orderDrink("柠檬茶", 2)).total'] === 24],
+      ['成功时打印“下单成功：柠檬茶 2 杯，共 24 元”', async ({ run }) => { const r = await run({}, ['await orderDrink("柠檬茶", 2)']); return r.logs.some(l => l.replace(/\s/g, '') === '下单成功：柠檬茶2杯，共24元'); }],
+      ['数量不对（0、-1、1.5、"两"）：打印“数量要是正整数”，返回 null', async ({ run }) => { const r = await run({}, ['await orderDrink("柠檬茶", 0)', 'await orderDrink("柠檬茶", -1)', 'await orderDrink("柠檬茶", 1.5)', 'await orderDrink("柠檬茶", "两")']); return Object.values(r.vals).every(v => v === null) && r.logs.filter(l => l.includes('数量要是正整数')).length >= 4; }],
+      ['库存不够：杨枝甘露要 8 杯，打印“库存不够，只剩 5 杯”，返回 null', async ({ run }) => { const r = await run({}, ['await orderDrink("杨枝甘露", 8)']); return r.vals['await orderDrink("杨枝甘露", 8)'] === null && r.logs.some(l => /库存不够，只剩\s*5\s*杯/.test(l)); }],
+      ['没有这款：可乐，打印“没有这款饮料”，返回 null', async ({ run }) => { const r = await run({}, ['await orderDrink("可乐", 1)']); return r.vals['await orderDrink("可乐", 1)'] === null && r.logs.some(l => l.includes('没有这款饮料')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 阶段 2 复习</title>
+<meta name="claude:search" content="零基础编程阶段 2 复习课：JSON、fetch、POST 和 API Key、调用大模型混合练习。综合小作品是一个用大模型听懂顾客、再调用下单接口的智能点单前台。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 和外部打交道 · 复习课 · 建议用时：一天（约 6 小时）</div>
+  <h1>阶段 2 复习：让大模型和服务器一起干活</h1>
+  <p>阶段 2 你学会了三件事：用 JSON 交换数据、向服务器拿数据和送数据、和大模型对话。今天把它们拼起来：大模型负责“听懂人话”，你的代码负责“真的去做”。这就是 Agent 的雏形。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>先查漏，再综合</h2>
+  <div class="day">
+    <div><b>1 小时</b>对着知识地图自查；过一遍<a href="../review/wrongbook.html">错题本</a></div>
+    <div><b>2.5 小时</b>5 道综合练习 + 1 道挑战题</div>
+    <div><b>2 小时</b>综合小作品：智能点单前台</div>
+    <div><b>0.5 小时</b>10 道混合测验</div>
+  </div>
+  <div class="note">手边开着<a href="cheatsheet.html">阶段 2 速查卡</a>。本课的接口和第 10、11、12 课一样：奶茶店 <code>https://api.naicha.shop</code>，模拟大模型 <code>https://api.deepseek.com/chat/completions</code>，Key 用 <code>sk-course-demo</code>。</div>
+</div></section>
+
+<section class="band" id="map" data-nav="知识地图"><div class="wrap">
+  <div class="step">一 · 知识地图</div>
+  <h2>四课学了什么，你能做到吗</h2>
+  <div class="tw"><table class="t"><thead><tr><th>课</th><th>核心</th><th>我能做到</th></tr></thead><tbody>
+    <tr><td><a href="09-json.html">9 JSON</a></td><td>规则、stringify、parse、解析失败</td><td>说出 JSON 和对象的区别；用 try / catch 安全解析</td></tr>
+    <tr><td><a href="10-fetch.html">10 fetch</a></td><td>请求和响应、两次 await、状态码、查询参数</td><td>解释为什么 404 时 fetch 不报错</td></tr>
+    <tr><td><a href="11-post.html">11 POST 和 Key</a></td><td>method / headers / body、Authorization、保护 Key</td><td>对着接口文档写出请求；说出 Key 泄露了怎么办</td></tr>
+    <tr><td><a href="12-llm.html">12 调用大模型</a></td><td>messages 和角色、多轮对话、系统提示词、token</td><td>解释为什么要自己带上历史</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="map">四行我都过了一遍，不熟的已经回去看过</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="综合练习"><div class="wrap">
+  <div class="step">二 · 综合练习</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="混合测验"><div class="wrap">
+  <div class="step">三 · 混合测验</div>
+  <h2>10 道题，对 8 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 10</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="综合小作品"><div class="wrap">
+  <div class="step">四 · 综合小作品</div>
+  <h2>智能点单前台</h2>
+  <p>顾客说一句大白话，比如“来两杯珍珠奶茶，少糖”。写 <code>async function frontDesk(text)</code>：</p>
+  <ol>
+    <li>让大模型把这句话提取成 JSON：<code>{ drink, count, sweet, ice }</code>（系统提示词里要提到 JSON）</li>
+    <li>从回复里把 JSON 抠出来解析（模型会在 JSON 外面包一层说明文字）</li>
+    <li>没听出饮料名（drink 是 null）就打印“没听懂你要什么”，返回 null</li>
+    <li>否则调用下单接口。成功打印“下单成功：……”并返回订单；失败打印服务器给的原因，返回 null</li>
+  </ol>
+  <p>注意分工：<b>大模型只负责听懂，真正下单的是你的代码</b>。阶段 3 会让大模型自己决定什么时候下单，那就是 Agent 了。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="cheatsheet.html">阶段 2 速查卡</a><a href="../index.html">课程目录</a><a class="go" href="../stage3/14-structured.html">进入阶段 3：AI Agent →</a></div>
+</div></section>
+
+<script>
+const HEAD = 'const API_KEY = "sk-course-demo";\n';
+const ASK = 'async function askLLM(messages) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}\n';
+window.LESSON = {
+  id: 'r2', passQuiz: 8,
+  title: '阶段 2 复习',
+  doneMsg: '阶段 2 毕业！你的程序已经能和服务器、大模型对话了。下一阶段：AI Agent。',
+  ED: {
+    hello: { t: '大模型听懂，代码去做', c: HEAD + ASK + '\nconst reply = await askLLM([\n  { role: "system", content: "从顾客的话里提取订单，用 JSON 回答。" },\n  { role: "user", content: "来两杯柠檬茶，去冰" }\n]);\nconsole.log(reply);' }
+  },
+  EX: [
+    { t: '最便宜的饮料', d: '从菜单接口拿到菜单，打印最便宜的那款的名字。（第 5、10 课）', c: '// 在下面写\n',
+      hints: ['先 fetch 菜单，两次 await。然后用“边走边记住最小的”套路（第 5 课挑战题的反过来）。', 'let cheapest = menu[0]; for (const item of menu) { if (item.price < cheapest.price) cheapest = item; } console.log(cheapest.name);'],
+      ans: 'const res = await fetch("https://api.naicha.shop/menu");\nconst menu = await res.json();\nlet cheapest = menu[0];\nfor (const item of menu) {\n  if (item.price < cheapest.price) {\n    cheapest = item;\n  }\n}\nconsole.log(cheapest.name);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : /柠檬茶/.test(code.replace(/\/\/.*$/gm, '')) ? '不要把答案写死，要从菜单里算出来' : r.logs.at(-1) === '柠檬茶' || `应该打印“柠檬茶”，你打印了“${r.logs.at(-1)}”` },
+    { t: '下单的状态码', d: '写 async function tryOrder(drink)：下 1 杯，返回服务器的状态码（数字）。（第 11 课）', c: HEAD + '\n// 在下面写\n', want: ['await tryOrder("柠檬茶")', 'await tryOrder("芝士葡萄")', 'await tryOrder("可乐")', 'typeof tryOrder'],
+      hints: ['POST /orders，body 用 JSON.stringify({ drink, count: 1 })，headers 里带 Key。', '最后 return res.status;'],
+      ans: HEAD + '\nasync function tryOrder(drink) {\n  const res = await fetch("https://api.naicha.shop/orders", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ drink, count: 1 })\n  });\n  return res.status;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof tryOrder'] !== 'function') return '没找到叫 tryOrder 的函数'; const v = Object.values(r.vals); return (v[0] === 201 && v[1] === 409 && v[2] === 400) || `柠檬茶应该是 201、芝士葡萄 409、可乐 400，你的是 ${v[0]}、${v[1]}、${v[2]}`; } },
+    { t: '同时查全部库存', d: '菜单上 5 款饮料，用 Promise.all 同时查它们的库存（/stock 接口），打印库存总数。（第 7、10 课）', c: 'const names = ["珍珠奶茶", "杨枝甘露", "柠檬茶", "芝士葡萄", "椰椰拿铁"];\n\n// 在下面写\n',
+      hints: ['先写 async function stockOf(name)，返回那款的 stock。', 'const all = await Promise.all(names.map(n => stockOf(n))); 然后把 all 里的数加起来打印。答案是 63。'],
+      ans: 'const names = ["珍珠奶茶", "杨枝甘露", "柠檬茶", "芝士葡萄", "椰椰拿铁"];\n\nasync function stockOf(name) {\n  const res = await fetch(`https://api.naicha.shop/stock?drink=${encodeURIComponent(name)}`);\n  const data = await res.json();\n  return data.stock;\n}\n\nconst all = await Promise.all(names.map(n => stockOf(n)));\nlet sum = 0;\nfor (const s of all) {\n  sum = sum + s;\n}\nconsole.log(sum);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/Promise\.all/.test(code) ? '要用 Promise.all 同时查' : r.logs.at(-1) === '63' || `应该打印 63，你打印了 ${r.logs.at(-1)}` },
+    { t: '换个身份问问题', d: '写 async function askAs(persona, question)：persona 作为系统提示词，question 作为用户的话，返回模型的回复。（第 4、12 课）', c: HEAD + '\n// 在下面写\n', want: ['await askAs("你叫阿福，是书店的店员。", "你是谁？")', 'await askAs("你叫小茶，是奶茶店的助手。", "你好")', 'typeof askAs'],
+      hints: ['messages 里两条：{ role: "system", content: persona }，{ role: "user", content: question }。', '最后 return data.choices[0].message.content;'],
+      ans: HEAD + '\nasync function askAs(persona, question) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({\n      model: "deepseek-flash",\n      messages: [\n        { role: "system", content: persona },\n        { role: "user", content: question }\n      ]\n    })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof askAs'] !== 'function') return '没找到叫 askAs 的函数'; const v = Object.values(r.vals); return (String(v[0]).includes('阿福') && String(v[1]).includes('小茶')) || `用“阿福”的身份问“你是谁”，回答里应该有阿福，你的回答是：${v[0]}`; } },
+    { t: '修 bug：三个错', d: '这段想调用大模型并打印回复，但有 3 个 bug。一个一个修。（第 9、10、12 课）', c: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: { model: "deepseek-flash", messages: [{ role: "user", content: "你好" }] }\n});\nconst data = res.json();\nconsole.log(data.choices.message.content);',
+      hints: ['先运行看报错，再打印 res.status 看服务器怎么说。对照速查卡的“结果不对时”清单。', '三个 bug：body 要 JSON.stringify(...)；res.json() 前面要加 await；choices 是数组，要写 data.choices[0].message.content。'],
+      ans: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ model: "deepseek-flash", messages: [{ role: "user", content: "你好" }] })\n});\nconst data = await res.json();\nconsole.log(data.choices[0].message.content);',
+      check: ({ r }) => r.err ? '还有错：' + r.err.message : r.logs.some(l => l.includes('你好')) || `应该打印出模型的回复，你打印了：${r.logs.at(-1)}` },
+    { t: '从回复里拿到 JSON', ch: true, d: '让模型提取“三杯半糖柠檬茶，少冰”的订单信息（系统提示词说“用 JSON 回答”）。模型会在 JSON 外面包一层说明，把 JSON 抠出来解析，打印“柠檬茶 3 杯 半糖”。（第 9、12 课）', c: HEAD + ASK + '\n// 在下面写\n',
+      hints: ['先 const reply = await askLLM([...]); 打印出来看看长什么样。', '用第 9 课挑战题的方法：const s = reply.indexOf("{"); const e = reply.lastIndexOf("}"); const order = JSON.parse(reply.slice(s, e + 1)); 然后打印 `${order.drink} ${order.count} 杯 ${order.sweet}`。'],
+      ans: HEAD + ASK + '\nconst reply = await askLLM([\n  { role: "system", content: "从顾客的话里提取订单，用 JSON 回答。" },\n  { role: "user", content: "三杯半糖柠檬茶，少冰" }\n]);\nconst s = reply.indexOf("{");\nconst e = reply.lastIndexOf("}");\nconst order = JSON.parse(reply.slice(s, e + 1));\nconsole.log(`${order.drink} ${order.count} 杯 ${order.sweet}`);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : (r.logs.at(-1) || '').replace(/\s/g, '') === '柠檬茶3杯半糖' || `应该打印“柠檬茶 3 杯 半糖”，你打印了“${r.logs.at(-1)}”` }
+  ],
+  Q: [
+    ['JSON 里的属性名必须用？', ['单引号', '双引号', '不用引号', '反引号'], 1, '（第 9 课）'],
+    ['JSON.parse 失败时会怎样？', ['返回 null', '报错，要用 try / catch', '返回空对象', '自动修复'], 1, '（第 9 课）'],
+    ['const res = await fetch(url); 之后要拿数据还需要？', ['res.data', 'await res.json()', 'JSON.stringify(res)', '什么都不用'], 1, '（第 10 课）'],
+    ['服务器返回 500，fetch 会报错吗？', ['会', '不会，要检查 res.ok', '会返回 null', '会重试'], 1, '（第 10 课）'],
+    ['POST 请求忘了 JSON.stringify body，通常得到？', ['200', '400', '401', '404'], 1, '（第 11 课）'],
+    ['"Authorization": `Bearer ${API_KEY}` 放在？', ['body', 'headers', 'method', '网址'], 1, '（第 11 课）'],
+    ['你不小心把真 Key 发到了群里，应该？', ['撤回消息就行', '马上去平台作废这个 Key，再新建一个', '没关系', '改密码'], 1, '（第 11 课）'],
+    ['大模型 API 会记得你上一次说的话吗？', ['会', '不会，要自己把历史带上', '只记得 3 句', '看 temperature'], 1, '（第 12 课）'],
+    ['想让模型扮演“奶茶店助手”，最直接的办法是？', ['在 user 消息里说', '写系统提示词（role: "system"）', '调高 temperature', '换模型'], 1, '（第 12 课）'],
+    ['在“智能点单前台”里，为什么下单这一步用代码做，而不是让大模型“假装”下单？', ['大模型不会说话', '只有代码真正调用了下单接口，订单才会存在；模型只能生成文字', '代码更快', '没区别'], 1, '模型只会生成文字，真正“做事”要靠代码去调用接口。阶段 3 的工具调用就是把这件事做得更聪明。']
+  ],
+  P: {
+    t: '智能点单前台（从空白开始）',
+    c: 'const API_KEY = "sk-course-demo";\n\n// 写 async function frontDesk(text)\n// 写完试试：await frontDesk("来两杯珍珠奶茶，少糖");\n',
+    steps: [
+      ['准备两个小函数', '一个问模型，一个抠 JSON：\nasync function askLLM(messages) { …第 12 课写过… }\n\nfunction extractJson(text) {\n  const s = text.indexOf("{");\n  const e = text.lastIndexOf("}");\n  if (s === -1 || e === -1) return null;\n  try { return JSON.parse(text.slice(s, e + 1)); } catch (err) { return null; }\n}'],
+      ['让模型提取', 'const reply = await askLLM([\n  { role: "system", content: "从顾客的话里提取订单信息，用 JSON 回答：drink、count、sweet、ice。" },\n  { role: "user", content: text }\n]);\nconst info = extractJson(reply);'],
+      ['没听懂怎么办', 'if (!info || !info.drink) {\n  console.log("没听懂你要什么");\n  return null;\n}'],
+      ['下单', '用第 11 课的方法 POST /orders，body: JSON.stringify({ drink: info.drink, count: info.count })。\n拿到 res 后：const data = await res.json();'],
+      ['成功和失败', 'if (!res.ok) { console.log(data.error); return null; }\nconsole.log(`下单成功：${data.drink} ${data.count} 杯，共 ${data.total} 元`);\nreturn data;']
+    ],
+    req: [
+      ['有 frontDesk 函数', async ({ run }) => (await run({}, ['typeof frontDesk'])).vals['typeof frontDesk'] === 'function'],
+      ['“来两杯珍珠奶茶，少糖”：下单成功，共 30 元', async ({ run }) => { const r = await run({}, ['await frontDesk("来两杯珍珠奶茶，少糖")']); const v = r.vals['await frontDesk("来两杯珍珠奶茶，少糖")']; return v && v.total === 30 && r.logs.some(l => l.includes('下单成功')); }],
+      ['“椰椰拿铁一杯”：共 20 元', async ({ run }) => { const v = (await run({}, ['await frontDesk("椰椰拿铁一杯")'])).vals['await frontDesk("椰椰拿铁一杯")']; return v && v.total === 20 && v.count === 1; }],
+      ['“芝士葡萄来一杯”：打印“芝士葡萄卖完了”，返回 null', async ({ run }) => { const r = await run({}, ['await frontDesk("芝士葡萄来一杯")']); return r.vals['await frontDesk("芝士葡萄来一杯")'] === null && r.logs.some(l => l.includes('卖完了')); }],
+      ['“今天天气不错”：打印“没听懂你要什么”，返回 null，不崩', async ({ run }) => { const r = await run({}, ['await frontDesk("今天天气不错")']); return !r.err && r.vals['await frontDesk("今天天气不错")'] === null && r.logs.some(l => l.includes('没听懂')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

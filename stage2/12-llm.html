@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 调用大模型</title>
+<meta name="claude:search" content="零基础编程阶段 2 第 12 课：调用大模型 API。DeepSeek Chat Completions 的请求格式、messages 和角色、多轮对话要自己带历史、系统提示词、token 和 temperature，以及在自己电脑上用 Node.js 调用真正的 DeepSeek。内置模拟大模型。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 和外部打交道 · 第 12 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>调用大模型：用代码和 AI 对话</h1>
+  <p>你在聊天网页上和 AI 说话，背后其实就是一次 POST 请求。今天你自己发这个请求。页面里内置了一个<b>模拟大模型</b>，请求和回复的格式和 DeepSeek 官方一模一样，只是回答是按规则编的。本课最后一节教你在自己电脑上调用真正的 DeepSeek。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>阶段 2 的最后一课，也是通往 Agent 的第一步</h2>
+  <div class="day">
+    <div><b>1.5 小时</b>读第一到第五节</div>
+    <div><b>2 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：奶茶店客服</div>
+    <div><b>1 小时</b>选做：第六节，在自己电脑上调用真的 DeepSeek</div>
+  </div>
+  <div class="note"><b>今天要用到的：</b>POST、headers、API Key（第 11 课）、JSON（第 9 课）、数组的 push（第 5 课）。页面里用的 Key 还是假的 <code>sk-course-demo</code>，模型名用 <code>deepseek-flash</code>。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="请求格式"><div class="wrap">
+  <div class="step">一 · 请求格式</div>
+  <h2>和下单一模一样，只是 body 不同</h2>
+  <p>对照 DeepSeek 的接口文档：</p>
+  <div class="tw"><table class="t"><tbody>
+    <tr><th>请求</th><td><code>POST https://api.deepseek.com/chat/completions</code></td></tr>
+    <tr><th>Headers</th><td><code>Content-Type: application/json</code><br><code>Authorization: Bearer 你的 API Key</code></td></tr>
+    <tr><th>Body</th><td><code>model</code>：用哪个模型，比如 <code>"deepseek-flash"</code><br><code>messages</code>：对话内容，一个数组</td></tr>
+    <tr><th>回复</th><td>模型说的话在 <code>data.choices[0].message.content</code></td></tr>
+  </tbody></table></div>
+  <p>回复里的结构有点深，拆开看：<code>choices</code> 是一个数组（模型可以一次给好几个备选回答，平时只有一个），取第 <code>[0]</code> 个，它的 <code>message</code> 里有 <code>role</code>（是谁说的）和 <code>content</code>（说了什么）。</p>
+  <div class="box" data-ed="full"></div>
+  <p>看看打印出来的完整回复：除了 choices，还有 <code>usage</code>（这次用了多少 token，第五节讲）、<code>finish_reason</code>（为什么停下，<code>"stop"</code> 是正常说完了）。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我能对照文档写出请求，知道回复在 choices[0].message.content</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="messages"><div class="wrap">
+  <div class="step">二 · messages 和三种角色</div>
+  <h2>messages 是一份对话记录</h2>
+  <p>每条消息是一个对象：<code>{ role: "谁说的", content: "说了什么" }</code>。role 有三种：</p>
+  <div class="tw"><table class="t"><thead><tr><th>role</th><th>是谁</th><th>用来做什么</th></tr></thead><tbody>
+    <tr><td><code>system</code></td><td>系统（你，开发者）</td><td>给模型定规矩、定身份，用户看不到。放在最前面</td></tr>
+    <tr><td><code>user</code></td><td>用户</td><td>用户说的话</td></tr>
+    <tr><td><code>assistant</code></td><td>模型自己</td><td>模型之前的回答</td></tr>
+  </tbody></table></div>
+  <p>阶段 3 还会出现第四种 <code>tool</code>（工具返回的结果），到时候再讲。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我知道 system、user、assistant 三种角色</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="多轮对话"><div class="wrap">
+  <div class="step">三 · 多轮对话（今天最重要）</div>
+  <h2>模型没有记忆，历史要你自己每次都带上</h2>
+  <p>这一点让很多人意外：大模型 API 是<b>无状态</b>的，每次请求都是一次全新的对话，它根本不记得你上一次说了什么。你在聊天网页上觉得它“记得”，是因为网页每次都把整段聊天记录一起发过去了。</p>
+  <div class="box" data-ed="nomem"></div>
+  <p>第二次请求只发了“我叫什么”，模型当然不知道。要让它记得，就要把之前的对话（你说的和它答的）全部放进 messages：</p>
+  <div class="box" data-ed="mem"></div>
+  <p>做法：准备一个 <code>history</code> 数组，每说一句就 push 一条 user 消息，拿到回复后再 push 一条 assistant 消息。下一次请求发送整个 history。</p>
+  <div class="note y"><b>代价：</b>对话越长，每次发的内容越多，花的钱越多，也越慢。真实产品里聊天太长时，会删掉最早的消息，或者把它们总结成一小段。</div>
+  <label class="got"><input type="checkbox" data-done="s3">我知道模型没有记忆，会用 history 数组实现多轮对话</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="系统提示词"><div class="wrap">
+  <div class="step">四 · 系统提示词</div>
+  <h2>system 消息：给模型定身份、定规矩</h2>
+  <p>同一个模型，给不同的系统提示词，就能变成客服、老师、翻译。系统提示词是你作为产品设计者最直接的控制手段。</p>
+  <div class="box" data-ed="sys"></div>
+  <p>好的系统提示词通常包含：<b>你是谁</b>、<b>要帮谁做什么</b>、<b>说话风格</b>、<b>不能做什么</b>、<b>不知道时怎么办</b>。比如：</p>
+  <pre class="show">你叫小茶，是“小茶奶茶店”的点单助手。
+帮顾客了解菜单、推荐饮料。说话亲切、简短，每次不超过两句话。
+不要编造菜单上没有的饮料和价格；不确定时说“我帮你问问店员”。
+不聊和奶茶店无关的话题。</pre>
+  <p>模拟模型只认得几个关键词，看不懂完整的规矩。等你用上真的 DeepSeek，可以改改提示词，看看它的回答怎么变化。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会写系统提示词，知道一个好提示词包含哪几部分</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="token 和温度"><div class="wrap">
+  <div class="step">五 · token 和 temperature</div>
+  <h2>怎么算钱，怎么控制“随机”</h2>
+  <p><b>token</b>：模型读写文字的单位，大约一个汉字算一个多 token（不同模型算法不同）。<b>按 token 收费</b>，发过去的（prompt_tokens）和模型写出来的（completion_tokens）都算。回复里的 <code>usage</code> 告诉你这次用了多少。</p>
+  <p><b>temperature</b>（温度）：控制回答有多“随机”。低温度回答稳定、每次差不多；高温度更有创意，但也更容易乱来。做客服、做 Agent 一般用低温度；写故事可以高一点。</p>
+  <div class="box" data-ed="temp"></div>
+  <p>这个模拟模型平时很稳定，但在温度很高（1.2 以上）时会故意偶尔“偷懒”或说错。阶段 3 学评测时，你会用到这个特点：同一个问题多问几次，看它稳不稳定。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我知道 token 和费用的关系，知道 temperature 的作用</label>
+</div></section>
+
+<section class="band" id="real" data-nav="真的 DeepSeek"><div class="wrap">
+  <div class="step">六 · 选做：在自己电脑上调用真的 DeepSeek</div>
+  <h2>代码几乎一样，换成真的 Key 就行</h2>
+  <p>网页里不放真 Key（第 11 课讲过原因）。我们在你自己的电脑上用 <b>Node.js</b> 运行代码：Node.js 能让 JavaScript 脱离浏览器，直接在电脑上运行，也不受浏览器的跨网站限制。DeepSeek 在国内可以直接访问。</p>
+  <ol>
+    <li><b>装 Node.js</b>：到 <a href="https://nodejs.org">nodejs.org</a> 下载 LTS 版本安装（国内下载慢的话，可以搜“Node.js 国内镜像”）。打开终端输入 <code>node -v</code>，看到版本号就装好了。</li>
+    <li><b>拿到 Key</b>：在 DeepSeek 开放平台（<a href="https://platform.deepseek.com">platform.deepseek.com</a>）注册，充一点钱（几块钱够练很久），在“API Keys”里新建一个 Key，复制下来。<b>它只显示一次，别发给任何人。</b></li>
+    <li><b>新建文件</b>：在电脑上新建一个文件夹，里面新建文件 <code>chat.mjs</code>（注意后缀是 .mjs），写入下面的代码。注意 Key <b>没有</b>写在代码里，而是从“环境变量”读取：
+<pre class="show">const API_KEY = process.env.DEEPSEEK_API_KEY;   // 从环境变量读取，不写在代码里
+
+const res = await fetch("https://api.deepseek.com/chat/completions", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${API_KEY}`
+  },
+  body: JSON.stringify({
+    model: "deepseek-flash",
+    messages: [
+      { role: "system", content: "你叫小茶，是奶茶店的点单助手，说话简短亲切。" },
+      { role: "user", content: "今天有点累，推荐一杯喝的吧" }
+    ]
+  })
+});
+
+const data = await res.json();
+if (!res.ok) {
+  console.log("出错了：", res.status, data);
+} else {
+  console.log(data.choices[0].message.content);
+  console.log("用了 token：", data.usage.total_tokens);
+}</pre></li>
+    <li><b>运行</b>：终端进入这个文件夹，设置环境变量再运行。
+<pre class="show"># Mac：
+DEEPSEEK_API_KEY=你的Key node chat.mjs
+
+# Windows（PowerShell）：
+$env:DEEPSEEK_API_KEY="你的Key"; node chat.mjs</pre></li>
+  </ol>
+  <div class="note y"><b>说明：</b>DeepSeek 的模型名和参数会更新，本课写的是 2026 年 12 月官方文档里的写法（<code>deepseek-flash</code>）。如果报“Model Not Exist”，去官方文档（api-docs.deepseek.com）看看现在叫什么。真实回复里可能还有一些模拟模型没有的字段（比如思考过程），只取 <code>content</code> 就好。</div>
+  <label class="got"><input type="checkbox" data-done="real">选做：我在自己电脑上调用成功了（没做也可以勾上，回国后再试）</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="练习"><div class="wrap">
+  <div class="step">七 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>每道题都要自己写完整的请求。写熟了，你会发现每次都差不多，练习 3 会让你把它包成一个函数。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">八 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">九 · 小作品</div>
+  <h2>奶茶店客服</h2>
+  <p>写 <code>async function serve(questions)</code>：questions 是顾客依次说的几句话。</p>
+  <ul>
+    <li>系统提示词里写明：它叫“小茶”，是奶茶店的助手</li>
+    <li>一句一句问，<b>带上历史</b>，每一轮打印“顾客：……”和“小茶：……”</li>
+    <li>模型名放在变量 <code>MODEL</code> 里（检查时会故意换成错的）。请求失败时打印“客服暂时不在，请稍后再试”，停止，不能崩</li>
+    <li>最后返回完整的 history 数组</li>
+  </ul>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="11-post.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="13-review.html">阶段 2 复习 →</a></div>
+</div></section>
+
+<script>
+const HEAD = 'const API_KEY = "sk-course-demo";\n';
+const REQ = (msgs) => `const res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": \`Bearer \${API_KEY}\` },\n  body: JSON.stringify({ model: "deepseek-flash", messages: ${msgs} })\n});\nconst data = await res.json();`;
+window.LESSON = {
+  id: 'l12', passQuiz: 6,
+  title: '第 12 课 · 调用大模型',
+  doneMsg: '你已经能用代码和大模型对话了。阶段 2 只剩一节复习课，之后就进入 AI Agent！',
+  warm: [
+    ['API Key 应该放在请求的哪里？', ['body', 'headers 的 Authorization', '网址里', 'method'], 1, '"Authorization": `Bearer ${API_KEY}`（第 11 课）'],
+    ['状态码 400 一般说明什么？', ['成功', '你的请求有问题，比如参数写错了', '服务器坏了', '没联网'], 1, '4 开头是请求方的问题。（第 10 课）'],
+    ['把真的 API Key 写进公开的网页代码，会怎样？', ['没事', '任何人都能看到并用它花你的钱', '网页打不开', '会自动加密'], 1, '真 Key 只放在自己电脑的环境变量或服务器上。（第 11 课）']
+  ],
+  ED: {
+    hello: { t: '第一次和模型对话', c: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    "Authorization": `Bearer ${API_KEY}`\n  },\n  body: JSON.stringify({\n    model: "deepseek-flash",\n    messages: [{ role: "user", content: "你好" }]\n  })\n});\n\nconst data = await res.json();\nconsole.log(data.choices[0].message.content);' },
+    full: { t: '看看完整的回复', c: HEAD + '\n' + REQ('[{ role: "user", content: "你好" }]') + '\nconsole.log(JSON.stringify(data, null, 2));' },
+    nomem: { t: '没带历史', g: '先猜：第二次它知道你叫什么吗？', c: HEAD + '\nasync function ask(messages) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}\n\nconsole.log(await ask([{ role: "user", content: "我叫小明" }]));\nconsole.log(await ask([{ role: "user", content: "我叫什么？" }]));' },
+    mem: { t: '带上历史', g: '先猜：这次呢？', c: HEAD + '\nasync function ask(messages) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}\n\nconst history = [];\n\nhistory.push({ role: "user", content: "我叫小明" });\nconst a1 = await ask(history);\nhistory.push({ role: "assistant", content: a1 });\nconsole.log(a1);\n\nhistory.push({ role: "user", content: "我叫什么？" });\nconst a2 = await ask(history);\nhistory.push({ role: "assistant", content: a2 });\nconsole.log(a2);\n\nconsole.log(`history 里一共 ${history.length} 条消息`);' },
+    sys: { t: '系统提示词', c: HEAD + '\n' + REQ('[\n    { role: "system", content: "你叫小茶，是奶茶店的点单助手。" },\n    { role: "user", content: "你好" }\n  ]') + '\nconsole.log(data.choices[0].message.content);' },
+    temp: { t: 'usage 和 temperature', c: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({\n    model: "deepseek-flash",\n    temperature: 0.2,     // 低温度：稳定\n    messages: [{ role: "user", content: "用一句话介绍你自己" }]\n  })\n});\nconst data = await res.json();\nconsole.log(data.choices[0].message.content);\nconsole.log(data.usage);' }
+  },
+  EX: [
+    { t: '说句你好', d: '向模型发送“你好，我叫阿光”，打印它的回复（只打印回复内容）。', c: HEAD + '\n// 在下面写\n',
+      hints: ['照着开头的例子写，把 content 改掉。', '最后 console.log(data.choices[0].message.content);'],
+      ans: HEAD + '\n' + REQ('[{ role: "user", content: "你好，我叫阿光" }]') + '\nconsole.log(data.choices[0].message.content);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/choices\s*\[\s*0\s*\]\s*\.message\s*\.content/.test(code) ? '要从 data.choices[0].message.content 取回复' : r.logs.some(l => l.includes('阿光')) || `回复里应该提到“阿光”，你打印了：${r.logs.at(-1)}` },
+    { t: '修 bug：模型名', d: '这段代码报了 400。读一下错误信息，修好它，让它打印出回复。', c: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ model: "gpt-4", messages: [{ role: "user", content: "你好" }] })\n});\nconst data = await res.json();\nif (!res.ok) {\n  console.log(res.status, data.error.message);\n} else {\n  console.log(data.choices[0].message.content);\n}',
+      hints: ['错误信息说：Model Not Exist。这个模型名 DeepSeek 不认识。', '把 "gpt-4" 改成 "deepseek-flash"。'],
+      ans: HEAD + '\nconst res = await fetch("https://api.deepseek.com/chat/completions", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n  body: JSON.stringify({ model: "deepseek-flash", messages: [{ role: "user", content: "你好" }] })\n});\nconst data = await res.json();\nif (!res.ok) {\n  console.log(res.status, data.error.message);\n} else {\n  console.log(data.choices[0].message.content);\n}',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.some(l => /^400/.test(l)) ? '还是 400，模型名还不对' : r.logs.some(l => l.includes('你好')) || '应该打印出模型的回复' },
+    { t: '包成函数', d: '写 async function askLLM(question)：把 question 作为 user 消息发给模型，返回回复内容（字符串）。以后每次提问只要一行。', c: HEAD + '\n// 在下面写\n', want: ['await askLLM("我叫小美")', 'typeof askLLM'],
+      hints: ['把练习 1 放进函数里，content 用参数 question。', '最后 return data.choices[0].message.content;'],
+      ans: HEAD + '\nasync function askLLM(question) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages: [{ role: "user", content: question }] })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof askLLM'] !== 'function') return '没找到叫 askLLM 的函数'; const v = r.vals['await askLLM("我叫小美")']; return (typeof v === 'string' && v.includes('小美')) || `askLLM("我叫小美") 应该返回一句提到“小美”的话，你的返回了 ${JSON.stringify(v)}`; } },
+    { t: '让它记住', d: '依次说“我叫小红”和“我叫什么？”，让模型在第二次回答出“小红”。打印第二次的回复。', c: HEAD + '\n// 在下面写\n',
+      hints: ['第三节的套路：history 数组，每说一句 push user，拿到回复 push assistant，每次发送整个 history。', '第二次请求时，history 里应该有 3 条：user“我叫小红”、assistant 回复、user“我叫什么？”。'],
+      ans: HEAD + '\nasync function ask(messages) {\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}\n\nconst history = [{ role: "user", content: "我叫小红" }];\nconst a1 = await ask(history);\nhistory.push({ role: "assistant", content: a1 });\nhistory.push({ role: "user", content: "我叫什么？" });\nconsole.log(await ask(history));',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : (r.logs.at(-1) || '').includes('你叫小红') || `第二次回复应该说出“你叫小红”，你打印的最后一行是：${r.logs.at(-1)}。检查第二次请求有没有带上历史` },
+    { t: '给它一个身份', d: '用系统提示词让模型叫“小茶”，然后用户问“你是谁？”，打印回复。', c: HEAD + '\n// 在下面写\n',
+      hints: ['messages 里放两条：先 system，再 user。', '{ role: "system", content: "你叫小茶，是奶茶店的助手。" }, { role: "user", content: "你是谁？" }'],
+      ans: HEAD + '\n' + REQ('[\n    { role: "system", content: "你叫小茶，是奶茶店的助手。" },\n    { role: "user", content: "你是谁？" }\n  ]') + '\nconsole.log(data.choices[0].message.content);',
+      check: ({ r, code }) => r.err ? '运行出错：' + r.err.message : !/role\s*:\s*["']system["']/.test(code) ? '要用 role: "system" 的消息' : r.logs.some(l => l.includes('小茶')) || `回复里应该说自己是小茶，你打印了：${r.logs.at(-1)}` },
+    { t: '会记账的聊天函数', ch: true, d: '写 async function chat(history, text)：把 text 作为 user 消息加进 history，请求模型，把回复作为 assistant 消息也加进 history，返回回复。这样调用方只管说话，历史自动维护。', c: HEAD + '\n// 在下面写\n', want: ['await (async () => { const h = []; await chat(h, "我叫阿光"); const r = await chat(h, "我叫什么"); return r + "|" + h.length; })()', 'typeof chat'],
+      hints: ['第一步 history.push({ role: "user", content: text }); 然后请求时 messages: history。', '拿到 reply 后 history.push({ role: "assistant", content: reply }); 再 return reply。数组是“共享”的：函数里 push 进去，外面的数组也会变。'],
+      ans: HEAD + '\nasync function chat(history, text) {\n  history.push({ role: "user", content: text });\n  const res = await fetch("https://api.deepseek.com/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },\n    body: JSON.stringify({ model: "deepseek-flash", messages: history })\n  });\n  const data = await res.json();\n  const reply = data.choices[0].message.content;\n  history.push({ role: "assistant", content: reply });\n  return reply;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof chat'] !== 'function') return '没找到叫 chat 的函数'; const v = String(Object.values(r.vals)[0]); const [reply, n] = v.split('|'); if (!reply.includes('阿光')) return `第二句应该回答出“阿光”，你的回复是：${reply}`; return n === '4' || `说了两句之后 history 应该有 4 条（2 条 user + 2 条 assistant），你的有 ${n} 条`; } }
+  ],
+  Q: [
+    ['模型的回复在哪里？', ['data.content', 'data.choices[0].message.content', 'data.message', 'data.reply'], 1, 'choices 是数组，取第 0 个的 message.content。'],
+    ['role: "system" 的消息用来做什么？', ['用户说的话', '给模型定身份和规矩', '模型的回答', '工具结果'], 1, '系统提示词由开发者写，用户看不到。'],
+    ['第一次说“我叫小明”，第二次只发“我叫什么”，模型会知道吗？', ['会', '不会，API 没有记忆，要自己带上历史', '有时会', '要等一会儿才知道'], 1, 'API 是无状态的。'],
+    ['多轮对话时，第二次请求的 messages 应该包含？', ['只有新问题', '之前的问题、之前的回答、新问题', '只有之前的回答', '只有系统提示词'], 1, '把完整的对话历史都带上。'],
+    ['对话越来越长，会怎样？', ['没影响', '每次发送的内容变多，更贵也更慢', '模型会自动删掉旧的', '会报错'], 1, '按 token 收费，历史越长 prompt_tokens 越多。'],
+    ['做客服或 Agent，temperature 一般设？', ['越高越好', '低一些，回答更稳定', '必须是 0', '不能设置'], 1, '低温度更稳定，高温度更有创意也更容易乱来。'],
+    ['模型名写错了，通常返回哪个状态码？', ['200', '400', '401', '500'], 1, '请求参数有问题是 400；Key 不对才是 401。'],
+    ['在自己电脑上用真 Key，Key 应该放在哪？', ['直接写在代码里', '环境变量里，用 process.env 读取', '发给朋友保管', '写进网页'], 1, '这样代码可以放心分享，Key 不会跟着出去。']
+  ],
+  P: {
+    t: '奶茶店客服（从空白开始）',
+    c: 'const API_KEY = "sk-course-demo";\nconst MODEL = "deepseek-flash";\n\n// 写 async function serve(questions)\n// 写完试试：await serve(["你好", "我叫阿明", "我叫什么？"]);\n',
+    steps: [
+      ['准备 history，先放系统提示词', 'async function serve(questions) {\n  const history = [{ role: "system", content: "你叫小茶，是奶茶店的助手。" }];\n  // 下一步\n  return history;\n}'],
+      ['一句一句来', 'for (const q of questions) {\n  console.log(`顾客：${q}`);\n  history.push({ role: "user", content: q });\n  // 请求模型\n}'],
+      ['请求并检查', '请求时 model: MODEL, messages: history。\nconst res = await fetch(...);\nif (!res.ok) {\n  console.log("客服暂时不在，请稍后再试");\n  return history;\n}\nconst data = await res.json();'],
+      ['记下回复', 'const reply = data.choices[0].message.content;\nhistory.push({ role: "assistant", content: reply });\nconsole.log(`小茶：${reply}`);'],
+      ['调用', 'await serve(["你好", "我叫阿明", "我叫什么？"]);\n应该打印 6 行，最后小茶说出“你叫阿明”。']
+    ],
+    req: [
+      ['有 serve 函数，模型名用 MODEL 变量', async ({ run, code }) => /model\s*:\s*MODEL/.test(code) && (await run({}, ['typeof serve'])).vals['typeof serve'] === 'function'],
+      ['系统提示词让它自称小茶（问“你好”时回答里有“小茶”）', async ({ run }) => { const r = await run({}, ['await serve(["你好"])']); return r.logs.some(l => /^小茶：.*小茶/.test(l)); }],
+      ['带上了历史：能回答出“你叫阿明”', async ({ run }) => { const r = await run({}, ['await serve(["我叫阿明", "我叫什么？"])']); return r.logs.some(l => l.includes('你叫阿明')); }],
+      ['返回的 history 是完整的（1 条 system + 每句 2 条）', async ({ run }) => { const v = Object.values((await run({}, ['await serve(["你好", "我叫阿明", "我叫什么？"])'])).vals)[0]; return Array.isArray(v) && v.length === 7 && v[0].role === 'system' && v[6].role === 'assistant'; }],
+      ['模型名错了：打印“客服暂时不在”，不崩', async ({ run }) => { const r = await run({ MODEL: 'gpt-4' }, ['await serve(["你好"])']); return !r.err && r.logs.some(l => l.includes('客服暂时不在')); }]
+    ]
+  }
+};
+</script>
+<script src="../assets/mockserver.js"></script>
+<script src="../assets/course.js"></script>
+</body>
+</html>

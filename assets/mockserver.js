@@ -180,7 +180,7 @@ async function deepseek(u, o) {
   if ((o.method || 'GET').toUpperCase() !== 'POST') return json(405, { error: { message: 'Method Not Allowed. Use POST.' } });
   const b = parseBody(o);
   if (!b || b.__bad || b.__notString) return json(400, { error: { message: 'Failed to deserialize the JSON body. Did you use JSON.stringify()?', type: 'invalid_request_error' } });
-  if (!['deepseek-chat', 'deepseek-reasoner'].includes(b.model)) return json(400, { error: { message: `Model Not Exist: ${b.model}`, type: 'invalid_request_error' } });
+  if (!['deepseek-flash', 'deepseek-v4-pro'].includes(b.model)) return json(400, { error: { message: `Model Not Exist: ${b.model}（课程里用 deepseek-flash）`, type: 'invalid_request_error' } });
   if (!Array.isArray(b.messages) || !b.messages.length) return json(400, { error: { message: 'messages must be a non-empty array', type: 'invalid_request_error' } });
   for (const m of b.messages) if (!['system', 'user', 'assistant', 'tool'].includes(m.role)) return json(400, { error: { message: `Invalid role: ${m.role}`, type: 'invalid_request_error' } });
   await wait(300 + Math.random() * 300);

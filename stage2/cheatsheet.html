@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 2 速查卡</title>
+<meta name="claude:search" content="阶段 2 速查卡：JSON、fetch、状态码、POST 请求、API Key、调用大模型的写法和常见错误，一页查完，可以打印。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-top:8px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);break-inside:avoid}
+.card h3{margin:0 0 8px;font-size:18px}
+.card h3 a{text-decoration:none}
+.card pre{margin:6px 0;background:var(--panel);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.6;overflow-x:auto}
+.card ul{margin:6px 0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.card .bad{color:var(--bad);font-weight:700}
+.wide{max-width:1180px;margin:0 auto}
+@media print{.top,.noprint{display:none}body{font-size:12px}.band{padding:0}.card{border-color:#999}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 2 · 速查卡</div>
+  <h1>阶段 2 速查卡</h1>
+  <p>JSON、网络请求、API Key、调用大模型，一页查完。可以用浏览器打印成两栏贴在桌边。</p>
+</div></header>
+
+<section class="band"><div class="wide">
+<div class="cards">
+
+<div class="card"><h3><a href="09-json.html">9 · JSON</a></h3>
+<pre>JSON.stringify(obj)          // 对象 → 文字
+JSON.stringify(obj, null, 2) // 排版好看
+JSON.parse(text)             // 文字 → 对象
+
+try {
+  data = JSON.parse(text);
+} catch (e) {
+  data = null;               // 外来的 JSON 要接住
+}</pre>
+<ul><li>属性名、字符串都用<b>双引号</b>；最后不能有逗号；不能写注释</li><li>只能放：字符串、数字、true/false、null、对象、数组</li><li><span class="bad">text.name 是 undefined</span>：还没 parse，它只是文字</li></ul></div>
+
+<div class="card"><h3><a href="10-fetch.html">10 · fetch（GET）</a></h3>
+<pre>const res = await fetch(url);
+if (!res.ok) {
+  // 404、500 之类，fetch 不会报错
+}
+const data = await res.json();
+
+const url = `…/stock?drink=${encodeURIComponent(name)}`;</pre>
+<ul><li>2xx 成功 · 4xx 你的问题 · 5xx 服务器的问题</li><li><span class="bad">打印出 Promise</span>：少了一个 await（要两次）</li><li>断网、网址错 → fetch 报错，用 try / catch</li><li>偶尔 500 → 重试几次</li></ul></div>
+
+<div class="card"><h3><a href="11-post.html">11 · POST 和 API Key</a></h3>
+<pre>const res = await fetch(url, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${API_KEY}`
+  },
+  body: JSON.stringify({ drink, count })
+});</pre>
+<ul><li><span class="bad">400</span>：body 忘了 JSON.stringify、参数写错</li><li><span class="bad">401</span>：没带 Key、Key 不对、Bearer 后面没空格</li><li>真 Key 不写进代码、不进网页、不上传 GitHub；泄露了马上作废</li></ul></div>
+
+<div class="card"><h3><a href="12-llm.html">12 · 调用大模型</a></h3>
+<pre>POST https://api.deepseek.com/chat/completions
+body: {
+  model: "deepseek-flash",
+  temperature: 0.3,          // 可选
+  messages: [
+    { role: "system", content: "你是……" },
+    { role: "user", content: "你好" },
+    { role: "assistant", content: "……" }
+  ]
+}
+回复：data.choices[0].message.content
+用量：data.usage.total_tokens</pre>
+<ul><li>API <b>没有记忆</b>：每次都要带上完整历史</li><li>历史越长越贵越慢</li><li>做 Agent 用低温度</li><li><span class="bad">Model Not Exist</span>：模型名不对，查官方文档</li></ul></div>
+
+<div class="card"><h3>多轮对话的套路</h3>
+<pre>const history = [
+  { role: "system", content: "你叫小茶……" }
+];
+async function chat(text) {
+  history.push({ role: "user", content: text });
+  const reply = await askLLM(history);
+  history.push({ role: "assistant", content: reply });
+  return reply;
+}</pre></div>
+
+<div class="card"><h3>在自己电脑上跑（Node.js）</h3>
+<pre>// 文件名用 .mjs，可以直接写 await
+const API_KEY = process.env.DEEPSEEK_API_KEY;
+
+# Mac
+DEEPSEEK_API_KEY=你的Key node chat.mjs
+# Windows PowerShell
+$env:DEEPSEEK_API_KEY="你的Key"; node chat.mjs</pre>
+<ul><li>Key 在 platform.deepseek.com 创建，只显示一次</li><li>模型名以 api-docs.deepseek.com 为准</li></ul></div>
+
+<div class="card"><h3>出错时的检查清单</h3>
+<ul>
+<li>打印出 Promise → 少了 await？</li>
+<li>Cannot read properties of undefined → 先打印整个 data 看结构；choices 是数组要 [0]</li>
+<li>状态码 400 → stringify 了吗？模型名、字段名对吗？</li>
+<li>状态码 401 → Key 带了吗？Bearer 后有空格吗？</li>
+<li>JSON 解析失败 → 打印原文看看，是不是混了说明文字</li>
+<li>模型不记得 → 历史带上了吗？</li>
+</ul></div>
+
+</div>
+<div class="next noprint"><a href="13-review.html">阶段 2 复习课</a><a href="../stage1/cheatsheet.html">阶段 1 速查卡</a><a href="../review/wrongbook.html">错题本</a><a class="go" href="../index.html">课程目录</a></div>
+</div></section>
+</body>
+</html>
