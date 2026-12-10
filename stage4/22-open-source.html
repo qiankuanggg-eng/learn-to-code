@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零学编程 · 读开源项目</title>
+<meta name="claude:search" content="零基础编程阶段 4 第 22 课：读一个真正的开源项目 nanoid（随机 ID 生成器）。在 GitHub 上读 README、从 package.json 找入口、逐行读 29 行的源代码、读它的测试、改一处看后果，再理解 Math.random 和加密随机数的区别。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="k"><a href="../index.html">← 课程目录</a> · 阶段 4 读别人的代码 · 第 22 课 · 建议用时：一天（约 6 小时）</div>
+  <h1>读一个开源项目：nanoid</h1>
+  <p>开源项目是别人公开在 GitHub 上、任何人都能看和用的代码。今天读一个真实的、每周被下载几千万次的小项目：<b>nanoid</b>，它生成像 <code>V1StGXR8_Z5jdHi6B-myT</code> 这样的随机 ID。你的订单号、链接里的短码，很可能就是用它这类工具生成的。下面编辑器里运行的，就是它的真实源代码。</p>
+  <div class="box" data-ed="hello"></div>
+</div></header>
+<nav class="nav" aria-label="本课目录"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="plan" data-nav="安排"><div class="wrap">
+  <div class="step">今天怎么安排</div>
+  <h2>一边开着 GitHub，一边开着这一课</h2>
+  <div class="day">
+    <div><b>2 小时</b>跟着五步，在 GitHub 上读 nanoid</div>
+    <div><b>2 小时</b>5 道练习 + 1 道挑战题</div>
+    <div><b>1.5 小时</b>小作品：可复现的订单编号</div>
+    <div><b>0.5 小时</b>测验，然后复述</div>
+  </div>
+  <div class="note">项目地址：<a href="https://github.com/ai/nanoid">github.com/ai/nanoid</a>（在国内打开慢的话多刷新几次；打不开也没关系，本课把要读的部分都放进来了）。nanoid 使用 MIT 许可，作者 Andrey Sitnik。本课引用的是它 6.0 版本里 <code>non-secure/index.js</code> 的代码，只去掉了 export 关键字，方便在编辑器里直接用。</div>
+</div></section>
+
+<section class="band" id="warm" data-nav="热身"><div class="wrap">
+  <div class="step">热身 · 复习前面的课</div>
+  <h2>先做 3 道题</h2>
+  <p>答错的题会自动放进<a href="../review/wrongbook.html">错题本</a>。</p>
+  <div class="qs" id="warmq"></div>
+  <div class="note" id="warmsum"></div>
+</div></section>
+
+<section class="band" id="s1" data-nav="README"><div class="wrap">
+  <div class="step">一 · 第 1 步：读 README</div>
+  <h2>开源项目的说明书，通常叫 README</h2>
+  <p>打开 GitHub 上的项目，往下翻就是 README。nanoid 甚至有中文版：<code>README.zh-CN.md</code>。先读这几部分，不用全读：</p>
+  <ul>
+    <li><b>第一段</b>：它是什么。一个小巧、安全、URL 友好的唯一字符串 ID 生成器</li>
+    <li><b>API</b>：怎么用。<code>nanoid()</code> 生成 21 个字符的 ID；<code>nanoid(10)</code> 生成 10 个字符的；<code>customAlphabet('1234567890abcdef', 10)</code> 用自己的字符表</li>
+    <li><b>安全性</b>：为什么不用 <code>Math.random()</code>，而用硬件随机数（第七节会讲）</li>
+    <li><b>“不安全”那一节</b>：还有一个 <code>nanoid/non-secure</code> 版本，用的是 Math.random，适合对安全性要求不高的地方</li>
+  </ul>
+  <p>读完 README，你就知道了它<b>做什么、怎么用</b>，这正是五步法的第一步。我们今天读的就是那个“不安全”版本：它最短，只有 29 行，而且用到的都是你学过的东西。</p>
+  <label class="got"><input type="checkbox" data-done="s1">我会先读 README，知道 nanoid 是做什么的</label>
+</div></section>
+
+<section class="band" id="s2" data-nav="找入口"><div class="wrap">
+  <div class="step">二 · 第 2 步：从 package.json 找入口</div>
+  <h2>package.json：一个 JavaScript 项目的“身份证”</h2>
+  <p>几乎每个 JavaScript 项目根目录都有一个 <code>package.json</code>，它是一个 JSON 文件（第 9 课学的）。里面写着项目名、版本、作者，还有<b>别人用它时，从哪个文件进来</b>：</p>
+  <pre class="show">{
+  "name": "nanoid",
+  "version": "6.0.2",
+  "license": "MIT",
+  "exports": {
+    ".": { "default": "./index.js" },                    ← import { nanoid } from 'nanoid'
+    "./non-secure": { "default": "./non-secure/index.js" } ← import { nanoid } from 'nanoid/non-secure'
+  }
+}</pre>
+  <p>（为了好读，这里只保留了一部分字段。）所以 README 里的 <code>import { nanoid } from 'nanoid/non-secure'</code>，入口就是 <code>non-secure/index.js</code> 这个文件。在 GitHub 上点进 <code>non-secure</code> 文件夹，打开 <code>index.js</code>。</p>
+  <p>项目的文件夹也值得扫一眼：<code>test</code>（测试）、<code>url-alphabet</code>（字符表）、<code>index.js</code>（安全版本）、<code>bin</code>（命令行工具）……看名字就能猜出大概，不用每个都打开。</p>
+  <label class="got"><input type="checkbox" data-done="s2">我会从 package.json 找到入口文件</label>
+</div></section>
+
+<section class="band" id="s3" data-nav="读源代码"><div class="wrap">
+  <div class="step">三 · 第 3 步：逐行读源代码</div>
+  <h2>29 行，几个你没见过的写法</h2>
+  <pre class="show"> 1  import { urlAlphabet } from '../url-alphabet/index.js'
+ 2
+ 3  export let customAlphabet = (alphabet, defaultSize = 21) => {
+ 4    return (size = defaultSize) => {
+ 5      let id = ''
+ 6      let i = size | 0
+ 7      while (i-- > 0) {
+ 8        id += alphabet[(Math.random() * alphabet.length) | 0]
+ 9      }
+10      return id
+11    }
+12  }
+13
+14  export let nanoid = (size = 21) => {
+15    let id = ''
+16    let i = size | 0
+17    while (i-- > 0) {
+18      id += urlAlphabet[(Math.random() * 64) | 0]
+19    }
+20    return id
+21  }</pre>
+  <p>（去掉了原文件里的英文注释，行号不完全一样。在 GitHub 上看原文，注释写得很清楚。）</p>
+  <div class="tw"><table class="t"><thead><tr><th>写法</th><th>意思</th><th>你学过的近亲</th></tr></thead><tbody>
+    <tr><td><code>import { urlAlphabet } from '…'</code></td><td>从另一个文件拿来 urlAlphabet（一个 64 个字符的字符串）</td><td>和 export 配对：一个文件导出，另一个导入</td></tr>
+    <tr><td><code>(size = 21) =&gt; { … }</code></td><td>箭头函数，参数 size 有<b>默认值</b> 21：调用时不传就用 21</td><td>第 4 课的箭头函数</td></tr>
+    <tr><td><code>size | 0</code></td><td>把数字变成整数（去掉小数部分），也能把 "10" 这样的文字变成数字</td><td>像 <code>Math.trunc(Number(size))</code></td></tr>
+    <tr><td><code>while (i-- &gt; 0)</code></td><td>先比较 i 是否大于 0，比较完 i 再减 1。i 从 21 开始，会转 21 圈</td><td>第 3 课的 while 和 i--</td></tr>
+    <tr><td><code>Math.random() * 64</code></td><td>0 到 64 之间（不到 64）的随机小数</td><td>第 1 课的骰子课用过类似的</td></tr>
+    <tr><td><code>urlAlphabet[k]</code></td><td>字符串也能用下标取第 k 个字符</td><td>第 5 课的数组下标</td></tr>
+    <tr><td><code>id += …</code></td><td>就是 <code>id = id + …</code>，把一个字符接到后面</td><td>第 3 课的累加</td></tr>
+    <tr><td><code>customAlphabet</code> 返回一个函数</td><td>先告诉它字符表，它返回一个“定制好的 nanoid”</td><td>第 1 课骰子课的 mulberry32：输入种子，返回骰子</td></tr>
+  </tbody></table></div>
+  <p>合起来读 nanoid：准备一个空字符串，转 21 圈，每圈随机挑字符表里的一个字符接上去，最后返回。<b>就这么简单</b>，被几千万个项目使用的代码，核心就是你学过的循环和随机数。</p>
+  <div class="box" data-ed="parts"></div>
+  <label class="got"><input type="checkbox" data-done="s3">我能用自己的话解释 nanoid 是怎么生成 ID 的</label>
+</div></section>
+
+<section class="band" id="s4" data-nav="读测试"><div class="wrap">
+  <div class="step">四 · 第 4 步：读测试</div>
+  <h2>测试告诉你它承诺了什么</h2>
+  <p>在 GitHub 上打开 <code>test/non-secure.test.js</code>。它用的是 Node.js 自带的测试工具，写法和第 1 课骰子课的 vitest 很像：<code>test('名字', () =&gt; { … })</code> 是一个测试，<code>equal(a, b)</code> 断言 a 等于 b。读测试的名字就够了：</p>
+  <div class="tw"><table class="t"><thead><tr><th>测试名</th><th>它在证明什么</th></tr></thead><tbody>
+    <tr><td>is ready for 0 size</td><td>nanoid(0) 返回空字符串，不出错</td></tr>
+    <tr><td>generates URL-friendly IDs</td><td>默认长度 21，每个字符都在字符表里</td></tr>
+    <tr><td>changes ID length</td><td>nanoid(10) 的长度是 10</td></tr>
+    <tr><td>accepts string</td><td>nanoid('10') 也能用（这就是 <code>| 0</code> 的作用）</td></tr>
+    <tr><td>has no collisions</td><td>生成 10 万个，没有重复</td></tr>
+    <tr><td>has flat distribution</td><td>每个字符出现的次数差不多（分布均匀）</td></tr>
+  </tbody></table></div>
+  <p>看到 “accepts string” 这个测试，你就明白第 6 行为什么要写 <code>size | 0</code>：作者特意让它支持文字形式的长度。<b>测试经常能解释“这行代码为什么这样写”</b>。</p>
+  <label class="got"><input type="checkbox" data-done="s4">我会读开源项目的测试，用它理解代码</label>
+</div></section>
+
+<section class="band" id="s5" data-nav="改一处"><div class="wrap">
+  <div class="step">五 · 第 5 步：改一处看后果</div>
+  <h2>先猜，再运行</h2>
+  <div class="box" data-ed="change"></div>
+  <p>把 <code>size | 0</code> 改成 <code>size</code>，再试 <code>nanoid(2.5)</code>：会转几圈？（2.5、1.5、0.5 都大于 0，所以转 3 圈。）<code>| 0</code> 让它变成 2，只转 2 圈。一个小符号，挡住了一类 bug。</p>
+  <label class="got"><input type="checkbox" data-done="s5">我改过一处代码，并且提前猜对了后果</label>
+</div></section>
+
+<section class="band" id="s6" data-nav="安全的随机"><div class="wrap">
+  <div class="step">六 · 为什么叫“不安全”</div>
+  <h2>Math.random 和硬件随机数</h2>
+  <p>还记得第 1 课骰子课吗？游戏模拟用的 mulberry32 是“伪随机”：知道种子就能算出全部结果，所以能复现。<b>Math.random 也是伪随机</b>，只是你不能设种子。</p>
+  <p>对游戏和抽样来说，这完全没问题。但如果 ID 用来当<b>密码重置链接</b>、<b>优惠码</b>，被别人猜出来就出事了。所以 nanoid 的默认版本（<code>index.js</code>）用的是系统提供的加密随机数（<code>crypto.getRandomValues</code>），它取自硬件的不可预测来源，猜不出来。</p>
+  <div class="tw"><table class="t"><thead><tr><th>用途</th><th>该用哪种随机</th></tr></thead><tbody>
+    <tr><td>游戏战斗模拟、要能复现</td><td>能设种子的伪随机（mulberry32）</td></tr>
+    <tr><td>页面里随便打乱一个列表</td><td>Math.random 就够了</td></tr>
+    <tr><td>订单号、邀请码、链接里的 token，别人猜到会出问题</td><td>加密随机数（nanoid 默认版本）</td></tr>
+  </tbody></table></div>
+  <label class="got"><input type="checkbox" data-done="s6">我知道三种随机数分别适合什么场景</label>
+</div></section>
+
+<section class="band" id="s7x" data-nav="练习"><div class="wrap">
+  <div class="step">七 · 练习（最重要的一节）</div>
+  <h2>5 道练习 + 1 道挑战题</h2>
+  <p>编辑器里可以直接用 <code>nanoid</code>、<code>customAlphabet</code>、<code>urlAlphabet</code>，还有第 1 课骰子课的 <code>mulberry32(seed)</code>。</p>
+  <div id="exs"></div>
+  <div id="exsum" class="note"></div>
+</div></section>
+
+<section class="band" id="s7" data-nav="测验"><div class="wrap">
+  <div class="step">八 · 测验</div>
+  <h2>8 道选择题，对 6 道算过关</h2>
+  <div class="qs" id="qs"></div>
+  <div class="score"><span>得分：<b id="sc">0 / 8</b>（已答 <span id="ans">0</span> 题）</span><button id="resetQ">清空重做</button></div>
+</div></section>
+
+<section class="band" id="s8" data-nav="小作品"><div class="wrap">
+  <div class="step">九 · 小作品</div>
+  <h2>可复现的订单编号</h2>
+  <p>奶茶店想要这样的订单编号：<code>NC-7K3MQ9XA</code>。要求：</p>
+  <ul>
+    <li>“NC-” 开头，后面 8 个字符</li>
+    <li>只用不容易看错的字符：<code>23456789ABCDEFGHJKMNPQRSTUVWXYZ</code>（去掉了 0 和 O、1 和 I、L）</li>
+    <li>测试时要能复现：写 <code>orderId(seed)</code>，同一个种子永远得到同一个编号（用 mulberry32 代替 Math.random）</li>
+    <li>写 <code>testOrderId()</code>：检查格式、可复现、1000 个不同种子没有重复，全过返回 true</li>
+  </ul>
+  <p>你在把从开源项目里学到的东西（customAlphabet 的思路）和第 1 课的种子结合起来，做一个新东西。这正是读别人代码的意义。</p>
+  <div id="proj"></div>
+  <div id="donebox" class="donebox"></div>
+  <div class="next"><a href="21-read-code.html">← 上一课</a><a href="../index.html">课程目录</a><a class="go" href="23-read-studio.html">下一课：读 Game Designer Studio →</a></div>
+</div></section>
+
+<script>
+/* nanoid non-secure（MIT License, Copyright 2017 Andrey Sitnik），去掉 export，供编辑器使用 */
+const NANO = `
+let urlAlphabet = '57X6y3wQZNzYjJB2L_10pxbackgroundhimselfUTF-8DEMOGRAPHICSVqvt4KW9';
+let customAlphabet = (alphabet, defaultSize = 21) => {
+  return (size = defaultSize) => {
+    let id = '';
+    let i = size | 0;
+    while (i-- > 0) {
+      id += alphabet[(Math.random() * alphabet.length) | 0];
+    }
+    return id;
+  };
+};
+let nanoid = (size = 21) => {
+  let id = '';
+  let i = size | 0;
+  while (i-- > 0) {
+    id += urlAlphabet[(Math.random() * 64) | 0];
+  }
+  return id;
+};
+function mulberry32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+`;
+window.LESSON = {
+  id: 'l22', passQuiz: 6,
+  title: '第 22 课 · 读一个开源项目',
+  doneMsg: '你已经读懂了一个真实的开源项目，还用它的思路做了新东西。下一课：用同样的方法读你自己的 Game Designer Studio。',
+  prelude: NANO,
+  warm: [
+    ['读陌生代码的第一步是？', ['逐行读', '先弄清楚它做什么', '改它', '删注释'], 1, '（第 21 课）'],
+    ['游戏模拟里为什么用能设种子的 mulberry32？', ['更快', '同一个种子结果一样，可以复现', '更安全', '更随机'], 1, '（第 1 课骰子课 / 第 21 课）'],
+    ['package.json 是什么格式的文件？', ['HTML', 'JSON', 'CSS', '图片'], 1, '（第 9 课）']
+  ],
+  ED: {
+    hello: { t: '真实的 nanoid', g: '先猜：每次运行结果一样吗？', c: 'console.log(nanoid());\nconsole.log(nanoid(10));\n\nconst hex = customAlphabet("1234567890abcdef", 8);\nconsole.log(hex());' },
+    parts: { t: '拆开看每个零件', g: '先猜：每一行打印什么？', c: 'console.log(urlAlphabet.length);\nconsole.log(urlAlphabet[0], urlAlphabet[63]);\nconsole.log(7.9 | 0, "10" | 0);\n\nlet i = 3;\nwhile (i-- > 0) {\n  console.log("这一圈 i 变成了", i);\n}\n\nconsole.log((Math.random() * 64) | 0);' },
+    change: { t: '改一处看后果', g: '先猜：两个长度分别是多少？', c: 'const mine = (size = 21) => {\n  let id = "";\n  let i = size;          // 原来是 size | 0，这里去掉了\n  while (i-- > 0) {\n    id += urlAlphabet[(Math.random() * 64) | 0];\n  }\n  return id;\n};\n\nconsole.log(nanoid(2.5).length);\nconsole.log(mine(2.5).length);' }
+  },
+  EX: [
+    { t: '用起来', d: '用 nanoid 生成一个 12 个字符的 ID，打印它的长度。', c: '// 在下面写\n',
+      hints: ['nanoid 的参数是长度。', 'console.log(nanoid(12).length);'],
+      ans: 'console.log(nanoid(12).length);',
+      check: ({ r }) => r.err ? '运行出错：' + r.err.message : r.logs.at(-1) === '12' || `应该打印 12，你打印了 ${r.logs.at(-1)}` },
+    { t: '六位数验证码', d: '用 customAlphabet 做一个“六位数字验证码”生成器 code（只用 0 到 9），调用 code() 返回像 "482913" 这样的字符串。', c: '// 在下面写 code\n', want: ['code().length', '/^[0-9]{6}$/.test(code())', 'new Set(Array.from({ length: 50 }, () => code())).size > 40', 'typeof code'],
+      hints: ['customAlphabet(字符表, 长度) 返回一个函数。', 'const code = customAlphabet("0123456789", 6);'],
+      ans: 'const code = customAlphabet("0123456789", 6);',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof code'] !== 'function') return 'code 应该是一个函数（customAlphabet 返回的那个）'; const v = Object.values(r.vals); if (v[0] !== 6) return '长度要是 6'; if (v[1] !== true) return '只能有数字'; return v[2] === true || '生成的验证码重复太多了，检查是不是写死了'; } },
+    { t: '自己重写一遍', d: '不看源代码，用 for 循环自己写一个 myNanoid(size)：默认长度 21，从 urlAlphabet 里随机挑字符。', c: '// 在下面写\n', want: ['myNanoid().length', 'myNanoid(8).length', '[...myNanoid(200)].every(c => urlAlphabet.includes(c))', 'myNanoid(0)', 'typeof myNanoid'],
+      hints: ['参数默认值：function myNanoid(size = 21) { … }。', 'let id = ""; for (let i = 0; i < size; i++) { id += urlAlphabet[Math.floor(Math.random() * urlAlphabet.length)]; } return id;'],
+      ans: 'function myNanoid(size = 21) {\n  let id = "";\n  for (let i = 0; i < size; i++) {\n    id += urlAlphabet[Math.floor(Math.random() * urlAlphabet.length)];\n  }\n  return id;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof myNanoid'] !== 'function') return '没找到叫 myNanoid 的函数'; const v = Object.values(r.vals); if (v[0] !== 21) return `不传参数时长度应该是 21，你的是 ${v[0]}（参数默认值写了吗？）`; if (v[1] !== 8) return 'myNanoid(8) 长度应该是 8'; if (v[2] !== true) return '每个字符都要来自 urlAlphabet'; return v[3] === '' || 'myNanoid(0) 应该返回空字符串'; } },
+    { t: '像作者一样写测试', d: '写 testNanoid(fn)：模仿 nanoid 的测试，检查三件事：fn() 长度是 21；fn(10) 长度是 10；生成 1000 个没有重复。全过返回 true，否则返回 false。', c: '// 在下面写\n', want: ['testNanoid(nanoid)', 'testNanoid(() => "aaaaaaaaaaaaaaaaaaaaa")', 'testNanoid((n = 21) => "x".repeat(n))', 'typeof testNanoid'],
+      hints: ['长度：if (fn().length !== 21) return false;', '没有重复：const seen = new Set(); 循环 1000 次，把 fn() 加进去，最后 seen.size === 1000。Set 是新东西：一种自动去掉重复的集合，add 往里加东西，size 是里面有几个。'],
+      ans: 'function testNanoid(fn) {\n  if (fn().length !== 21) return false;\n  if (fn(10).length !== 10) return false;\n  const seen = new Set();\n  for (let i = 0; i < 1000; i++) {\n    seen.add(fn());\n  }\n  return seen.size === 1000;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof testNanoid'] !== 'function') return '没找到叫 testNanoid 的函数'; const v = Object.values(r.vals); if (v[0] !== true) return '真的 nanoid 应该通过你的测试'; if (v[1] !== false) return '一个总是返回同样字符串的假函数，应该被你的测试抓住'; return v[2] === false || '长度对、但每次都一样的假函数，应该被“没有重复”这条抓住'; } },
+    { t: '分布均不均匀', d: '用 nanoid 生成 64000 个字符（比如 nanoid(64000)），数一数每个字符出现了几次，打印出现最多和最少的次数，两行。理想情况下每个字符大约 1000 次。', c: '// 在下面写\n',
+      hints: ['用复习课 countByDrink 的套路：const count = {}; for (const c of id) { count[c] = (count[c] || 0) + 1; }', 'Object.values(count) 拿到所有次数的数组，再用 Math.max(...数组) 和 Math.min(...数组) 求最大最小。...叫“展开”，把数组拆成一个个参数。'],
+      ans: 'const id = nanoid(64000);\nconst count = {};\nfor (const c of id) {\n  count[c] = (count[c] || 0) + 1;\n}\nconst nums = Object.values(count);\nconsole.log(Math.max(...nums));\nconsole.log(Math.min(...nums));',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; const a = Number(r.logs.at(-2)), b = Number(r.logs.at(-1)); return (a > 1000 && a < 1200 && b < 1000 && b > 800) || `最多的应该比 1000 多一点、最少的比 1000 少一点，你打印了 ${a} 和 ${b}`; } },
+    { t: '能复现的 nanoid', ch: true, d: '写 seededNanoid(seed, size)：和 nanoid 一样，但用 mulberry32(seed) 代替 Math.random。同一个种子永远得到同一个 ID。这就是第 1 课骰子课里“可复现”的思路。', c: '// 在下面写\n', want: ['seededNanoid(42, 21) === seededNanoid(42, 21)', 'seededNanoid(42, 21) !== seededNanoid(43, 21)', 'seededNanoid(7, 10).length', 'typeof seededNanoid'],
+      hints: ['先 const rng = mulberry32(seed); 之后每次要随机数就调用 rng()，它和 Math.random() 一样返回 0 到 1 的小数。', '把 nanoid 的循环抄过来，Math.random() 换成 rng()。'],
+      ans: 'function seededNanoid(seed, size = 21) {\n  const rng = mulberry32(seed);\n  let id = "";\n  for (let i = 0; i < size; i++) {\n    id += urlAlphabet[(rng() * 64) | 0];\n  }\n  return id;\n}',
+      check: ({ r }) => { if (r.err) return '运行出错：' + r.err.message; if (r.vals['typeof seededNanoid'] !== 'function') return '没找到叫 seededNanoid 的函数'; const v = Object.values(r.vals); if (v[0] !== true) return '同一个种子应该得到同一个 ID'; if (v[1] !== true) return '不同的种子应该得到不同的 ID'; return v[2] === 10 || '长度参数要生效'; } }
+  ],
+  Q: [
+    ['开源项目的说明书通常叫？', ['package.json', 'README', 'LICENSE', 'index.js'], 1, ''],
+    ['import { nanoid } from \'nanoid/non-secure\' 的入口文件在哪里写着？', ['README', 'package.json 的 exports', 'LICENSE', '测试文件'], 1, ''],
+    ['(size = 21) => { … } 里的 = 21 是什么意思？', ['size 必须是 21', '参数默认值：不传就用 21', '比较 size 和 21', '赋值给 21'], 1, ''],
+    ['7.9 | 0 的结果是？', ['8', '7', '7.9', '0'], 1, '| 0 去掉小数部分。'],
+    ['let i = 3; while (i-- > 0) { … } 会转几圈？', ['2', '3', '4', '无限'], 1, '3、2、1 时成立，比较完再减 1。'],
+    ['nanoid 的测试 “accepts string” 解释了哪一行为什么这样写？', ['import', 'size | 0', 'return id', 'urlAlphabet'], 1, '| 0 能把 "10" 变成 10。'],
+    ['做“密码重置链接”的随机码，应该用？', ['Math.random', '能设种子的 mulberry32', '加密随机数（nanoid 默认版本）', '时间戳'], 2, '别人猜到会出问题的，要用加密随机数。'],
+    ['读开源项目最大的收获是？', ['能抄代码', '学到别人解决问题的思路，用到自己的东西里', '能找作者聊天', '没收获'], 1, '比如今天把 customAlphabet 的思路和种子结合起来做订单号。']
+  ],
+  P: {
+    t: '可复现的订单编号（从空白开始）',
+    c: 'const SAFE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";\n\n// 写 orderId(seed) 和 testOrderId()\n',
+    steps: [
+      ['orderId 的骨架', 'function orderId(seed) {\n  const rng = mulberry32(seed);\n  let code = "";\n  // 循环 8 次，从 SAFE 里随机挑字符\n  return "NC-" + code;\n}'],
+      ['挑字符', '每一圈：code += SAFE[Math.floor(rng() * SAFE.length)];\n注意用 SAFE.length，不要写死 31，以后改字符表也不会出错。'],
+      ['测试：格式', '新东西：正则表达式可以检查格式。/^NC-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/.test(id) 的意思是“NC- 开头，后面正好 8 个 SAFE 里的字符”。不想用正则也可以：检查开头、长度、每个字符都在 SAFE 里。'],
+      ['测试：可复现、不重复', 'orderId(1) === orderId(1) 应该是 true。\n不重复：const seen = new Set(); for (let s = 0; s < 1000; s++) seen.add(orderId(s)); 最后 seen.size === 1000。'],
+      ['组合', 'function testOrderId() {\n  …三项检查，有一项不过就 return false…\n  return true;\n}\nconsole.log(orderId(42), testOrderId());']
+    ],
+    req: [
+      ['orderId(42) 的格式是 NC- 加 8 个 SAFE 里的字符', async ({ run }) => /^NC-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/.test(String((await run({}, ['orderId(42)'])).vals['orderId(42)']))],
+      ['同一个种子，编号一样', async ({ run }) => (await run({}, ['orderId(7) === orderId(7) && orderId(123456) === orderId(123456)'])).vals['orderId(7) === orderId(7) && orderId(123456) === orderId(123456)'] === true],
+      ['1000 个不同的种子，编号没有重复', async ({ run }) => (await run({}, ['new Set(Array.from({ length: 1000 }, (_, s) => orderId(s))).size === 1000'])).vals['new Set(Array.from({ length: 1000 }, (_, s) => orderId(s))).size === 1000'] === true],
+      ['没有用 Math.random（要能复现）', ({ code }) => !/Math\.random/.test(code)],
+      ['testOrderId() 返回 true', async ({ run }) => (await run({}, ['testOrderId()'])).vals['testOrderId()'] === true]
+    ]
+  }
+};
+</script>
+<script src="../assets/course.js"></script>
+</body>
+</html>
